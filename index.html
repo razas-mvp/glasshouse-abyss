@@ -998,6 +998,9 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   }
   function select(row) {
     if (!row.items.length) return;
+    // A category picked with the pointer while a bubble is held: put it down
+    // first, so the order of the list it was moved in is kept.
+    if (moving) putDown();
     if (current) current.button.className = '';
     current = row;
     row.button.className = 'on';
@@ -1158,7 +1161,9 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   function refreshHome(token) {
     if (!kit.ha || paused()) return;
     kit.ha.entities(function (err, entities) {
-      if (token === generation && !err && !paused()) replace(groups[3], entities || []);
+      if (token !== generation || err) return;
+      if (paused()) { dirty = true; return; }
+      replace(groups[3], entities || []);
     });
   }
   function load() {
@@ -1169,14 +1174,18 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   }
   function catalogue(token) {
     kit.catalogue(function (err, data) {
-      if (token !== generation || paused()) return;
+      if (token !== generation) return;
+      // Covered while the lists were on their way: load them again when back in front.
+      if (paused()) { dirty = true; return; }
       if (err || !data) { message('Waiting for Glasshouse'); dirty = true; return; }
       message('');
       var apps = data.apps || [];
       replace(groups[0], apps.filter(function (a) { return !a.folder; }).concat(apps.filter(function (a) { return a.folder; })));
       replace(groups[1], data.inputs || []);
       kit.channels(function (error, list) {
-        if (token === generation && !paused() && !error) replace(groups[2], list || []);
+        if (token !== generation || error) return;
+        if (paused()) { dirty = true; return; }
+        replace(groups[2], list || []);
       });
       refreshHome(token);
     });
