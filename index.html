@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Abyss</title>
+<style>
+@font-face{font-family:Outfit;src:url('/assets/fonts/Outfit-Regular.ttf')}
+@font-face{font-family:Light;src:url('/assets/fonts/Outfit-Light.ttf')}
+@font-face{font-family:Manrope;src:url('/assets/fonts/Manrope-SemiBold.ttf')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%}
+body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif;-webkit-user-select:none}
+.bg{position:absolute;left:0;top:0;width:100%;height:100%;background:center/cover no-repeat;opacity:0;-webkit-transition:opacity 2s;transition:opacity 2s}
+#sea{position:absolute;left:0;top:0;width:100%;height:100%}
+/* Grey cloud over the surface dulls the light in the water below it. */
+#sky{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;-webkit-transition:opacity 4s;transition:opacity 4s;
+ background:linear-gradient(180deg,rgba(52,66,74,.62),rgba(34,48,56,.4) 45%,rgba(14,26,34,.18))}
+.shade{text-shadow:0 .1vh .4vh rgba(0,22,34,.55),0 0 1.8vh rgba(0,22,34,.5)}
+/* Darkens the water behind the clock and gauge in bright, shallow water; faded out with depth. */
+#glare{position:absolute;right:0;top:0;width:62vw;height:100vh;opacity:0;-webkit-transition:opacity 2s;transition:opacity 2s;
+ background:radial-gradient(ellipse 55% 30% at 84% 10%,rgba(0,22,36,.78),rgba(0,24,38,0) 100%),
+ radial-gradient(ellipse 30% 52% at 92% 58%,rgba(0,22,36,.45),rgba(0,24,38,0) 100%)}
+
+#tabs{position:absolute;left:5.75vw;top:10.75vh;padding:.65vh;border-radius:4.1vh;white-space:nowrap;
+ background:linear-gradient(180deg,rgba(170,240,255,.13),rgba(120,210,240,.05));
+ box-shadow:inset 0 1px 0 rgba(220,252,255,.22),inset 0 0 0 1px rgba(170,240,255,.14),0 1.1vh 3.1vh rgba(0,8,16,.45)}
+#tabs button{display:inline-block;vertical-align:middle;border:0;outline:none;background:none;cursor:pointer;
+ font:2.22vh Manrope,sans-serif;color:#a3c6ce;padding:1.2vh 2.6vh 1.2vh 2.2vh;border-radius:3.3vh}
+#tabs button svg{width:2.22vh;height:2.22vh;vertical-align:-.37vh;margin-right:.93vh;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#tabs button:hover{color:#fff}
+#tabs button.on{color:#fff}
+
+#bubbles{position:absolute;left:0;top:0;width:0;height:0}
+.bubble{position:absolute;left:0;top:0;width:18.5vh;height:18.5vh;margin:-9.25vh 0 0 -9.25vh;border-radius:50%;cursor:pointer;
+ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(160,240,255,.08) 40%,rgba(120,220,255,.05) 70%,rgba(200,250,255,.25));
+ box-shadow:inset 0 0 0 .14vh rgba(190,245,255,.35),0 .9vh 2.8vh rgba(0,10,20,.4);
+ -webkit-transition:-webkit-transform .38s cubic-bezier(.2,.7,.2,1),opacity .38s;transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity .38s}
+.bubble.still{-webkit-transition:none;transition:none}
+/* Being moved: it bobs, so it reads as picked up. */
+.bubble.moving .face{-webkit-animation:bob 1.1s ease-in-out infinite;animation:bob 1.1s ease-in-out infinite}
+@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(-.8vh) scale(1.06)}50%{-webkit-transform:translateY(.8vh) scale(1.06)}}
+@keyframes bob{0%,100%{transform:translateY(-.8vh) scale(1.06)}50%{transform:translateY(.8vh) scale(1.06)}}
+.bubble .face{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:24%;overflow:hidden;text-align:center;
+ font:4.4vh/10.4vh Light,sans-serif;color:#e6fbff;background:rgba(10,40,55,.55)}
+.bubble .face img{width:100%;height:100%;display:block}
+.bubble .face svg{width:58%;height:58%;margin-top:21%;stroke:#e6fbff;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.bubble .face.icon{background:none}
+#name{position:absolute;left:21.9vw;top:56.5vh;max-width:36vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font:4.8vh/1.25 Light,sans-serif;-webkit-transform:translateY(-50%);transform:translateY(-50%);-webkit-transition:top .38s cubic-bezier(.2,.7,.2,1);transition:top .38s cubic-bezier(.2,.7,.2,1)}
+/* Pressing OK: the icon dips and springs back, and a ring of light spreads out. */
+.bubble.press .face{-webkit-animation:dip .32s ease-out;animation:dip .32s ease-out}
+.bubble.press:after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;
+ -webkit-animation:ring .5s ease-out forwards;animation:ring .5s ease-out forwards}
+@-webkit-keyframes dip{0%{-webkit-transform:scale(1)}35%{-webkit-transform:scale(.82)}70%{-webkit-transform:scale(1.08)}100%{-webkit-transform:scale(1)}}
+@keyframes dip{0%{transform:scale(1)}35%{transform:scale(.82)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@-webkit-keyframes ring{0%{opacity:.9;-webkit-transform:scale(1)}100%{opacity:0;-webkit-transform:scale(1.45)}}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+#name small{display:block;font:2.1vh Manrope,sans-serif;letter-spacing:.2vh;margin-top:.5vh}
+#empty{position:absolute;left:6vw;top:50vh;font:2.6vh Manrope,sans-serif;color:#9ccdd6}
+
+#clock{position:absolute;right:6vw;top:6.1vh;white-space:nowrap}
+#time{font:5.75vh Light,sans-serif;letter-spacing:-.1vh;vertical-align:middle}
+#date,#weather{font:2.4vh Manrope,sans-serif;color:#fff;margin-right:2.6vh;vertical-align:middle}
+#weather:empty{display:none}
+
+#gauge{position:absolute;right:6vw;top:20.8vh;width:2.8vh;height:66.3vh}
+/* One tick every 25 m, longer every 100 m, longest where the twilight (200 m)
+   and midnight (1,000 m) zones begin; the ticks above the current depth are lit. */
+.tick{position:absolute;right:0;width:1.1vh;height:2px;margin-top:-1px;background:rgba(170,225,235,.32)}
+.tick.mid{width:1.8vh;background:rgba(170,225,235,.45)}
+.tick.major{width:2.8vh;background:rgba(170,225,235,.6)}
+#now{position:absolute;right:-.4vh;width:3.6vh;height:4px;margin-top:-2px;border-radius:2px;background:#fff;box-shadow:0 0 .4vh rgba(0,0,0,.6),0 0 1.2vh rgba(255,255,255,.55)}
+#marker{position:absolute;right:3.6vh;width:0;height:0;margin-top:-.9vh;border:.9vh solid transparent;border-right:0;border-left:1.5vh solid #fff}
+#reading{position:absolute;right:6vh;text-align:right;white-space:nowrap;margin-top:-2.3vh}
+#metres{display:block;font:4.1vh Outfit,sans-serif}
+#zone{display:block;font:2vh Manrope,sans-serif;letter-spacing:.2vh}
+
+#status{position:absolute;left:6vw;bottom:5vh;font:2vh Manrope,sans-serif;color:#d5f4f7}
+</style>
+<style id="accent"></style>
+</head>
+<body>
+<div class="bg" id="bgA"></div>
+<div class="bg" id="bgB"></div>
+<div id="sky"></div>
+<canvas id="sea"></canvas>
+<div id="glare"></div>
+<nav id="tabs"></nav>
+<div id="bubbles"></div>
+<div id="name" class="shade" dir="auto"></div>
+<div id="empty" class="shade"></div>
+<div id="clock" class="shade"><span id="date"></span><span id="weather"></span><span id="time"></span></div>
+<div id="gauge" class="shade">
+  <div id="scale"></div><i id="now"></i>
+  <i id="marker"></i>
+  <div id="reading"><span id="metres"></span><span id="zone"></span></div>
+</div>
+<div id="status" class="shade" role="status"></div>
+<div id="glyph" style="display:none"><svg viewBox="0 0 24 24"><path/></svg></div>
+<script>
+(function (kit) {
+  'use strict';
+  function el(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function smooth(a, b, v) { var t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function transform(node, value) { node.style.webkitTransform = node.style.transform = value; }
+  // Cloned from markup, which gives SVG its namespace without naming it.
+  var GLYPH = el('glyph').firstChild;
+  function glyph(d) {
+    var svg = GLYPH.cloneNode(true);
+    svg.firstChild.setAttribute('d', d);
+    return svg;
+  }
+  var GLYPHS = {
+    app: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    input: 'M10 4h11v16H10 M2 12h13 M10 7l5 5-5 5',
+    channel: 'M2 4h20v13H2z M8 21h8 M12 17v4',
+    ha: 'M3 10l9-8 9 8v11h-6v-7H9v7H3z',
+    light: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z',
+    power: 'M12 3v9 M6.3 6.3a8 8 0 1 0 11.4 0',
+    sensor: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z'
+  };
+
+  // Accent: the owner's choice under Home customisation, cyan by default.
+  var setting = document.querySelector('meta[name="glasshouse-accent"]');
+  var accent = setting && /^#[0-9a-f]{6}$/i.test(setting.content) ? setting.content : '#6ff0ee';
+  var rgb = accent.slice(1).match(/../g).map(function (pair) { return parseInt(pair, 16); });
+  var luminance = rgb.map(function (value) {
+    var c = value / 255;
+    return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+  });
+  luminance = luminance[0] * .2126 + luminance[1] * .7152 + luminance[2] * .0722;
+  // A dark accent is lifted for text and rings so they stay readable on deep water.
+  var ink = luminance >= .3 ? accent : 'rgb(' + rgb.map(function (c) { return Math.round(170 + c * 85 / 255); }).join(',') + ')';
+  var glow = 'rgba(' + rgb.join(',') + ',';
+  // webOS 4 predates CSS custom properties.
+  el('accent').textContent =
+    '#name small,#zone{color:' + ink + '}' +
+    '.tick.on{background:' + ink + '}.tick.major.on{box-shadow:0 0 .8vh ' + glow + '.7)}' +
+    '#tabs button.on{background:radial-gradient(ellipse at 35% 20%,rgba(200,255,255,.3),' + glow + '.16) 55%,' + glow + '.1));' +
+    'box-shadow:inset 0 0 0 .14vh ' + ink + ',0 0 2vh ' + glow + '.28)}' +
+    '.bubble.on{box-shadow:inset 0 0 0 .25vh ' + ink + ',0 0 4.6vh ' + glow + '.45)}' +
+    '.bubble.active .face{box-shadow:0 0 2.4vh ' + glow + '.7)}' +
+    '.bubble.press:after{box-shadow:inset 0 0 0 .3vh ' + ink + ',0 0 3vh ' + glow + '.6)}' +
+    '.bubble.on.moving{box-shadow:inset 0 0 0 .4vh ' + ink + ',0 0 6vh ' + glow + '.7)}';
+
+  // The clock sets the depth over the whole day: shallowest at noon, deepest at
+  // midnight, sinking at a steady pace through the afternoon and evening and
+  // rising at the same pace through the night and morning, about 125 m an hour.
+  function depthAt(hour) { return Math.abs(hour - 12) / 12; }
+  // Which way the view is moving: 1 sinking, -1 rising, easing to 0 in the hour
+  // and a half either side of noon and midnight, where it turns.
+  function travelAt(hour) {
+    var turn = Math.min(Math.abs(hour - 12), hour, 24 - hour);
+    return (hour >= 12 ? 1 : -1) * Math.min(1, turn / 1.5);
+  }
+  // 5 m at noon, 750 m at six, 1,500 m at midnight, on a gauge that is
+  // linear in metres, so the arrow sits where the number says.
+  var SHALLOWEST = 5, DEEPEST = 1500;
+  function metresAt(d) { return SHALLOWEST + (DEEPEST - SHALLOWEST) * d; }
+  function gaugeAt(metres) { return (metres - SHALLOWEST) / (DEEPEST - SHALLOWEST); }
+  // Nine pictures of the water, evenly spaced from the surface (0) to the deep (8).
+  var STAGES = [];
+  for (var stage = 0; stage < 9; stage++) STAGES.push(['bg/' + stage + '.jpg', stage / 8]);
+  // Longer marks where the twilight (200 m) and midnight (1,000 m) zones begin.
+  var ticks = [];
+  for (var tm = 0; tm <= DEEPEST; tm += 25) {
+    var tick = document.createElement('div'), major = tm === 0 || tm === 200 || tm === 1000 || tm === DEEPEST;
+    tick.className = 'tick' + (major ? ' major' : tm % 100 ? '' : ' mid');
+    tick.at = gaugeAt(Math.max(tm, SHALLOWEST)) * 100;
+    tick.style.top = tick.at + '%';
+    el('scale').appendChild(tick);
+    ticks.push(tick);
+  }
+  function gauge(at) {
+    for (var i = 0; i < ticks.length; i++) {
+      var on = ticks[i].at <= at + .01;
+      if (ticks[i].on !== on) { ticks[i].on = on; ticks[i].className = ticks[i].className.replace(' on', '') + (on ? ' on' : ''); }
+    }
+    el('now').style.top = at + '%';
+  }
+  var depth = 0, seaTime = null;
+  function setLayer(node, src, opacity) {
+    if (src) {
+      if (node.src !== src) { node.style.backgroundImage = 'url(' + src + ')'; node.src = src; }
+      node.style.opacity = opacity;
+    } else if (node.src) {
+      // Drop the picture so only one is decoded for most of the day.
+      node.style.backgroundImage = 'none';
+      node.src = '';
+      node.style.opacity = 0;
+    }
+  }
+  function sea(now) {
+    var hour = now.getHours() + now.getMinutes() / 60;
+    depth = depthAt(hour);
+    travel = travelAt(hour);
+    var i = 0;
+    while (i < STAGES.length - 2 && depth > STAGES[i + 1][1]) i++;
+    var t = clamp((depth - STAGES[i][1]) / (STAGES[i + 1][1] - STAGES[i][1]), 0, 1);
+    if (t > .98) { i++; t = 0; }
+    setLayer(el('bgA'), STAGES[i][0], 1);
+    setLayer(el('bgB'), t > .02 && STAGES[i + 1] ? STAGES[i + 1][0] : '', t);
+    var metres = Math.round(metresAt(depth));
+    metresNow = metres;
+    var at = depth * 100;
+    var zone = metres < 200 ? 0 : metres < 1000 ? 1 : 2;
+    el('metres').textContent = (metres >= 1000 ? Math.floor(metres / 1000) + ',' + ('00' + metres % 1000).slice(-3) : metres) + ' m';
+    el('zone').textContent = ['SUNLIT ZONE', 'TWILIGHT ZONE', 'MIDNIGHT ZONE'][zone];
+    el('glare').style.opacity = 1 - smooth(.15, .6, depth);
+    seaTime = now;
+    moonGlow = moonAt(now, hour);
+    skyLook();
+    gauge(at);
+    el('marker').style.top = at + '%';
+    el('reading').style.top = clamp(at, 6, 92) + '%';
+    jellyLook();
+  }
+
+  // ---- Jellyfish and drifting particles, on a canvas over the water.
+  var canvas = el('sea'), ctx = canvas.getContext('2d'), scale = 1;
+  var seed = 17;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  var jellies = [
+    { x: 1180, y: 470, s: 1, hue: 185, alpha: 1, phase: 0 },
+    { x: 1440, y: 870, s: .34, hue: 205, alpha: .45, phase: 2.1 },
+    { x: 800, y: 790, s: .28, hue: 280, alpha: .35, phase: 4.4 }
+  ];
+  jellies.forEach(function (j) {
+    j.tentacles = [];
+    for (var i = 0; i < 22; i++) j.tentacles.push({ x: -120 + i * 11.5, len: 260 + rnd() * 260, sway: (rnd() - .5) * 120, width: 1.5 + rnd() * 2, off: rnd() * 6.28 });
+  });
+  // Particles at different distances: near ones are bigger, brighter and pass faster.
+  var snow = [];
+  for (var n = 0; n < 70; n++) {
+    var near = Math.pow(rnd(), 2.2);
+    snow.push({ x: rnd() * 1920, y: rnd() * 1080, z: near, r: 1.2 + near * 5, a: .18 + near * .4, off: rnd() * 6.28 });
+  }
+  // Which way the view is moving, from travelAt() by sea().
+  var travel = 0;
+  var lit = 1;
+  // Bioluminescence shows in the dark; near the surface the jellies are pale and glassy.
+  function jellyLook() {
+    var next = .35 + .65 * smooth(.2, .85, depth);
+    if (Math.abs(next - lit) > .01) { lit = next; sprites(); requestDraw(); }
+  }
+  function sprite(w, h, paint) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+    paint(c.getContext('2d'));
+    return c;
+  }
+  var speck = sprite(32, 32, function (c) {
+    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(225,248,255,1)'); g.addColorStop(.35, 'rgba(200,238,250,.55)'); g.addColorStop(1, 'rgba(190,235,250,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 32, 32);
+  });
+  // The halo and the bell at rest are painted once; only tentacles are drawn each frame.
+  function sprites() {
+    jellies.forEach(function (j) {
+      var k = j.s * scale, hue = j.hue, g;
+      var R = 340 * k;
+      j.halo = sprite(R * 2, R * 2, function (c) {
+        g = c.createRadialGradient(R, R - 20 * k, 10 * k, R, R, R);
+        g.addColorStop(0, 'hsla(' + hue + ',100%,70%,' + .35 * lit + ')'); g.addColorStop(1, 'hsla(' + hue + ',100%,60%,0)');
+        c.fillStyle = g; c.fillRect(0, 0, R * 2, R * 2);
+      });
+      j.bell = sprite(320 * k, 200 * k, function (c) {
+        c.scale(k, k); c.translate(160, 140);
+        g = c.createRadialGradient(0, -40, 10, 0, 0, 150);
+        g.addColorStop(0, 'hsla(' + hue + ',100%,92%,.55)'); g.addColorStop(.6, 'hsla(' + hue + ',100%,70%,.25)'); g.addColorStop(1, 'hsla(' + hue + ',100%,60%,.05)');
+        c.fillStyle = g; c.beginPath(); c.moveTo(-150, 24); c.bezierCurveTo(-150, -150, 150, -150, 150, 24);
+        for (var s = 0; s <= 12; s++) c.quadraticCurveTo(150 - s * 25 + 12.5, 40, 150 - (s + 1) * 25, 24);
+        c.fill();
+        c.strokeStyle = 'hsla(' + hue + ',100%,85%,.5)'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-150, 24); c.bezierCurveTo(-150, -150, 150, -150, 150, 24); c.stroke();
+        for (var a = 0; a < 16; a++) {
+          var ang = Math.PI + a / 15 * Math.PI;
+          c.strokeStyle = 'hsla(' + hue + ',100%,90%,.25)'; c.lineWidth = 1.5;
+          c.beginPath(); c.moveTo(0, -20); c.lineTo(Math.cos(ang) * 140, 10 + Math.sin(ang) * 20); c.stroke();
+        }
+        // The ring of red lights along the rim, as on Atolla.
+        for (var d = 0; d < 26; d++) {
+          var px = -140 + d * 11.2, py = 22 + Math.sin(d) * 3;
+          g = c.createRadialGradient(px, py, 0, px, py, 14);
+          g.addColorStop(0, 'rgba(255,120,140,' + .95 * lit + ')'); g.addColorStop(1, 'rgba(255,60,120,0)');
+          c.fillStyle = g; c.beginPath(); c.arc(px, py, 14, 0, 7); c.fill();
+        }
+      });
+    });
+  }
+  function resize() {
+    // Full resolution where the engine is quick enough (Chromium 68, webOS 5, and
+    // later); 60% of it keeps webOS 3 and 4 (Chromium 38 and 53) at a steady rate.
+    var engine = /Chrome\/(\d+)/.exec(navigator.userAgent);
+    scale = (engine && +engine[1] >= 68 ? 1 : .6) * (window.innerWidth || 1920) / 1920;
+    canvas.width = Math.round(1920 * scale);
+    canvas.height = Math.round(1080 * scale);
+    canvas.style.width = '100%'; canvas.style.height = '100%';
+    lightningFill = null;
+    sprites();
+    requestDraw();
+  }
+  // Rising, a jellyfish swims: quicker, deeper beats, tentacles trailing long and
+  // close below. Sinking, it drifts: slow beats, tentacles lifted and spread.
+  var beat = 0;
+  function drawJelly(j, t) {
+    var k = j.s * scale, pulse = Math.sin(beat + j.phase) * (1 - .45 * travel);
+    var lenK = 1 - .22 * travel, spread = 1 + .4 * travel;
+    var x = (j.x + Math.sin(t * .07 + j.phase) * 14) * scale;
+    var y = (j.y + Math.sin(t * .1 + j.phase) * 22 - pulse * 6 + travel * 26) * scale;
+    ctx.globalAlpha = j.alpha;
+    ctx.drawImage(j.halo, x - j.halo.width / 2, y - j.halo.height / 2);
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    var g = ctx.createLinearGradient(0, 0, 0, 520);
+    g.addColorStop(0, 'hsla(' + (j.hue + 10) + ',100%,80%,' + .55 * lit + ')'); g.addColorStop(1, 'hsla(' + j.hue + ',100%,70%,0)');
+    ctx.strokeStyle = g;
+    for (var i = 0; i < j.tentacles.length; i++) {
+      var tn = j.tentacles[i], sw = tn.sway * spread * (.8 + .3 * Math.sin(t * .6 + tn.off)), top = 20 - pulse * 3;
+      var len = tn.len * lenK, fan = tn.x * (spread - 1) * .8;
+      ctx.lineWidth = tn.width;
+      ctx.beginPath(); ctx.moveTo(tn.x * (1 + pulse * .03), top);
+      ctx.bezierCurveTo(tn.x + sw + fan * .4, top + len * .35, tn.x - sw + fan, top + len * .7, tn.x + sw * .5 + fan * 1.4 + Math.sin(t * .5 + tn.off) * 18, top + len);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.scale(1 + pulse * .04, 1 - pulse * .06);
+    ctx.drawImage(j.bell, -j.bell.width / 2, -140 * k);
+    ctx.restore();
+  }
+  // ---- Other sea life, one visitor at a time, chosen by depth as in the real
+  // ocean: sardines and turtles in the sunlit zone, squid in the twilight and
+  // below, anglerfish in the midnight zone. They keep to the background: far
+  // off, hazed by the water between, and in lanes above the big jellyfish's bell
+  // or below its tentacles, so it stays the main sight.
+  var metresNow = 5;
+  var KINDS = [
+    // kind, shallowest and deepest metres it is met at, how often, speed (px/s)
+    ['school', 0, 260, 3, 95], ['turtle', 0, 160, 2, 42],
+    ['squid', 260, 1500, 2, 70], ['angler', 950, 1500, 2, 22]
+  ];
+  var visitor = null, nextVisitor = 0;
+  function pickKind() {
+    var fits = [], total = 0;
+    for (var i = 0; i < KINDS.length; i++) {
+      if (metresNow >= KINDS[i][1] && metresNow <= KINDS[i][2]) { fits.push(KINDS[i]); total += KINDS[i][3]; }
+    }
+    var r = rnd() * total;
+    for (var j = 0; j < fits.length; j++) { r -= fits[j][3]; if (r <= 0) return fits[j]; }
+    return fits[0];
+  }
+  function spawn(k, now) {
+    if (!k) return;
+    // Small fish need to be a little nearer than the rest to be seen at all.
+    var dir = rnd() < .5 ? 1 : -1, z = k[0] === 'school' ? .5 + rnd() * .15 : .38 + rnd() * .2;
+    var lane = rnd() < .7 ? 250 : 1010;
+    var v = visitor = {
+      kind: k[0], speed: k[4] * (.85 + rnd() * .3), dir: dir, z: z, born: now,
+      x: dir > 0 ? -260 : 2180,
+      y: lane + (rnd() - .5) * 40, lane: lane, tilt: 0, vel: k[4], phase: rnd() * 6.28, members: [], trail: [], length: 0
+    };
+    v.big = v.kind === 'squid' ? 1.5 : v.kind === 'angler' ? 1.25 : 1;
+    var school = v.kind === 'school', count = school ? 46 : 0;
+    for (var m = 0; m < count; m++) {
+      // Distance behind the leader along its path, and to the side of it: a
+      // school longer than it is wide, densest in the middle.
+      var a = rnd(), side = (rnd() + rnd() - 1);
+      // Further off, the school looks smaller as a whole, not just fish by fish.
+      v.members.push({ back: a * 330 * z / .7, side: side * 75 * z / .7 * (1 - .4 * Math.abs(a - .5)),
+        size: .85 + rnd() * .3, off: rnd() * 6.28, beat: 9 + rnd() * 5 });
+    }
+    v.members.sort(function (p, q) { return p.back - q.back; });
+    // The path behind the leader, laid straight to begin with.
+    for (var s = 200; s >= 0; s--) v.trail.push({ x: v.x - dir * s * 2.5, y: v.y, tilt: 0, d: (200 - s) * 2.5 });
+    v.length = 500;
+  }
+  // Swims along a course that wanders gently up and down but keeps to the water
+  // in view, turning smoothly rather than snapping.
+  function steer(v, t, dt, speed, wander) {
+    var want = (Math.sin(t * .11 + v.phase) * .7 + Math.sin(t * .27 + v.phase * 1.7) * .3) * wander * .35;
+    want += clamp((v.lane - v.y) / 260, -.3, .3);
+    want = clamp(want, -.35, .35);
+    v.tilt += (want - v.tilt) * Math.min(1, dt * .6);
+    v.x += v.dir * Math.cos(v.tilt) * speed * dt;
+    v.y += Math.sin(v.tilt) * speed * dt;
+  }
+  // Records the leader's path, so members can follow it in single file and the
+  // school bends through a turn the way a real one does.
+  function record(v, step) {
+    var last = v.trail[v.trail.length - 1];
+    v.length += step;
+    v.trail.push({ x: v.x, y: v.y, tilt: v.tilt, d: v.length });
+    while (v.trail.length > 2 && v.length - v.trail[1].d > 520) v.trail.shift();
+    return last;
+  }
+  // The point on the path a distance behind the leader, between the two recorded
+  // points either side of it, so followers glide rather than step.
+  function along(v, back) {
+    var trail = v.trail, want = v.length - back, lo = 0, hi = trail.length - 1;
+    if (want <= trail[0].d) return trail[0];
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (trail[mid].d > want) hi = mid; else lo = mid; }
+    var a = trail[lo], b = trail[hi], f = (want - a.d) / ((b.d - a.d) || 1);
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, tilt: a.tilt + (b.tilt - a.tilt) * f };
+  }
+  function silhouette(w, h, paint) { return sprite(w * 2, h * 2, function (c) { c.scale(2, 2); paint(c); }); }
+  // Sprites face right; drawn mirrored to face left.
+  var FISH = silhouette(34, 14, function (c) {
+    c.translate(16, 7);
+    var g = c.createLinearGradient(0, -5, 0, 5);
+    g.addColorStop(0, '#3b5a6a'); g.addColorStop(.45, '#a9c4cc'); g.addColorStop(1, '#e8f4f4');
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(-10, 0); c.quadraticCurveTo(-1, -5.5, 13, 0); c.quadraticCurveTo(-1, 5, -10, 0); c.fill();
+    c.beginPath(); c.moveTo(-9, 0); c.lineTo(-15.5, -4.5); c.lineTo(-13.5, 0); c.lineTo(-15.5, 4.5); c.closePath(); c.fill();
+  });
+  var GLOW = sprite(32, 32, function (c) {
+    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(210,255,255,1)'); g.addColorStop(.25, 'rgba(90,230,255,.7)'); g.addColorStop(1, 'rgba(40,160,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 32, 32);
+  });
+  var SHELL = silhouette(150, 120, function (c) {
+    c.translate(75, 60);
+    function oval(rx, ry) { c.save(); c.scale(1, ry / rx); c.beginPath(); c.arc(0, 0, rx, 0, 7); c.restore(); }
+    function scute(x, y, w, h) {
+      c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x - w / 4, y - h / 2); c.lineTo(x + w / 4, y - h / 2);
+      c.lineTo(x + w / 2, y); c.lineTo(x + w / 4, y + h / 2); c.lineTo(x - w / 4, y + h / 2); c.closePath();
+      c.fill(); c.stroke();
+    }
+    var g = c.createRadialGradient(-12, -18, 6, 0, 0, 72);
+    g.addColorStop(0, '#7d8455'); g.addColorStop(1, '#3a412b');
+    c.fillStyle = g; oval(68, 50); c.fill();
+    c.strokeStyle = 'rgba(28,32,20,.7)'; c.lineWidth = 2.5; c.stroke();
+    // Its plates: a row of five down the middle, four either side.
+    c.strokeStyle = 'rgba(40,44,26,.75)'; c.lineWidth = 1.6;
+    for (var i = -2; i <= 2; i++) { c.fillStyle = i % 2 ? '#6c7448' : '#737b4c'; scute(i * 23, 0, 26, 24); }
+    for (var j = 0; j < 4; j++) {
+      var x = -36 + j * 24;
+      c.fillStyle = j % 2 ? '#626a41' : '#5b633c';
+      scute(x, -25, 24, 22); scute(x, 25, 24, 22);
+    }
+    c.strokeStyle = 'rgba(200,205,150,.25)'; c.lineWidth = 3; oval(64, 46); c.stroke();
+  });
+  // Each larger animal is painted solid on a canvas of its own, then laid on the
+  // water at once at its transparency, so overlapping parts (a flipper under the
+  // shell, the squid's head and mantle) do not show through each other.
+  function buffer(v, w, h) {
+    var k = v.z * scale * (v.big || 1);
+    if (!v.buf) v.buf = sprite(w * k, h * k, function () {});
+    var c = v.buf.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, v.buf.width, v.buf.height);
+    c.setTransform(k, 0, 0, k, w * k / 2, h * k / 2);
+    return c;
+  }
+  function blit(v, w, h, alpha, tilt) {
+    var k = v.z * scale * (v.big || 1);
+    // The water between: far animals take on its colour.
+    var c = v.buf.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-atop';
+    var d = smooth(0, .7, depth);
+    c.fillStyle = 'rgba(' + Math.round(40 - 34 * d) + ',' + Math.round(125 - 108 * d) + ',' + Math.round(140 - 108 * d) + ',.4)';
+    c.fillRect(0, 0, v.buf.width, v.buf.height);
+    c.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.translate(v.x * scale, v.y * scale); ctx.scale(v.dir, 1); ctx.rotate(tilt);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(v.buf, -w * k / 2, -h * k / 2);
+    ctx.restore();
+  }
+  // A point drawn from the animal's own frame onto the screen, for lights added on top.
+  function onScreen(v, lx, ly, tilt) {
+    var k = v.z * scale * (v.big || 1), c = Math.cos(tilt), s = Math.sin(tilt);
+    return [v.x * scale + v.dir * (lx * c - ly * s) * k, v.y * scale + (lx * s + ly * c) * k];
+  }
+  // A turtle's front flipper, a long tapering wing. reach shortens it as it beats
+  // up or down out of the picture's plane.
+  function wing(c, len, chord, angle, reach) {
+    c.save(); c.rotate(angle); c.scale(reach, 1);
+    c.beginPath(); c.moveTo(0, -chord * .5);
+    c.bezierCurveTo(len * .3, -chord * .95, len * .78, -chord * .55, len, -chord * .08);
+    c.bezierCurveTo(len * .82, chord * .22, len * .38, chord * .55, 0, chord * .5);
+    c.fill(); c.stroke();
+    c.restore();
+  }
+  function paddle(c, len, chord, angle) {
+    c.save(); c.rotate(angle);
+    c.beginPath(); c.moveTo(0, -chord * .5); c.quadraticCurveTo(len * .9, -chord * .8, len, 0); c.quadraticCurveTo(len * .9, chord * .8, 0, chord * .5);
+    c.fill(); c.stroke();
+    c.restore();
+  }
+  function drawTurtle(v, t, power, fade) {
+    var c = buffer(v, 300, 300), cyc = v.cyc;
+    // Downstroke (the first 40%): the flippers sweep down and back, quick and
+    // strong, looking shorter as they point down. Recovery: they rise and reach
+    // forward again, slower, edge-on to the water. Both phases start and end at
+    // full length, or the flipper snaps shorter where they meet.
+    var sweep, reach;
+    if (cyc < .4) { var d = smooth(0, .4, cyc); sweep = -.75 - 1.2 * d; reach = 1 - .35 * Math.sin(d * Math.PI); }
+    else { var r = smooth(.4, 1, cyc); sweep = -1.95 + 1.2 * r; reach = 1 - .12 * Math.sin(r * Math.PI); }
+    var roll = Math.sin(t * .9 + v.phase) * .04;
+    c.lineWidth = 1.6; c.strokeStyle = 'rgba(190,200,150,.35)'; c.lineJoin = 'round';
+    c.fillStyle = '#46553b';
+    c.save(); c.translate(-52, -24); paddle(c, 34, 20, -2.55 - Math.sin(t * 1.1) * .15 + v.tilt * .5); c.restore();
+    c.save(); c.translate(-52, 24); paddle(c, 34, 20, 2.55 + Math.sin(t * 1.1) * .15 + v.tilt * .5); c.restore();
+    c.beginPath(); c.moveTo(-64, -6); c.lineTo(-86, 0); c.lineTo(-64, 6); c.fill();
+    c.fillStyle = '#4d5d40';
+    c.save(); c.translate(32, -32); wing(c, 108, 34, sweep, reach); c.restore();
+    c.save(); c.translate(32, 32); c.scale(1, -1); wing(c, 108, 34, sweep, reach); c.restore();
+    // Head on a short neck, turning a little with each stroke.
+    c.save(); c.translate(56, 0); c.rotate(Math.sin(t * .7 + v.phase) * .08); c.translate(power * 4, 0);
+    var hg = c.createLinearGradient(0, -18, 0, 18);
+    hg.addColorStop(0, '#5f6d4a'); hg.addColorStop(.5, '#7a875c'); hg.addColorStop(1, '#5f6d4a');
+    c.fillStyle = hg;
+    c.beginPath(); c.moveTo(0, -15); c.bezierCurveTo(26, -19, 50, -12, 52, 0); c.bezierCurveTo(50, 12, 26, 19, 0, 15); c.fill(); c.stroke();
+    c.fillStyle = '#121509'; c.beginPath(); c.arc(36, -9, 3, 0, 7); c.arc(36, 9, 3, 0, 7); c.fill();
+    c.restore();
+    c.save(); c.scale(1, 1 - Math.abs(roll) - power * .03); c.drawImage(SHELL, -75, -60, 150, 120); c.restore();
+    // Light from above along the shell's top edge.
+    blit(v, 300, 300, fade * .9, v.tilt * .8 - power * .04);
+  }
+  function drawSquid(v, t, fade) {
+    var c = buffer(v, 380, 160), jet = v.jet, coast = 1 - jet, i;
+    var mw = 19 - 5 * jet;
+    var skin = c.createLinearGradient(0, -22, 0, 22);
+    skin.addColorStop(0, '#9a3a48'); skin.addColorStop(.45, '#e4a3a0'); skin.addColorStop(1, '#8e3442');
+    c.fillStyle = skin; c.strokeStyle = 'rgba(255,200,200,.35)'; c.lineWidth = 1.2; c.lineCap = 'round';
+    // Arms first, behind the head: they flare as the mantle fills and stream
+    // together behind it on the jet.
+    for (i = 0; i < 8; i++) {
+      var lane = (i - 3.5) / 3.5, end = -112 - jet * 16;
+      var mid = lane * (7 + coast * 7) + Math.sin(t * 2.2 + i) * 3, tip = lane * (5 + coast * 16);
+      c.beginPath(); c.moveTo(-40, lane * 7 - 2.6); c.quadraticCurveTo(-75, mid - 2, end, tip);
+      c.quadraticCurveTo(-75, mid + 2, -40, lane * 7 + 2.6); c.fill();
+    }
+    // The two long feeding tentacles, with their clubs.
+    for (i = -1; i <= 1; i += 2) {
+      var ty = i * (4 + coast * 9) + Math.sin(t * 1.6 + i) * 5, tx = -170 - jet * 24;
+      c.lineWidth = 2; c.strokeStyle = '#b25a62';
+      c.beginPath(); c.moveTo(-40, i * 2); c.quadraticCurveTo(-110, i * (6 + coast * 10), tx, ty); c.stroke();
+      c.beginPath(); c.moveTo(tx + 10, ty); c.quadraticCurveTo(tx, ty - 4, tx - 12, ty); c.quadraticCurveTo(tx, ty + 4, tx + 10, ty); c.fill();
+    }
+    c.strokeStyle = 'rgba(255,200,200,.35)'; c.lineWidth = 1.2;
+    // Head, a little narrower than the mantle, with the large eye squid have.
+    c.beginPath(); c.moveTo(-14, -mw * .85); c.bezierCurveTo(-30, -mw * .8, -44, -10, -44, 0); c.bezierCurveTo(-44, 10, -30, mw * .8, -14, mw * .85); c.fill();
+    // Mantle, mantle first through the water, and the fins at its tip.
+    c.beginPath(); c.moveTo(108, 0); c.bezierCurveTo(86, -mw - 3, 18, -mw - 4, -20, -mw);
+    c.quadraticCurveTo(-26, 0, -20, mw); c.bezierCurveTo(18, mw + 4, 86, mw + 3, 108, 0); c.fill(); c.stroke();
+    var fin = 26 + 5 * Math.sin(t * 3 + v.phase);
+    c.beginPath(); c.moveTo(110, 0); c.bezierCurveTo(98, -fin, 72, -fin, 62, -mw * .6); c.lineTo(62, mw * .6); c.bezierCurveTo(72, fin, 98, fin, 110, 0); c.fill(); c.stroke();
+    // Spots of colour in the skin.
+    c.fillStyle = 'rgba(120,30,45,.55)';
+    for (i = 0; i < 18; i++) { c.beginPath(); c.arc(-8 + ((i * 37) % 100), ((i * 13) % 26) - 13, 1.6 + (i % 3) * .6, 0, 7); c.fill(); }
+    c.fillStyle = '#e9eef0'; c.beginPath(); c.arc(-30, -3, 6.5, 0, 7); c.fill();
+    c.fillStyle = '#10141c'; c.beginPath(); c.arc(-31, -3, 3.6, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(-29.5, -4.8, 1.2, 0, 7); c.fill();
+    blit(v, 380, 160, fade * .78, v.tilt);
+    // Deep down, the squid's own lights.
+    var glowAmount = smooth(.4, .9, depth) * .7;
+    if (glowAmount > .02) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = glowAmount;
+      var gk = v.z * scale * v.big;
+      for (i = 0; i < 7; i++) {
+        var p = onScreen(v, 84 - i * 15, i % 2 ? 7 : -7, v.tilt);
+        ctx.drawImage(GLOW, p[0] - 4 * gk, p[1] - 4 * gk, 8 * gk, 8 * gk);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  function drawAngler(v, t, fade) {
+    var c = buffer(v, 300, 220), bob = Math.sin(t * 1.1 + v.phase), i;
+    var lureX = 96 + bob * 5, lureY = -78 + bob * 7;
+    // A big head and gaping jaw, the lower one jutting past the upper, on a short
+    // tapering body: near-black, so most of it is seen only by its own lure.
+    var skin = c.createRadialGradient(10, -10, 10, 0, 0, 110);
+    skin.addColorStop(0, '#3a3530'); skin.addColorStop(1, '#141210');
+    c.fillStyle = skin; c.strokeStyle = 'rgba(150,170,175,.22)'; c.lineWidth = 1.5; c.lineJoin = 'round';
+    var tail = Math.sin(t * 1.8 + v.phase) * .18;
+    c.save(); c.translate(-72, 0); c.rotate(tail);
+    c.beginPath(); c.moveTo(0, -8); c.quadraticCurveTo(-22, -30, -40, -32); c.quadraticCurveTo(-30, 0, -40, 32); c.quadraticCurveTo(-22, 30, 0, 8); c.fill(); c.stroke();
+    c.restore();
+    c.beginPath();
+    c.moveTo(62, -8);
+    c.bezierCurveTo(58, -48, 10, -62, -24, -44);
+    c.bezierCurveTo(-52, -30, -70, -14, -74, -6);
+    c.lineTo(-74, 8);
+    c.bezierCurveTo(-56, 30, -10, 54, 34, 48);
+    c.bezierCurveTo(60, 44, 80, 30, 82, 14);
+    c.lineTo(66, 16); c.quadraticCurveTo(40, 6, 34, 2); c.quadraticCurveTo(48, -2, 62, -8);
+    c.fill(); c.stroke();
+    // The mouth's dark inside.
+    c.fillStyle = '#050403';
+    c.beginPath(); c.moveTo(62, -7); c.quadraticCurveTo(46, -1, 34, 2); c.quadraticCurveTo(48, 8, 67, 15); c.quadraticCurveTo(66, 4, 62, -7); c.fill();
+    // Long needle teeth pointing inward, from both jaws.
+    c.fillStyle = 'rgba(225,232,228,.85)';
+    for (i = 0; i < 5; i++) {
+      var ux = 60 - i * 5, lx = 76 - i * 7;
+      c.beginPath(); c.moveTo(ux - 1.2, -6 + i * 1.6); c.lineTo(ux + 1.2, -6 + i * 1.6); c.lineTo(ux - 2, 6 + i * 1.2 - (i % 2) * 3); c.fill();
+      c.beginPath(); c.moveTo(lx - 1.4, 15 - i * 1.6); c.lineTo(lx + 1.4, 15 - i * 1.6); c.lineTo(lx - 2.6, 1 - i * .6 + (i % 2) * 3); c.fill();
+    }
+    // Small dorsal spines and a fluttering side fin.
+    c.strokeStyle = 'rgba(70,64,58,.9)'; c.lineWidth = 2;
+    for (i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-30 - i * 12, -40 + i * 6); c.lineTo(-38 - i * 12, -54 + i * 6); c.stroke(); }
+    c.save(); c.translate(-8, 16); c.rotate(.6 + Math.sin(t * 4 + v.phase) * .35);
+    c.fillStyle = '#2a2622'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-18, 8, -26, 0); c.quadraticCurveTo(-16, -6, 0, 0); c.fill();
+    c.restore();
+    c.fillStyle = '#0a0908'; c.beginPath(); c.arc(34, -26, 5, 0, 7); c.fill();
+    c.fillStyle = 'rgba(150,220,230,.8)'; c.beginPath(); c.arc(35.5, -27.5, 1.4, 0, 7); c.fill();
+    // The fishing rod: a spine grown from the forehead.
+    c.strokeStyle = 'rgba(110,105,95,.9)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(24, -50); c.quadraticCurveTo(56, -100, lureX, lureY); c.stroke();
+    c.fillStyle = '#5a6a6e'; c.beginPath(); c.arc(lureX, lureY, 5, 0, 7); c.fill();
+    // The lure lights the face nearest to it.
+    c.globalCompositeOperation = 'source-atop';
+    var lit2 = c.createRadialGradient(lureX, lureY, 4, lureX, lureY, 150);
+    lit2.addColorStop(0, 'rgba(120,235,255,.55)'); lit2.addColorStop(1, 'rgba(120,235,255,0)');
+    c.fillStyle = lit2; c.fillRect(-150, -110, 300, 220);
+    c.globalCompositeOperation = 'source-over';
+    blit(v, 300, 220, fade, v.tilt * .5);
+    var p = onScreen(v, lureX, lureY, v.tilt * .5), gk = v.z * scale * v.big;
+    var flicker = .75 + .25 * Math.sin(t * 7 + v.phase) * Math.sin(t * 2.3);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = flicker * .55; ctx.drawImage(GLOW, p[0] - 46 * gk, p[1] - 46 * gk, 92 * gk, 92 * gk);
+    ctx.globalAlpha = flicker; ctx.drawImage(GLOW, p[0] - 11 * gk, p[1] - 11 * gk, 22 * gk, 22 * gk);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function drawVisitor(v, t, dt) {
+    var k = v.z * scale, fade = .3 + .5 * v.z, i, m, idx, pt, power = 0;
+    // How each animal moves.
+    if (v.kind === 'turtle') {
+      // A sea turtle flies: one strong downstroke of the front flippers, then a
+      // slower recovery while it glides on.
+      v.cyc = (t * .4 + v.phase) % 1;
+      power = v.cyc < .4 ? Math.sin(Math.PI * v.cyc / .4) : 0;
+      v.vel += (v.speed * (.5 + 1.2 * power) - v.vel) * Math.min(1, dt * 2.2);
+      steer(v, t, dt, v.vel, .35);
+    } else if (v.kind === 'squid') {
+      // Jets in pulses, then coasts while the mantle fills again.
+      v.jet = Math.max(0, Math.sin(t * 1.3 + v.phase));
+      v.vel += (v.speed * (.2 + 1.6 * v.jet * v.jet) - v.vel) * Math.min(1, dt * 3);
+      steer(v, t, dt, v.vel, .4);
+    } else if (v.kind === 'angler') {
+      // Barely moving: an ambush hunter hanging in the dark.
+      steer(v, t, dt, v.speed * (.55 + .45 * Math.sin(t * .4 + v.phase)), .15);
+    } else {
+      steer(v, t, dt, v.speed, .6);
+      record(v, v.speed * dt);
+    }
+    var x = v.x, y = v.y;
+    if (v.kind === 'school') {
+      ctx.globalAlpha = .85;
+      for (i = 0; i < v.members.length; i++) {
+        m = v.members[i];
+        // Every fish follows the leader's path at its own distance behind it, so
+        // the whole school bends through a turn; each keeps a little room of its own.
+        pt = along(v, m.back + Math.sin(t * .5 + m.off) * 10);
+        var side = m.side + Math.sin(t * .6 + m.off) * 7;
+        var mx = pt.x - Math.sin(pt.tilt) * side, my = pt.y + v.dir * Math.cos(pt.tilt) * side;
+        var wag = Math.sin(t * m.beat + m.off);
+        ctx.save(); ctx.translate(mx * scale, my * scale); ctx.scale(v.dir * k * m.size, k * m.size);
+        ctx.rotate(pt.tilt + wag * .06); ctx.scale(1 + wag * .04, 1);
+        ctx.drawImage(FISH, -17, -7, 34, 14);
+        ctx.restore();
+      }
+    } else if (v.kind === 'turtle') drawTurtle(v, t, power, fade);
+    else if (v.kind === 'squid') drawSquid(v, t, fade);
+    else if (v.kind === 'angler') drawAngler(v, t, fade);
+    var gone = v.dir > 0 ? v.x > 2250 : v.x < -330;
+    // A school is longer than one animal: wait until its tail has left too.
+    if (v.kind === 'school') gone = v.dir > 0 ? v.x > 2600 : v.x < -680;
+    return !gone;
+  }
+  function visitors(now, t, dt) {
+    if (!visitor) {
+      if (!nextVisitor) nextVisitor = now + 6000;
+      if (now < nextVisitor) return;
+      spawn(pickKind(), now);
+      if (!visitor) { nextVisitor = now + 20000; return; }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    if (!drawVisitor(visitor, t, dt)) {
+      visitor = null;
+      // Something passes every half minute to a minute and a half.
+      nextVisitor = now + 30000 + rnd() * 60000;
+    }
+    ctx.globalAlpha = 1;
+  }
+  // ---- The weather above, as seen from below: Glasshouse's condition dulls
+  // the light under cloud, sends cloud shadows across it, rings the surface with
+  // raindrops and flashes with lightning. Only near the surface; deeper down
+  // the sea is the same whatever the weather.
+  // condition: overcast (0-1), cloud shadows, raindrops a second, lightning
+  var WEATHER = {
+    partlycloudy: [.12, 1, 0, 0], windy: [.08, 1, 0, 0], 'windy-variant': [.3, 1, 0, 0],
+    cloudy: [.6, 0, 0, 0], fog: [.75, 0, 0, 0], snowy: [.7, 0, 0, 0], exceptional: [.6, 0, 0, 0],
+    rainy: [.65, 0, 7, 0], 'snowy-rainy': [.7, 0, 5, 0], hail: [.75, 0, 10, 0], pouring: [.85, 0, 20, 0],
+    lightning: [.7, 0, 0, 1], 'lightning-rainy': [.8, 0, 12, 1]
+  };
+  var sky = [0, 0, 0, 0], ripples = [], rainDue = 0, flash = 0, nextFlash = 0;
+  function setWeather(condition) {
+    sky = WEATHER[condition] || [0, 0, 0, 0];
+    if (seaTime) moonGlow = moonAt(seaTime, seaTime.getHours() + seaTime.getMinutes() / 60);
+    skyLook();
+  }
+  function skyLook() {
+    el('sky').style.opacity = sky[0] * (1 - smooth(.1, .55, depth));
+  }
+  var SHADOW = sprite(256, 256, function (c) {
+    var g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(4,18,26,.55)'); g.addColorStop(.6, 'rgba(4,18,26,.3)'); g.addColorStop(1, 'rgba(4,18,26,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+  });
+  function weatherScene(t, dt, now) {
+    var near = 1 - smooth(.03, .3, depth);
+    if (near <= 0) { ripples.length = 0; return; }
+    // Shadows of clouds drifting over, a few soft dark patches crossing slowly.
+    if (sky[1]) {
+      ctx.globalCompositeOperation = 'source-over';
+      for (var c = 0; c < 3; c++) {
+        var cx = ((t * 18 + c * 760) % 2600 - 340) * scale, cy = (180 + c * 140 + Math.sin(t * .05 + c) * 60) * scale;
+        var cr = (520 + c * 120) * scale;
+        ctx.globalAlpha = near * (.5 + .3 * Math.sin(t * .07 + c * 2));
+        ctx.drawImage(SHADOW, cx - cr, cy - cr * .6, cr * 2, cr * 1.2);
+      }
+    }
+    // Rings where raindrops hit the surface, each with a bead of air pushed down.
+    if (sky[2]) {
+      rainDue += sky[2] * dt;
+      while (rainDue >= 1) {
+        rainDue--;
+        ripples.push({ x: rnd() * 1920, y: 18 + rnd() * rnd() * 150, life: 0, span: .9 + rnd() * .6, r: 18 + rnd() * 34, sink: 40 + rnd() * 120 });
+      }
+    }
+    if (ripples.length) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(215,245,255,1)';
+      for (var i = ripples.length - 1; i >= 0; i--) {
+        var rp = ripples[i];
+        rp.life += dt;
+        if (rp.life > rp.span) { ripples.splice(i, 1); continue; }
+        var age = rp.life / rp.span, depthK = 1 - rp.y / 240;
+        ctx.globalAlpha = near * .5 * (1 - age) * depthK;
+        ctx.lineWidth = 2.2 * scale * (1 - age * .6);
+        // An ellipse drawn as a squashed circle: ctx.ellipse is newer than Chromium 38.
+        ctx.save(); ctx.translate(rp.x * scale, rp.y * scale); ctx.scale(1, .26);
+        ctx.beginPath(); ctx.arc(0, 0, rp.r * (.2 + age) * scale, 0, 7); ctx.restore(); ctx.stroke();
+        var bead = 5 * scale;
+        ctx.globalAlpha = near * .7 * (1 - age);
+        ctx.drawImage(speck, rp.x * scale - bead / 2, (rp.y + rp.sink * Math.sqrt(age)) * scale - bead / 2, bead, bead);
+      }
+    }
+    // Lightning: the surface lights up white, flickers once and fades.
+    if (sky[3]) {
+      if (!nextFlash) nextFlash = now + 6000 + rnd() * 14000;
+      if (now >= nextFlash) { flash = 1; nextFlash = now + 9000 + rnd() * 22000; }
+      if (flash > 0) {
+        var level = flash * (flash > .6 && flash < .75 ? .35 : 1);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = near * .45 * level;
+        ctx.fillStyle = lightningFill || (lightningFill = (function () {
+          var g = ctx.createLinearGradient(0, 0, 0, canvas.height * .8);
+          g.addColorStop(0, 'rgba(225,240,255,1)'); g.addColorStop(1, 'rgba(225,240,255,0)');
+          return g;
+        })());
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        flash -= dt * 2.6;
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  var lightningFill = null;
+
+  // ---- The moon: on a night with the moon up, its light comes down through the
+  // surface as a pale shimmer and faint shafts, brightest at full moon and in the
+  // shallower hours either side of midnight's depths, gone under cloud.
+  var moonGlow = 0;
+  // Its phase, from a known new moon (6 January 2000, 18:14 UTC) and the
+  // synodic month: 0 at new moon, 1 at full.
+  function moonLight(time) {
+    var age = ((time - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588853;
+    return (1 - Math.cos(2 * Math.PI * age / 29.530588853)) / 2;
+  }
+  function moonAt(now, hour) {
+    var dark = hour >= 12 ? smooth(17, 18.5, hour) : 1 - smooth(5.5, 7, hour);
+    return moonLight(now.getTime()) * dark * (1 - smooth(.6, .92, depth)) * (1 - .85 * sky[0]);
+  }
+  var MOON = sprite(128, 128, function (c) {
+    var g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(225,238,255,1)'); g.addColorStop(.3, 'rgba(180,205,240,.45)'); g.addColorStop(1, 'rgba(150,180,230,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+  });
+  var SHAFT = sprite(64, 512, function (c) {
+    var g = c.createLinearGradient(0, 0, 64, 0);
+    g.addColorStop(0, 'rgba(190,210,245,0)'); g.addColorStop(.5, 'rgba(190,210,245,1)'); g.addColorStop(1, 'rgba(190,210,245,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 64, 512);
+    c.globalCompositeOperation = 'destination-in';
+    var fade = c.createLinearGradient(0, 0, 0, 512);
+    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = fade; c.fillRect(0, 0, 64, 512);
+  });
+  function moonScene(t) {
+    if (moonGlow < .02) return;
+    // Left of the big jellyfish, clear of the clock.
+    var mx = 700 * scale, my = -30 * scale, i;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = moonGlow * .22;
+    var halo = 1300 * scale;
+    ctx.drawImage(MOON, mx - halo / 2, my - halo / 2, halo, halo);
+    // Shafts fanning down from it, swaying as the surface moves.
+    for (i = 0; i < 5; i++) {
+      var ang = (i - 2) * .16 + Math.sin(t * .23 + i * 1.9) * .04;
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(ang);
+      ctx.globalAlpha = moonGlow * (.07 + .04 * Math.sin(t * .4 + i * 2.3));
+      ctx.drawImage(SHAFT, -(40 + i % 2 * 30) * scale, 0, (80 + i % 2 * 60) * scale, (700 + i * 50) * scale);
+      ctx.restore();
+    }
+    // The moon itself, broken up by the waves into bright wobbling pieces.
+    for (i = 0; i < 7; i++) {
+      var r = (26 + (i % 3) * 12) * scale;
+      ctx.globalAlpha = moonGlow * (.14 + .1 * Math.sin(t * 1.4 + i * 1.3));
+      ctx.drawImage(MOON, mx + (Math.sin(t * .7 + i * 2.1) * 60 + (i - 3) * 26) * scale - r, my + (70 + Math.sin(t * .9 + i * 1.7) * 30) * scale - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Small bubbles that rise from a pressed bubble, in design pixels.
+  var puffs = [];
+  function puff(x, y) {
+    for (var i = 0; i < 12; i++) {
+      puffs.push({ x: x + (rnd() - .5) * 120, y: y + (rnd() - .5) * 90, r: 3 + rnd() * 8, vy: 90 + rnd() * 120,
+        off: rnd() * 6.28, life: 0, span: 1 + rnd() * .7 });
+    }
+    requestDraw();
+  }
+  function drawPuffs(t, dt) {
+    if (!puffs.length) return;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineWidth = 1.5 * scale;
+    for (var i = puffs.length - 1; i >= 0; i--) {
+      var b = puffs[i];
+      b.life += dt;
+      if (b.life > b.span) { puffs.splice(i, 1); continue; }
+      b.y -= b.vy * dt;
+      var bx = (b.x + Math.sin(t * 5 + b.off) * 5) * scale, by = b.y * scale, br = b.r * scale;
+      ctx.globalAlpha = .8 * (1 - b.life / b.span);
+      ctx.strokeStyle = 'rgba(205,245,255,1)';
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.beginPath(); ctx.arc(bx - br * .35, by - br * .35, br * .28, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  var pending = 0, lastFrame = 0, lastInput = Date.now(), hidden = !!(kit.isCovered && kit.isCovered());
+  var IDLE_MS = 180000;
+  function paused() { return hidden || document.hidden; }
+  function requestDraw() { if (!pending && !paused()) pending = requestAnimationFrame(frame); }
+  function frame(now) {
+    pending = 0;
+    if (paused()) return;
+    // About 30 frames a second is plenty for drifting jellyfish, and about 15
+    // once nobody has touched the remote for a few minutes. It never stops while
+    // in front: it is a living scene, and the TV's screen saver or an app covering
+    // it is what pauses it.
+    if (now - lastFrame < (Date.now() - lastInput < IDLE_MS ? 30 : 64)) return requestDraw();
+    // Seconds since the last frame, capped so a pause does not make things jump.
+    var dt = Math.min((now - lastFrame) / 1000, .1);
+    lastFrame = now;
+    var t = now / 1000;
+    beat += dt * (1.1 - .4 * travel);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    moonScene(t);
+    weatherScene(t, dt, now);
+    visitors(now, t, dt);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = jellies.length - 1; i >= 0; i--) drawJelly(jellies[i], t);
+    ctx.globalAlpha = 1;
+    // Marine snow sinks slowly on its own; as the view sinks it streams upward past
+    // it, and downward as it rises, nearer specks faster.
+    var flow = 10 - 52 * travel;
+    for (var s = 0; s < snow.length; s++) {
+      var f = snow[s], size = f.r * 2 * scale;
+      f.y += flow * (.3 + 1.2 * f.z) * dt;
+      if (f.y > 1100) { f.y -= 1140; f.x = rnd() * 1920; }
+      if (f.y < -40) { f.y += 1140; f.x = rnd() * 1920; }
+      ctx.globalAlpha = f.a * (.6 + .4 * lit);
+      ctx.drawImage(speck, (f.x + Math.sin(t * .3 + f.off) * 6) * scale - size / 2, f.y * scale - size / 2, size, size);
+    }
+    drawPuffs(t, dt);
+    requestDraw();
+  }
+  function woke() {
+    lastInput = Date.now();
+    requestDraw();
+  }
+
+  // ---- Apps, inputs, channels and Home Assistant, as bubbles.
+  var groups = [
+    { kind: 'app', label: 'Apps' }, { kind: 'input', label: 'Inputs' },
+    { kind: 'channel', label: 'Live TV' }, { kind: 'ha', label: 'Home' }
+  ];
+  var current = null, opening = false, dirty = true, generation = 0;
+  var clockTimer, refreshTimer, messageTimer;
+  groups.forEach(function (row) {
+    row.items = []; row.index = 0;
+    var b = row.button = document.createElement('button');
+    b.tabIndex = -1;
+    b.appendChild(glyph(GLYPHS[row.kind]));
+    b.appendChild(document.createTextNode(row.label));
+    b.style.display = 'none';
+    b.onclick = function () { woke(); if (row !== current) select(row); };
+    el('tabs').appendChild(b);
+  });
+  // Where each bubble sits, by its distance from the selection: x in vw, y in vh, size, opacity.
+  var SLOTS = {
+    '-3': [16.4, 15, .3, 0], '-2': [15.6, 27.8, .46, .7], '-1': [12, 39.8, .6, .8], '0': [14.06, 56.5, 1, 1],
+    '1': [10.4, 74, .6, .8], '2': [14.6, 88, .46, .7], '3': [16, 101, .3, .6], '4': [15.4, 114, .3, .6]
+  };
+  // Near the start of a list there is nothing above the selection, so the column
+  // rises (in vh) to close the gap under the tabs.
+  var LIFT = [22, 9, 0];
+  var POOL = 8, nodes = [];
+  for (var p = 0; p < POOL; p++) {
+    var node = document.createElement('div');
+    node.className = 'bubble';
+    node.appendChild(document.createElement('div')).className = 'face';
+    node.style.opacity = 0;
+    node.onclick = (function (nd) { return function () { tap(nd); }; })(node);
+    el('bubbles').appendChild(node);
+    nodes.push(node);
+  }
+  function face(node, item) {
+    var f = node.firstChild;
+    f.textContent = '';
+    f.className = 'face';
+    if (item.kind === 'channel') { f.textContent = item.number || ''; return; }
+    if (item.kind === 'ha') {
+      f.appendChild(glyph(item.domain === 'light' ? GLYPHS.light : item.domain === 'sensor' || item.domain === 'binary_sensor' || item.domain === 'climate' ? GLYPHS.sensor : GLYPHS.power));
+      return;
+    }
+    if (item.kind === 'input') { f.appendChild(glyph(item.tuner ? GLYPHS.channel : GLYPHS.input)); return; }
+    f.textContent = item.title.slice(0, 2).toUpperCase();
+    if (item.icon) {
+      var img = new Image();
+      img.onload = function () {
+        if (node.item !== item) return;
+        f.textContent = '';
+        f.className = 'face icon';
+        f.appendChild(img);
+      };
+      img.src = item.icon;
+    }
+  }
+  function px(vw, vh) { return [vw * window.innerWidth / 100, vh * window.innerHeight / 100]; }
+  function layout(jump) {
+    var used = {}, placed = [], still = false;
+    var lift = current ? LIFT[Math.min(current.index, 2)] : 0;
+    if (current) for (var off = -3; off <= 4; off++) {
+      var i = current.index + off, item = current.items[i];
+      if (!item) continue;
+      var node = nodes[(i % POOL + POOL) % POOL];
+      used[(i % POOL + POOL) % POOL] = true;
+      // A node taking a new item jumps into place instead of flying across the screen.
+      if (node.item !== item || jump) {
+        node.className = 'bubble still';
+        if (node.item !== item) { node.item = item; face(node, item); }
+        still = true;
+      }
+      node.index = i;
+      placed.push([node, off, item]);
+    }
+    // One style flush for every bubble that jumps, rather than one each.
+    if (still) el('bubbles').offsetWidth;
+    for (var k = 0; k < placed.length; k++) {
+      var nd = placed[k][0], slot = SLOTS[placed[k][1]], y = slot[1] - lift, at = px(slot[0], y);
+      nd.className = 'bubble' + (placed[k][1] === 0 ? ' on' + (moving ? ' moving' : '') : '') + (placed[k][2].active ? ' active' : '');
+      transform(nd, 'translate3d(' + at[0] + 'px,' + at[1] + 'px,0) scale(' + slot[2] + ')');
+      nd.style.opacity = y < 20 || y > 97 ? 0 : slot[3];
+      nd.style.display = '';
+    }
+    for (var n = 0; n < POOL; n++) if (!used[n]) { nodes[n].style.display = 'none'; nodes[n].item = null; }
+    var sel = current && current.items[current.index];
+    var name = el('name');
+    name.style.top = (56.5 - lift) + 'vh';
+    name.textContent = sel ? sel.title : '';
+    var note = moving ? 'MOVE WITH \u25b2 \u25bc \u00b7 OK TO PLACE' : sel && sel.kind === 'ha' ? sel.value : '';
+    if (sel && note) {
+      var small = document.createElement('small');
+      small.textContent = note;
+      name.appendChild(small);
+    }
+  }
+  function message(text) {
+    clearTimeout(messageTimer);
+    el('status').textContent = text;
+    if (text) messageTimer = setTimeout(function () { message(''); }, 3600);
+  }
+  function select(row) {
+    if (!row.items.length) return;
+    if (current) current.button.className = '';
+    current = row;
+    row.button.className = 'on';
+    el('empty').textContent = '';
+    layout(true);
+  }
+  function choose(index) {
+    if (!current || index < 0 || index >= current.items.length || index === current.index) return;
+    current.index = index;
+    layout(false);
+  }
+  function step(delta, direction) {
+    if (paused() || !current) return;
+    woke();
+    if (moving) return direction === 'vertical' ? shift(delta) : null;
+    if (direction === 'vertical') return choose(current.index + delta);
+    for (var i = groups.indexOf(current) + delta; groups[i]; i += delta) {
+      if (groups[i].items.length) return select(groups[i]);
+    }
+  }
+  function home() {
+    for (var i = 0; i < groups.length; i++) {
+      if (!groups[i].items.length) continue;
+      // Already there: nothing to redraw, which matters as Home is pressed to come back.
+      if (current === groups[i] && current.index === 0) return;
+      groups[i].index = 0;
+      return select(groups[i]);
+    }
+  }
+  // A press shows on the bubble at once, with a puff of small bubbles rising
+  // from it, and the app opens a moment later so the press is seen first.
+  var PRESS_MS = 160;
+  function press() {
+    for (var n = 0; n < POOL; n++) {
+      var node = nodes[n];
+      if (node.item && node.index === current.index) {
+        node.className = node.className.replace(' press', '');
+        node.offsetWidth;
+        node.className += ' press';
+      }
+    }
+    var lift = LIFT[Math.min(current.index, 2)];
+    puff(SLOTS[0][0] * 19.2, (SLOTS[0][1] - lift) * 10.8);
+    woke();
+  }
+  function open() {
+    if (!current || paused() || opening) return;
+    var item = current.items[current.index];
+    if (!item) return;
+    press();
+    opening = true;
+    setTimeout(function () { opening = false; launch(item); }, PRESS_MS);
+  }
+  function launch(item) {
+    if (paused() || opening) return;
+    if (item.kind === 'ha') {
+      if (item.error || item.readOnly || item.domain === 'climate') return message(item.error || item.value || item.state || '');
+      opening = true;
+      return kit.ha.act(item.id, 'toggle', null, function (error) {
+        opening = false;
+        if (error && !paused()) message(error.message || 'Home Assistant did not respond');
+        // Home Assistant can still report the old state as the service completes.
+        setTimeout(function () { if (!paused()) refreshHome(generation); }, 350);
+      });
+    }
+    opening = true;
+    kit.open(item.kind, item.id, function (error) {
+      opening = false;
+      if (error) return message(error.message || 'Could not open ' + item.title);
+      // Stop drawing now rather than at Glasshouse's next check, up to 5 s away,
+      // which would leave the jellyfish competing with the app as it starts.
+      hidden = true;
+      visibility();
+    });
+  }
+  function tap(node) {
+    woke();
+    if (!current || !node.item) return;
+    if (moving) return putDown();
+    if (node.index === current.index) open();
+    else choose(node.index);
+  }
+  // ---- The owner's own order. Holding OK picks up the selected bubble; up and
+  // down carry it through the list, and OK or Back puts it down. The order is
+  // kept by Glasshouse (storage), since the page's own storage can come back
+  // empty after the TV is switched fully off.
+  var HOLD_MS = 650, moving = false, holdTimer = 0, order = null;
+  function pickUp() {
+    holdTimer = 0;
+    if (!current || paused() || !current.items.length) return;
+    moving = true;
+    woke();
+    layout(false);
+  }
+  function shift(delta) {
+    var items = current.items, from = current.index, to = from + delta;
+    if (to < 0 || to >= items.length) return;
+    var item = items[from];
+    items[from] = items[to];
+    items[to] = item;
+    current.index = to;
+    layout(false);
+  }
+  function putDown() {
+    if (!moving) return;
+    moving = false;
+    if (current) {
+      order[current.kind] = current.items.map(function (item) { return item.id; });
+      if (kit.storage) kit.storage.set('order', order, function () {});
+    }
+    layout(false);
+  }
+  // The saved order first, in that order; anything new after it, as Glasshouse lists it.
+  function ordered(kind, list) {
+    var saved = order && order[kind];
+    if (!saved || !saved.length) return list;
+    var rank = {};
+    for (var i = 0; i < saved.length; i++) rank[saved[i]] = i;
+    return list.map(function (item, n) { return [rank[item.id] !== undefined ? rank[item.id] : saved.length + n, item]; })
+      .sort(function (a, b) { return a[0] - b[0]; })
+      .map(function (pair) { return pair[1]; });
+  }
+  function withOrder(cb) {
+    if (order) return cb();
+    if (!kit.storage) { order = {}; return cb(); }
+    kit.storage.get('order', function (err, saved) {
+      order = !err && saved && typeof saved === 'object' ? saved : {};
+      cb();
+    });
+  }
+  function replace(row, list) {
+    if (moving && row === current) return;
+    list = ordered(row.kind, list);
+    var previous = row.items[row.index], items = [], index = 0;
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (item.hidden) continue;
+      if (previous && previous.id === item.id) index = items.length;
+      item.kind = row.kind;
+      item.title = item.title || item.name || item.id;
+      item.value = item.valueText || item.state || '';
+      var old = row.items[items.length];
+      // Keep the same object when nothing changed, so its bubble keeps its loaded icon.
+      items.push(old && row.kind !== 'ha' && old.id === item.id && old.title === item.title &&
+        old.icon === item.icon && old.number === item.number ? old : item);
+    }
+    if (items.length && items.length === row.items.length &&
+        items.every(function (entry, n) { return entry === row.items[n]; })) return;
+    row.items = items;
+    row.index = index;
+    row.button.style.display = items.length ? '' : 'none';
+    if (current === row && !items.length) { row.button.className = ''; current = null; }
+    if (!current) {
+      home();
+      if (!current) { layout(true); el('empty').textContent = 'No apps or inputs to show yet'; }
+    } else if (row === current) layout(false);
+  }
+  function refreshHome(token) {
+    if (!kit.ha || paused()) return;
+    kit.ha.entities(function (err, entities) {
+      if (token === generation && !err && !paused()) replace(groups[3], entities || []);
+    });
+  }
+  function load() {
+    if (paused()) { dirty = true; return; }
+    dirty = false;
+    var token = ++generation;
+    withOrder(function () { if (token === generation) catalogue(token); });
+  }
+  function catalogue(token) {
+    kit.catalogue(function (err, data) {
+      if (token !== generation || paused()) return;
+      if (err || !data) { message('Waiting for Glasshouse'); dirty = true; return; }
+      message('');
+      var apps = data.apps || [];
+      replace(groups[0], apps.filter(function (a) { return !a.folder; }).concat(apps.filter(function (a) { return a.folder; })));
+      replace(groups[1], data.inputs || []);
+      kit.channels(function (error, list) {
+        if (token === generation && !paused() && !error) replace(groups[2], list || []);
+      });
+      refreshHome(token);
+    });
+  }
+  function clock() {
+    var now = new Date();
+    el('time').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    el('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    sea(now);
+    clockTimer = setTimeout(clock, 60000 - now.getTime() % 60000);
+  }
+  function refresh() {
+    if (dirty) load();
+    else if (current === groups[3]) refreshHome(generation);
+    if (kit.weather) kit.weather(function (err, weather) {
+      if (err || paused()) return;
+      el('weather').textContent = weather && weather.temp != null ? Math.round(weather.temp) + '°' : '';
+      setWeather(weather && weather.condition);
+    });
+    refreshTimer = setTimeout(refresh, 60000);
+  }
+  // Glasshouse says the page is covered or uncovered on its heartbeat, every 5 s,
+  // so it can still say covered for seconds after the page is back in front, and
+  // everything would stand still. A key, the pointer, the Home button or focus
+  // means the page is in front now.
+  function inFront() {
+    if (hidden && !document.hidden) { hidden = false; visibility(); }
+  }
+  var running = null;
+  function visibility() {
+    var on = !paused();
+    if (on === running) return;
+    running = on;
+    clearTimeout(clockTimer);
+    clearTimeout(refreshTimer);
+    if (pending) cancelAnimationFrame(pending);
+    pending = 0;
+    if (paused()) {
+      opening = false; message('');
+      clearTimeout(holdTimer); holdTimer = 0;
+      putDown();
+      return;
+    }
+    lastInput = Date.now();
+    // Coming back from an app or the screen saver, the TV is still busy bringing
+    // the page forward: the jellyfish start straight away, and the slower work
+    // after them, a new background picture or relit jellyfish (the clock) and
+    // the lists, so the first frames are not fighting it. onChanged has already
+    // marked the lists for reloading if they changed meanwhile.
+    requestDraw();
+    clockTimer = setTimeout(clock, current ? 700 : 0);
+    refreshTimer = setTimeout(refresh, current ? 1500 : 0);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    inFront();
+    var k = e.keyCode;
+    if (k === 13) {
+      e.preventDefault();
+      if (e.repeat || holdTimer) return;
+      woke();
+      // A tap opens on release; holding picks the bubble up instead.
+      if (moving) putDown();
+      else holdTimer = setTimeout(pickUp, HOLD_MS);
+      return;
+    }
+    if (moving && (k === 461 || k === 27 || k === 8)) putDown();
+    else if (k === 461 || k === 27 || k === 8) { woke(); home(); }
+    else if (k >= 37 && k <= 40) step(k === 37 || k === 38 ? -1 : 1, k === 38 || k === 40 ? 'vertical' : 'horizontal');
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.keyCode !== 13 || !holdTimer) return;
+    clearTimeout(holdTimer);
+    holdTimer = 0;
+    open();
+  });
+  document.addEventListener('mousemove', function () { inFront(); woke(); });
+  window.addEventListener('focus', inFront);
+  // The bubbles are a vertical list, so the wheel always moves through them,
+  // whichever way the owner set it for Glasshouse Home's rows.
+  // Two sources: Glasshouse's onWheel, read from the remote itself (webOS 4 sends
+  // the page nothing while the pointer is hidden), and the page's own wheel
+  // events, which the kit holds back while its stream is open. On a C2 with
+  // Glasshouse 0.179.0 the stream once stayed open but silent until the TV was
+  // restarted, leaving the wheel dead; listening to both covers that, and
+  // whichever is delivering wins for a moment so one notch is not counted twice.
+  var wheelFrom = '', wheelAt = 0, wheelSum = 0;
+  function wheel(source, delta) {
+    inFront();
+    var now = Date.now();
+    if (wheelFrom && wheelFrom !== source && now - wheelAt < 1500) return;
+    wheelFrom = source;
+    wheelAt = now;
+    step(delta, 'vertical');
+  }
+  if (kit.onWheel) kit.onWheel(function (delta) { wheel('kit', delta); });
+  window.addEventListener('onwheel' in document ? 'wheel' : 'mousewheel', function (e) {
+    e.preventDefault();
+    // A Magic Remote notch is about 53; a mouse notch 100 or more: one step each.
+    wheelSum += e.deltaY !== undefined ? e.deltaY : -e.wheelDelta;
+    if (Math.abs(wheelSum) < 40) return;
+    var delta = wheelSum > 0 ? 1 : -1;
+    wheelSum = 0;
+    wheel('page', delta);
+  }, true);
+  window.addEventListener('resize', function () { resize(); layout(true); });
+  kit.onChanged(load);
+  // Home brings back the page as it was left, on the app last used.
+  kit.onHome(function () { inFront(); woke(); });
+  kit.onCovered(function (covered) { hidden = covered; visibility(); });
+  document.addEventListener('visibilitychange', visibility);
+  resize();
+  visibility();
+})(window.Glasshouse);
+</script>
+</body>
+</html>

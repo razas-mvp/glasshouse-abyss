@@ -1,0 +1,14 @@
+{
+  "manifest": 1,
+  "version": "1.0.0",
+  "author": "razas-mvp",
+  "license": "MIT",
+  "main": "index.html",
+  "accent": "#6ff0ee",
+  "name": {
+    "en": "Abyss"
+  },
+  "description": {
+    "en": "Apps and inputs as bubbles in the deep sea. The water follows the clock: near the sunlit surface at noon, down into the midnight zone at midnight, with glowing jellyfish, the weather overhead and moonlight at night."
+  }
+}
