@@ -1,34 +1,63 @@
 # Abyss
 
 A Glasshouse home screen set in the deep sea. Apps, inputs, Live TV channels
-and Home Assistant devices are bubbles on the left; the water follows the
-clock, close to the sunlit surface at midday and down through the
-twilight zone into the midnight zone at night, where the jellyfish glow: 5 m at
-noon, 750 m at six, 1,500 m at midnight, about 125 m an hour, a little
-every minute.
+(the tuner's, then your starred IPTV channels) and Home Assistant devices are
+bubbles on the left; the water follows the clock, close to the sunlit surface
+at midday and down through the twilight zone into the midnight zone at night,
+where the jellyfish glow: 5 m at noon, 750 m at six, 1,500 m at midnight,
+about 125 m an hour, a little every minute.
 
 Near the surface the water shows the weather Glasshouse Home has: cloud dulls
 the light, passing clouds cast shadows, rain rings the surface and lightning
 flashes through it. On moonlit evenings and early mornings the moon's light
 comes down through the surface, brightest at full moon. Sardines and sea
 turtles pass in the sunlit zone, squid in the twilight zone and below, and
-anglerfish in the midnight zone.
+anglerfish in the midnight zone; now and then a manta ray glides over near the
+surface, a pod of dolphins arcs past around midday, a humpback whale passes
+through the twilight zone, or a siphonophore trails its long glowing chain
+through the midnight zone. In the deepest hour around midnight the sea floor
+rises into view, with a hydrothermal vent glowing among tube worms.
 
-![Abyss on an LG C2 in the afternoon, 348 m down in the twilight zone](preview.png)
+The Magic Remote's pointer stirs the water: it leaves a trail of glowing
+plankton.
+
+When the TV comes on, with or without Quick Start, the view starts at the
+surface (moonlit at night) and sinks to the hour's depth before the tabs and
+bubbles come in. Any key arrives at once.
+
+![Abyss on an LG C2 in the afternoon, 468 m down in the twilight zone](preview.png)
 
 ## Controls
 
-- Up and down move through the bubbles; left and right change tab.
+- Up and down move through the bubbles; left and right change tab, the old
+  column sinking away and the new one rising in its place.
 - OK opens the app, input or channel, or switches a Home Assistant device.
+- Opening something, its bubble rises away towards the surface.
 - Holding OK picks the bubble up: up and down move it, OK or Back puts it
   down. The order is kept on the TV.
 - Back returns to the first bubble; Home comes back to the one last used.
+- The button at the end of the tab bar opens Customisation: press right past
+  the last tab and OK, or point at it. The red button opens it too, unless it
+  is mapped to something else in Glasshouse. There are switches for passing
+  sea life, rare visitors, the dive when the TV turns on, the sea floor, the
+  weather and the pointer's trail. They are kept on the TV, and can also be
+  changed on the dashboard under Home → Home customisation → Launcher
+  settings (Glasshouse 0.181 and later). Customisation is shown in the TV's
+  language: Arabic, Czech, English, Finnish, French, German, Hungarian,
+  Italian, Lithuanian, Polish, Portuguese (Portugal and Brazil), Russian,
+  Serbian, Spanish, Swedish, Turkish and Vietnamese.
 - The Magic Remote's pointer and wheel work too.
 
 ## Installing
 
-Run `tools/build.sh`, then upload `dist/abyss-<version>.zip` on the
-dashboard's Home tab, under the custom launcher. The accent colour can be
+Use Glasshouse 0.181.0 or later. Abyss runs on older versions too, but
+without IPTV channels, the dashboard settings and the quicker dive and weather
+that 0.181 brings.
+
+Abyss is in Glasshouse's community catalog: on the dashboard's Home tab choose
+Custom, open Community launchers and install Abyss. To install your own build,
+run `tools/build.sh`, then upload `dist/abyss-<version>.zip` under the custom
+launcher. The accent colour can be
 changed under Home → Home customisation.
 
 ## Working on it

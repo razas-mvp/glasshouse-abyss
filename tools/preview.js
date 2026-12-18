@@ -1,6 +1,7 @@
 // Serves Abyss as Glasshouse would, with a stand-in window.Glasshouse,
 // and photographs it. node preview.js [hour] [out.png] [keys...]
-// A key written hold:Enter is held down for a second. Env: WEATHER (a
+// A key written hold:Enter is held down for a second; move:x,y glides the
+// pointer, click:x,y clicks and wait:ms waits. Env: WEATHER (a
 // condition such as rainy), DAY (YYYY-MM-DD, default 2026-12-17), HASH,
 // KEYWAIT, FRAMES, FONTS.
 var http = require('http'), fs = require('fs'), path = require('path');
@@ -41,11 +42,13 @@ var server = http.createServer(function (req, res) {
     var apps = [['YouTube', '#e62117'], ['Netflix', '#111'], ['Plex', '#1f1f1f'], ['Spotify', '#1db954'], ['Twitch', '#9146ff'], ['Browser', '#2a6fdb'], ['Kodi', '#17b2e7']];
     window.opened = [];
     window.Glasshouse = {
-      version: 4,
+      version: 5,
       catalogue: function (cb) {
         setTimeout(function () {
           cb(null, { apps: apps.map(function (a, i) { return { id: 'app' + i, title: a[0], icon: tile(a[0], a[1]) }; }),
-            inputs: [{ id: 'hdmi1', title: 'PlayStation', port: 1 }, { id: 'hdmi2', title: 'HDMI 2', port: 2, unused: true }, { id: 'tv', title: 'Live TV', tuner: true }] });
+            inputs: [{ id: 'HDMI_1', title: 'PlayStation 5', port: 1 }, { id: 'HDMI_2', title: 'Apple TV', port: 2 },
+              { id: 'HDMI_3', title: 'Nintendo Switch', port: 3 }, { id: 'HDMI_4', title: 'HDMI 4', port: 4, unused: true },
+              { id: 'usb:sandisk', title: 'SanDisk' }, { id: 'tv', title: 'Live TV', tuner: true }] });
         }, 20);
       },
       channels: function (cb) { cb(null, [{ id: 'c1', number: '1', title: 'BBC One' }, { id: 'c2', number: '2', title: 'BBC Two' }]); },
@@ -53,9 +56,19 @@ var server = http.createServer(function (req, res) {
       isCovered: function () { return false; },
       onCovered: function () {}, onHome: function () {}, onChanged: function () {},
       weather: function (cb) { cb(null, { condition: opts.weather, temp: 4.2, city: 'Vilnius' }); },
+      // The heartbeat's readings every 5 s (1 s here); window.screenOff = true stands for the screen off.
+      onBeat: function (fn) {
+        setInterval(function () { fn({ covered: false, saver: false, screenOff: !!window.screenOff, weather: { condition: opts.weather, temp: 4.2, city: 'Vilnius' }, info: [], board: null, news: [], remoteBattery: null }); }, 1000);
+      },
+      iptv: {
+        favourites: function (cb) { cb(null, [{ id: 'ip1', number: '101', title: 'Sky News', logo: tile('Sky News', '#c8102e'), playable: true },
+          { id: 'ip2', number: '102', title: 'Eurosport', logo: null, playable: true }, { id: 'ip3', number: '103', title: 'Broken', playable: false }]); },
+        channels: function (cb) { cb(null, []); },
+        guide: function (cb) { cb && cb(null); }
+      },
       storage: (function () {
         var kept = {};
-        return { get: function (k, cb) { cb(null, kept[k]); }, set: function (k, v, cb) { kept[k] = JSON.parse(JSON.stringify(v)); window.saved = kept; cb && cb(null); }, all: function (cb) { cb(null, kept); } };
+        return { get: function (k, cb) { cb(null, kept[k]); }, set: function (k, v, cb) { kept[k] = JSON.parse(JSON.stringify(v)); window.saved = kept; cb && cb(null); }, all: function (cb) { cb(null, kept); }, onChange: function () {} };
       })(),
       ha: {
         entities: function (cb) { cb(null, [{ id: 'light.lamp', name: 'Floor lamp', domain: 'light', state: 'on', active: true, valueText: 'On' }, { id: 'sensor.t', name: 'Living room', domain: 'sensor', readOnly: true, valueText: '21.5 °C' }]); },
@@ -67,7 +80,12 @@ var server = http.createServer(function (req, res) {
   await page.evaluate(function () { return document.fonts.ready; });
   await page.waitForTimeout(+(process.env.WAIT || 2600));
   for (var i = 0; i < keys.length; i++) {
+    var xy = keys[i].split(':')[1];
     if (keys[i].indexOf('hold:') === 0) { await page.keyboard.down(keys[i].slice(5)); await page.waitForTimeout(1000); await page.keyboard.up(keys[i].slice(5)); }
+    // move:x,y glides the pointer there; click:x,y clicks there; wait:ms waits.
+    else if (keys[i].indexOf('move:') === 0) { await page.mouse.move(+xy.split(',')[0], +xy.split(',')[1], { steps: 25 }); continue; }
+    else if (keys[i].indexOf('click:') === 0) await page.mouse.click(+xy.split(',')[0], +xy.split(',')[1]);
+    else if (keys[i].indexOf('wait:') === 0) await page.waitForTimeout(+xy);
     else await page.keyboard.press(keys[i]);
     await page.waitForTimeout(+(process.env.KEYWAIT || 500));
   }

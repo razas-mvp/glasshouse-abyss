@@ -21,6 +21,19 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
  background:radial-gradient(ellipse 55% 30% at 84% 10%,rgba(0,22,36,.78),rgba(0,24,38,0) 100%),
  radial-gradient(ellipse 30% 52% at 92% 58%,rgba(0,22,36,.45),rgba(0,24,38,0) 100%)}
 
+/* Waking: the view starts at the surface and sinks to the hour's depth. The
+   picture of the surface runs on into open water below it, so it can slide up. */
+#surface{position:absolute;left:0;top:0;width:100%;height:160vh;display:none;pointer-events:none;
+ background:linear-gradient(180deg,rgba(10,58,74,0) 0,rgba(10,58,74,0) 62.4%,rgba(10,58,74,1) 62.5%,rgba(4,26,36,0) 100%)}
+#surface i{position:absolute;left:0;top:0;width:100%;height:62.5%;background:center/cover no-repeat}
+#surface i:after{content:'';position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(10,58,74,0) 72%,rgba(10,58,74,1) 100%)}
+#surface b{position:absolute;left:0;top:0;width:100%;height:100%;background:#01080f}
+/* The tabs, clock and bubbles wait until the view has arrived. */
+#clock{-webkit-transition:opacity .6s;transition:opacity .6s}
+body.diving #tabs,body.diving #clock,body.diving #bubbles,body.diving #name{opacity:0}
+/* Their own layers while diving, so moving them redraws nothing. */
+body.diving #surface,body.diving #sea{will-change:transform,opacity}
+
 #tabs{position:absolute;left:5.75vw;top:10.75vh;padding:.65vh;border-radius:4.1vh;white-space:nowrap;
  background:linear-gradient(180deg,rgba(170,240,255,.13),rgba(120,210,240,.05));
  box-shadow:inset 0 1px 0 rgba(220,252,255,.22),inset 0 0 0 1px rgba(170,240,255,.14),0 1.1vh 3.1vh rgba(0,8,16,.45)}
@@ -29,13 +42,28 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
 #tabs button svg{width:2.22vh;height:2.22vh;vertical-align:-.37vh;margin-right:.93vh;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #tabs button:hover{color:#fff}
 #tabs button.on{color:#fff}
+/* The settings, last in the bar: an icon on its own, set apart by a hairline. */
+#tabs button.gear{padding:1.2vh 1.9vh;margin-left:.65vh;position:relative}
+#tabs button.gear:before{content:'';position:absolute;left:-.4vh;top:1.4vh;bottom:1.4vh;width:1px;background:rgba(170,240,255,.18)}
+#tabs button.gear svg{margin-right:0}
 
 #bubbles{position:absolute;left:0;top:0;width:0;height:0}
-.bubble{position:absolute;left:0;top:0;width:18.5vh;height:18.5vh;margin:-9.25vh 0 0 -9.25vh;border-radius:50%;cursor:pointer;
+/* A slot places a bubble in the column; the bubble inside it sways on its own. */
+.slot{position:absolute;left:0;top:0;width:18.5vh;height:18.5vh;margin:-9.25vh 0 0 -9.25vh;cursor:pointer;
+ -webkit-transition:-webkit-transform .38s cubic-bezier(.2,.7,.2,1),opacity .38s;transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity .38s}
+.slot.still{-webkit-transition:none;transition:none}
+/* Each bubble drifts and breathes a little on its own beat, as a bubble held in the water would. */
+.bubble{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;
  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.35),rgba(160,240,255,.08) 40%,rgba(120,220,255,.05) 70%,rgba(200,250,255,.25));
  box-shadow:inset 0 0 0 .14vh rgba(190,245,255,.35),0 .9vh 2.8vh rgba(0,10,20,.4);
- -webkit-transition:-webkit-transform .38s cubic-bezier(.2,.7,.2,1),opacity .38s;transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity .38s}
-.bubble.still{-webkit-transition:none;transition:none}
+ -webkit-animation:wobble 5s ease-in-out infinite;animation:wobble 5s ease-in-out infinite}
+@-webkit-keyframes wobble{0%,100%{-webkit-transform:translate(0,0) scale(1,1)}25%{-webkit-transform:translate(.35vh,-.5vh) scale(1.03,.97)}50%{-webkit-transform:translate(0,-.9vh) scale(.975,1.025)}75%{-webkit-transform:translate(-.35vh,-.4vh) scale(1.02,.98)}}
+@keyframes wobble{0%,100%{transform:translate(0,0) scale(1,1)}25%{transform:translate(.35vh,-.5vh) scale(1.03,.97)}50%{transform:translate(0,-.9vh) scale(.975,1.025)}75%{transform:translate(-.35vh,-.4vh) scale(1.02,.98)}}
+/* Opened: the bubble lets go and rises away towards the surface. */
+/* Important: each bubble's own wobble timing is set on it inline. */
+.bubble.rise{-webkit-animation:rise .75s cubic-bezier(.45,0,.8,.5) 0s forwards !important;animation:rise .75s cubic-bezier(.45,0,.8,.5) 0s forwards !important}
+@-webkit-keyframes rise{0%{-webkit-transform:translate(0,0) scale(1);opacity:1}100%{-webkit-transform:translate(3vh,-70vh) scale(.75);opacity:0}}
+@keyframes rise{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(3vh,-70vh) scale(.75);opacity:0}}
 /* Being moved: it bobs, so it reads as picked up. */
 .bubble.moving .face{-webkit-animation:bob 1.1s ease-in-out infinite;animation:bob 1.1s ease-in-out infinite}
 @-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(-.8vh) scale(1.06)}50%{-webkit-transform:translateY(.8vh) scale(1.06)}}
@@ -45,6 +73,12 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
 .bubble .face img{width:100%;height:100%;display:block}
 .bubble .face svg{width:58%;height:58%;margin-top:21%;stroke:#e6fbff;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .bubble .face.icon{background:none}
+/* An IPTV channel's logo, whatever its shape, inside the tile. */
+.bubble .face.logo{background:rgba(10,40,55,.55)}
+.bubble .face.logo img{padding:14%;box-sizing:border-box;object-fit:contain}
+/* An input's colour tile: lit from above like an app icon, with a white drawing. */
+.bubble .face.tint{box-shadow:inset 0 .25vh 0 rgba(255,255,255,.22),inset 0 -.4vh .8vh rgba(0,0,0,.18)}
+.bubble .face.tint svg{stroke:#fff;stroke-width:1.8}
 #name{position:absolute;left:21.9vw;top:56.5vh;max-width:36vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  font:4.8vh/1.25 Light,sans-serif;-webkit-transform:translateY(-50%);transform:translateY(-50%);-webkit-transition:top .38s cubic-bezier(.2,.7,.2,1);transition:top .38s cubic-bezier(.2,.7,.2,1)}
 /* Pressing OK: the icon dips and springs back, and a ring of light spreads out. */
@@ -55,15 +89,40 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
 @keyframes dip{0%{transform:scale(1)}35%{transform:scale(.82)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 @-webkit-keyframes ring{0%{opacity:.9;-webkit-transform:scale(1)}100%{opacity:0;-webkit-transform:scale(1.45)}}
 @keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+/* Changing tab: the old column sinks away, then the new one rises from below. */
+#bubbles.sink{-webkit-animation:sink .2s ease-in forwards;animation:sink .2s ease-in forwards}
+#bubbles.lift{-webkit-animation:lift .5s cubic-bezier(.2,.7,.2,1);animation:lift .5s cubic-bezier(.2,.7,.2,1)}
+#name.sink{-webkit-animation:fadeout .2s ease-in forwards;animation:fadeout .2s ease-in forwards}
+#name.lift{-webkit-animation:fadein .5s ease-out;animation:fadein .5s ease-out}
+@-webkit-keyframes sink{to{-webkit-transform:translateY(9vh);opacity:0}}
+@keyframes sink{to{transform:translateY(9vh);opacity:0}}
+@-webkit-keyframes lift{from{-webkit-transform:translateY(16vh);opacity:0}to{-webkit-transform:none;opacity:1}}
+@keyframes lift{from{transform:translateY(16vh);opacity:0}to{transform:none;opacity:1}}
+@-webkit-keyframes fadeout{to{opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+@-webkit-keyframes fadein{from{opacity:0}}
+@keyframes fadein{from{opacity:0}}
 #name small{display:block;font:2.1vh Manrope,sans-serif;letter-spacing:.2vh;margin-top:.5vh}
 #empty{position:absolute;left:6vw;top:50vh;font:2.6vh Manrope,sans-serif;color:#9ccdd6}
 
-#clock{position:absolute;right:6vw;top:6.1vh;white-space:nowrap}
-#time{font:5.75vh Light,sans-serif;letter-spacing:-.1vh;vertical-align:middle}
-#date,#weather{font:2.4vh Manrope,sans-serif;color:#fff;margin-right:2.6vh;vertical-align:middle}
-#weather:empty{display:none}
+/* Time large on top; under it the date in the depth readout's small capitals,
+   and the weather in a glass bubble like the tab bar. */
+#clock{position:absolute;right:6vw;top:3.3vh;white-space:nowrap;text-align:right}
+#time{display:block;font:7.4vh Light,sans-serif;letter-spacing:-.15vh;line-height:1}
+#time i{font-style:normal;opacity:.55;margin:0 .2vh;position:relative;top:-.5vh}
+#sub{margin-top:1.1vh;height:4.4vh;line-height:4.4vh}
+#date{font:1.95vh Manrope,sans-serif;letter-spacing:.3vh;text-transform:uppercase;color:#d6eef2;vertical-align:middle}
+#weather{display:inline-block;vertical-align:middle;margin-left:1.8vh;padding:0 1.45vh 0 1.3vh;height:4.4vh;border-radius:2.2vh;
+ font:2.5vh Manrope,sans-serif;color:#fff;text-shadow:none;
+ background:linear-gradient(180deg,rgba(170,240,255,.16),rgba(120,210,240,.06));
+ box-shadow:inset 0 1px 0 rgba(220,252,255,.25),inset 0 0 0 1px rgba(170,240,255,.16),0 .8vh 2.4vh rgba(0,8,16,.35)}
+#weather.none{display:none}
+/* Manrope's figures sit above the middle of their line, so they and the icon are
+   lowered a little to look centred in the bubble. */
+#weather b{font-weight:normal;position:relative;top:.42vh}
+#weather svg{width:2.8vh;height:2.8vh;vertical-align:-.9vh;margin-right:.9vh;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 
-#gauge{position:absolute;right:6vw;top:20.8vh;width:2.8vh;height:66.3vh}
+#gauge{position:absolute;right:6vw;top:24vh;width:2.8vh;height:63.1vh}
 /* One tick every 25 m, longer every 100 m, longest where the twilight (200 m)
    and midnight (1,000 m) zones begin; the ticks above the current depth are lit. */
 .tick{position:absolute;right:0;width:1.1vh;height:2px;margin-top:-1px;background:rgba(170,225,235,.32)}
@@ -75,6 +134,30 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
 #metres{display:block;font:4.1vh Outfit,sans-serif}
 #zone{display:block;font:2vh Manrope,sans-serif;letter-spacing:.2vh}
 
+/* Settings: held Back opens a glass panel of switches over the scene. */
+#settings{position:absolute;left:50%;top:50%;width:66vh;margin-left:-33vh;-webkit-transform:translateY(-50%);transform:translateY(-50%);padding:3.4vh 3.4vh 2.6vh;border-radius:3.6vh;display:none;
+ background:linear-gradient(180deg,rgba(22,62,76,.86),rgba(6,24,34,.92));
+ box-shadow:inset 0 1px 0 rgba(220,252,255,.22),inset 0 0 0 1px rgba(170,240,255,.16),0 2vh 6vh rgba(0,6,12,.6);
+ -webkit-animation:fadein .25s ease-out;animation:fadein .25s ease-out}
+/* The title, larger than the rows, with the bar's sliders icon in the accent
+   and a hairline under it that fades out towards the far side. */
+#settings h2{position:relative;font:5vh Light,sans-serif;font-weight:normal;letter-spacing:-.05vh;color:#fff;margin:0 1.6vh 2.4vh;padding-bottom:2vh}
+#settings h2 svg{width:3.8vh;height:3.8vh;vertical-align:-.45vh;margin-right:1.5vh;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#settings h2:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px}
+#settings[dir=rtl] h2 svg{margin:0 0 0 1.5vh}
+#settings .row{position:relative;padding:1.4vh 11vh 1.4vh 1.6vh;border-radius:2vh;margin-bottom:.5vh;cursor:pointer;font:2.4vh Manrope,sans-serif;color:#e6fbff}
+#settings .row small{display:block;font:1.75vh Manrope,sans-serif;color:#8fb3bb;margin-top:.4vh}
+#settings .pill{position:absolute;right:1.8vh;top:50%;width:6.6vh;height:3.6vh;margin-top:-1.8vh;border-radius:1.8vh;background:rgba(150,200,210,.2);
+ -webkit-transition:background .2s;transition:background .2s}
+#settings .pill:after{content:'';position:absolute;left:.4vh;top:.4vh;width:2.8vh;height:2.8vh;border-radius:50%;background:#8fb3bb;
+ -webkit-transition:-webkit-transform .2s,background .2s;transition:transform .2s,background .2s}
+#settings .row.yes .pill:after{background:#fff;-webkit-transform:translateX(3vh);transform:translateX(3vh)}
+#settings[dir=rtl] .row{padding:1.4vh 1.6vh 1.4vh 11vh}
+#settings[dir=rtl] .pill{right:auto;left:1.8vh}
+#settings p{font:1.7vh Manrope,sans-serif;letter-spacing:.15vh;text-transform:uppercase;color:#8fb3bb;text-align:center;margin-top:1.8vh}
+#tabs,#bubbles,#name{-webkit-transition:opacity .3s;transition:opacity .3s}
+body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-events:none}
+
 #status{position:absolute;left:6vw;bottom:5vh;font:2vh Manrope,sans-serif;color:#d5f4f7}
 </style>
 <style id="accent"></style>
@@ -84,18 +167,20 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
 <div class="bg" id="bgB"></div>
 <div id="sky"></div>
 <canvas id="sea"></canvas>
+<div id="surface"><i></i><b></b></div>
 <div id="glare"></div>
 <nav id="tabs"></nav>
 <div id="bubbles"></div>
 <div id="name" class="shade" dir="auto"></div>
 <div id="empty" class="shade"></div>
-<div id="clock" class="shade"><span id="date"></span><span id="weather"></span><span id="time"></span></div>
+<div id="clock" class="shade"><span id="time"></span><div id="sub"><span id="date"></span><span id="weather" class="none"></span></div></div>
 <div id="gauge" class="shade">
   <div id="scale"></div><i id="now"></i>
   <i id="marker"></i>
   <div id="reading"><span id="metres"></span><span id="zone"></span></div>
 </div>
 <div id="status" class="shade" role="status"></div>
+<div id="settings"><h2><span>Customisation</span></h2><div id="rows"></div><p>▲ ▼ Choose · OK switches · Back closes</p></div>
 <div id="glyph" style="display:none"><svg viewBox="0 0 24 24"><path/></svg></div>
 <script>
 (function (kit) {
@@ -119,8 +204,73 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     ha: 'M3 10l9-8 9 8v11h-6v-7H9v7H3z',
     light: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z',
     power: 'M12 3v9 M6.3 6.3a8 8 0 1 0 11.4 0',
+    settings: 'M4 7h9 M17 7h3 M15 4.5v5 M4 17h3 M11 17h9 M9 14.5v5',
     sensor: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z'
   };
+  // An input's face: the device it is named for, else the kind of input it is.
+  // The same drawings Glasshouse Home uses for its input tiles, as single paths.
+  var INPUT_GLYPHS = {
+    handheld: 'M5 6h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M6.5 6v12 M17.5 6v12 M4.3 10h.01 M19.7 14h.01',
+    console: 'M7 8h10a4 4 0 0 1 4 4l.6 4.2a2.3 2.3 0 0 1-4 1.8L15.5 16h-7l-2.1 2a2.3 2.3 0 0 1-4-1.8L3 12a4 4 0 0 1 4-4z M7.5 10.5v3 M6 12h3 M15.5 11h.01 M17.5 13h.01',
+    stream: 'M6 13h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z M8.5 9.5a5 5 0 0 1 7 0 M6 7a8.5 8.5 0 0 1 12 0',
+    audio: 'M4.5 10h15a2.5 2.5 0 0 1 0 5h-15a2.5 2.5 0 0 1 0-5z M6 12.5h.01 M10 12.5h.01 M14 12.5h.01 M18 12.5h.01',
+    disc: 'M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0z M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z',
+    pc: 'M4.5 4h15A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4z M9 20h6 M12 16v4',
+    box: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M8 20h8 M9 2l3 3 3-3',
+    usb: 'M8 9h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M9 9V5h6v4 M10.5 7h.01 M13.5 7h.01',
+    dms: 'M4.5 4h15A1.5 1.5 0 0 1 21 5.5v3A1.5 1.5 0 0 1 19.5 10h-15A1.5 1.5 0 0 1 3 8.5v-3A1.5 1.5 0 0 1 4.5 4z M4.5 14h15a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-3A1.5 1.5 0 0 1 4.5 14z M7 7h.01 M7 17h.01 M11 7h6 M11 17h6',
+    airplay: 'M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1 M12 15l5 6H7z',
+    screenshare: 'M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6 M2 12a9 9 0 0 1 9 9 M2 16a5 5 0 0 1 5 5 M2.5 20.5h.01',
+    av: 'M2.5 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z M15.5 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z M5.5 12h.01 M12 12h.01 M18.5 12h.01',
+    component: 'M3.5 7h17a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M4.3 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z M9.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z M15.3 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z',
+    hdmi: 'M5 9h14v3l-2 3H7l-2-3z M8 15v3h8v-3'
+  };
+  // By name; handheld before console, so "Switch 2 Game Console" gets the handheld.
+  var INPUT_NAMES = [
+    ['handheld', /nintendo|switch ?\d|switch game|steam ?deck/],
+    ['console', /xbox|playstation|\bps[345]\b|\bwii\b|gamecube|console|gaming/],
+    ['stream', /apple ?tv|roku|chromecast|fire ?tv|firestick|shield|google ?tv|streamer/],
+    ['audio', /sonos|sound ?bar|receiver|\bavr\b|denon|yamaha|marantz|onkyo|bose|speaker|audio|home ?theat|\bh[tw]-|jbl|harman|polk|klipsch|ambeo|sennheiser|devialet|teufel|nakamichi|beosound|\blg s[a-z]{0,2}\d|vizio|\bsb\d|\btab\d|sc-htb|hisense|\btcl\b|edifier|soundcore|creative|marshall|arcam|anthem|cambridge audio/],
+    ['disc', /blu-?ray|dvd/],
+    ['pc', /\bpc\b|computer|\bmac\b|macbook|laptop|desktop/],
+    ['box', /cable|satellite|set-?top|\bstb\b|xfinity|directv|\bdish\b|tivo|\bsky\b/]
+  ];
+  INPUT_GLYPHS.tuner = GLYPHS.channel;
+  INPUT_GLYPHS.allinputs = GLYPHS.input;
+  // Each kind of input has its own colour, like an app's icon; a few makers have theirs.
+  var INPUT_COLOURS = {
+    console: ['#6a7cff', '#2b3a9e'], handheld: ['#ff5a64', '#b3121f'], stream: ['#a274ff', '#5527b8'],
+    audio: ['#ffa64d', '#c4521a'], disc: ['#f0609a', '#a3185a'], pc: ['#4fa8f5', '#1a5fb4'],
+    box: ['#ffc94d', '#c2700a'], tuner: ['#2fc4b2', '#0b6e66'], usb: ['#8fd16a', '#3f7f24'],
+    dms: ['#7fa0b8', '#3a5468'], airplay: ['#8a97a6', '#3b4652'], screenshare: ['#c46ad8', '#7a2391'],
+    allinputs: ['#6f86d6', '#34479c'], av: ['#ffb84d', '#d06a12'], component: ['#5fc78c', '#23744a'],
+    hdmi: ['#5d7b8c', '#2a3e4a']
+  };
+  var INPUT_BRANDS = [
+    [/playstation|\bps[345]\b/, ['#2a8ef0', '#00439c']],
+    [/xbox/, ['#3cb54a', '#0f6b1f']],
+    [/nintendo|switch/, ['#ff4a55', '#c4001a']],
+    [/steam ?deck/, ['#3d7fd1', '#1b2838']],
+    [/apple ?tv/, ['#6b6b70', '#1c1c1e']],
+    [/shield/, ['#8fd14f', '#3f7a12']]
+  ];
+  function inputKind(item) {
+    if (item.tuner) return 'tuner';
+    var id = String(item.id || ''), name = String(item.title || '').toLowerCase();
+    for (var k = 0; k < INPUT_NAMES.length; k++) if (INPUT_NAMES[k][1].test(name)) return INPUT_NAMES[k][0];
+    if (id === 'allinputs' || id === 'airplay' || id === 'screenshare') return id;
+    if (/^usb:/.test(id)) return 'usb';
+    if (/^dms:/.test(id)) return 'dms';
+    if (/^AV_/.test(id)) return 'av';
+    if (/^COMP_/.test(id)) return 'component';
+    return 'hdmi';
+  }
+  function inputColours(item, kind) {
+    var name = String(item.title || '').toLowerCase();
+    if (kind === 'console' || kind === 'handheld' || kind === 'stream')
+      for (var b = 0; b < INPUT_BRANDS.length; b++) if (INPUT_BRANDS[b][0].test(name)) return INPUT_BRANDS[b][1];
+    return INPUT_COLOURS[kind];
+  }
 
   // Accent: the owner's choice under Home customisation, cyan by default.
   var setting = document.querySelector('meta[name="glasshouse-accent"]');
@@ -138,12 +288,19 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   el('accent').textContent =
     '#name small,#zone{color:' + ink + '}' +
     '.tick.on{background:' + ink + '}.tick.major.on{box-shadow:0 0 .8vh ' + glow + '.7)}' +
+    '#tabs button.gear.focus{color:#fff;box-shadow:inset 0 0 0 .25vh ' + ink + ',0 0 2vh ' + glow + '.28)}' +
     '#tabs button.on{background:radial-gradient(ellipse at 35% 20%,rgba(200,255,255,.3),' + glow + '.16) 55%,' + glow + '.1));' +
     'box-shadow:inset 0 0 0 .14vh ' + ink + ',0 0 2vh ' + glow + '.28)}' +
     '.bubble.on{box-shadow:inset 0 0 0 .25vh ' + ink + ',0 0 4.6vh ' + glow + '.45)}' +
     '.bubble.active .face{box-shadow:0 0 2.4vh ' + glow + '.7)}' +
+    '.bubble.active .face.tint{box-shadow:0 0 2.4vh ' + glow + '.7),inset 0 .25vh 0 rgba(255,255,255,.22),inset 0 -.4vh .8vh rgba(0,0,0,.18)}' +
     '.bubble.press:after{box-shadow:inset 0 0 0 .3vh ' + ink + ',0 0 3vh ' + glow + '.6)}' +
-    '.bubble.on.moving{box-shadow:inset 0 0 0 .4vh ' + ink + ',0 0 6vh ' + glow + '.7)}';
+    '.bubble.on.moving{box-shadow:inset 0 0 0 .4vh ' + ink + ',0 0 6vh ' + glow + '.7)}' +
+    '#settings h2 svg{stroke:' + ink + '}' +
+    '#settings h2:after{background:linear-gradient(90deg,' + glow + '.55),' + glow + '0))}' +
+    '#settings[dir=rtl] h2:after{background:linear-gradient(270deg,' + glow + '.55),' + glow + '0))}' +
+    '#settings .row.sel{background:rgba(170,240,255,.08);box-shadow:inset 0 0 0 .25vh ' + ink + '}' +
+    '#settings .row.yes .pill{background:' + glow + '.8)}';
 
   // The clock sets the depth over the whole day: shallowest at noon, deepest at
   // midnight, sinking at a steady pace through the afternoon and evening and
@@ -202,24 +359,30 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     if (t > .98) { i++; t = 0; }
     setLayer(el('bgA'), STAGES[i][0], 1);
     setLayer(el('bgB'), t > .02 && STAGES[i + 1] ? STAGES[i + 1][0] : '', t);
-    var metres = Math.round(metresAt(depth));
-    metresNow = metres;
-    var at = depth * 100;
-    var zone = metres < 200 ? 0 : metres < 1000 ? 1 : 2;
-    el('metres').textContent = (metres >= 1000 ? Math.floor(metres / 1000) + ',' + ('00' + metres % 1000).slice(-3) : metres) + ' m';
-    el('zone').textContent = ['SUNLIT ZONE', 'TWILIGHT ZONE', 'MIDNIGHT ZONE'][zone];
+    metresNow = Math.round(metresAt(depth));
     el('glare').style.opacity = 1 - smooth(.15, .6, depth);
     seaTime = now;
     moonGlow = moonAt(now, hour);
     skyLook();
+    // While diving, the dive moves the reading down to this depth.
+    if (!dive) readout(depth);
+    jellyLook();
+  }
+  // The depth, the zone and the gauge's arrow.
+  var zoneShown = -1;
+  function readout(d) {
+    var metres = Math.round(metresAt(d)), at = d * 100;
+    var zone = metres < 200 ? 0 : metres < 1000 ? 1 : 2;
+    var text = (metres >= 1000 ? Math.floor(metres / 1000) + ',' + ('00' + metres % 1000).slice(-3) : metres) + ' m';
+    if (el('metres').textContent !== text) el('metres').textContent = text;
+    if (zone !== zoneShown) { zoneShown = zone; el('zone').textContent = ['SUNLIT ZONE', 'TWILIGHT ZONE', 'MIDNIGHT ZONE'][zone]; }
     gauge(at);
     el('marker').style.top = at + '%';
     el('reading').style.top = clamp(at, 6, 92) + '%';
-    jellyLook();
   }
 
   // ---- Jellyfish and drifting particles, on a canvas over the water.
-  var canvas = el('sea'), ctx = canvas.getContext('2d'), scale = 1;
+  var canvas = el('sea'), ctx = canvas.getContext('2d'), scale = 1, quick = false;
   var seed = 17;
   function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   var jellies = [
@@ -294,11 +457,13 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     // Full resolution where the engine is quick enough (Chromium 68, webOS 5, and
     // later); 60% of it keeps webOS 3 and 4 (Chromium 38 and 53) at a steady rate.
     var engine = /Chrome\/(\d+)/.exec(navigator.userAgent);
-    scale = (engine && +engine[1] >= 68 ? 1 : .6) * (window.innerWidth || 1920) / 1920;
+    quick = !!(engine && +engine[1] >= 68);
+    scale = (quick ? 1 : .6) * (window.innerWidth || 1920) / 1920;
     canvas.width = Math.round(1920 * scale);
     canvas.height = Math.round(1080 * scale);
     canvas.style.width = '100%'; canvas.style.height = '100%';
     lightningFill = null;
+    floorArt = null;
     sprites();
     requestDraw();
   }
@@ -309,7 +474,8 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     var k = j.s * scale, pulse = Math.sin(beat + j.phase) * (1 - .45 * travel);
     var lenK = 1 - .22 * travel, spread = 1 + .4 * travel;
     var x = (j.x + Math.sin(t * .07 + j.phase) * 14) * scale;
-    var y = (j.y + Math.sin(t * .1 + j.phase) * 22 - pulse * 6 + travel * 26) * scale;
+    // The far jellyfish rise clear of the sea floor while it is in view.
+    var y = (j.y + Math.sin(t * .1 + j.phase) * 22 - pulse * 6 + travel * 26 - floorUp * (j.s < .5 ? 190 : 40)) * scale;
     ctx.globalAlpha = j.alpha;
     ctx.drawImage(j.halo, x - j.halo.width / 2, y - j.halo.height / 2);
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
@@ -338,13 +504,27 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   var KINDS = [
     // kind, shallowest and deepest metres it is met at, how often, speed (px/s)
     ['school', 0, 260, 3, 95], ['turtle', 0, 160, 2, 42],
-    ['squid', 260, 1500, 2, 70], ['angler', 950, 1500, 2, 22]
+    ['squid', 260, 1500, 2, 70], ['angler', 950, 1500, 2, 22],
+    // Rare visitors, never picked by how often (0), about once in fifty
+    // passers-by: a whale in the twilight zone, a manta ray or a pod of dolphins
+    // near the surface, and a siphonophore's glowing chain in the midnight zone.
+    ['whale', 200, 900, 0, 34], ['manta', 0, 140, 0, 50],
+    ['dolphins', 0, 120, 0, 125], ['siphonophore', 900, 1500, 0, 30]
   ];
+  var RARE = .02;
+  function rareKind() {
+    if (rnd() > RARE) return null;
+    var fits = [];
+    for (var i = 0; i < KINDS.length; i++) {
+      if (!KINDS[i][3] && metresNow >= KINDS[i][1] && metresNow <= KINDS[i][2]) fits.push(KINDS[i]);
+    }
+    return fits.length ? fits[Math.floor(rnd() * fits.length)] : null;
+  }
   var visitor = null, nextVisitor = 0;
   function pickKind() {
     var fits = [], total = 0;
     for (var i = 0; i < KINDS.length; i++) {
-      if (metresNow >= KINDS[i][1] && metresNow <= KINDS[i][2]) { fits.push(KINDS[i]); total += KINDS[i][3]; }
+      if (KINDS[i][3] && metresNow >= KINDS[i][1] && metresNow <= KINDS[i][2]) { fits.push(KINDS[i]); total += KINDS[i][3]; }
     }
     var r = rnd() * total;
     for (var j = 0; j < fits.length; j++) { r -= fits[j][3]; if (r <= 0) return fits[j]; }
@@ -353,14 +533,24 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   function spawn(k, now) {
     if (!k) return;
     // Small fish need to be a little nearer than the rest to be seen at all.
-    var dir = rnd() < .5 ? 1 : -1, z = k[0] === 'school' ? .5 + rnd() * .15 : .38 + rnd() * .2;
-    var lane = rnd() < .7 ? 250 : 1010;
+    var dir = rnd() < .5 ? 1 : -1, z = k[0] === 'school' ? .5 + rnd() * .15 : k[0] === 'whale' ? .34 + rnd() * .06 :
+      k[0] === 'manta' ? .45 + rnd() * .1 : k[0] === 'dolphins' ? .6 + rnd() * .08 : k[0] === 'siphonophore' ? .62 : .38 + rnd() * .2;
+    // The whale keeps above the big jellyfish; the manta is seen from below, high
+    // up against the light; dolphins keep near the surface.
+    var lane = k[0] === 'whale' ? 270 : k[0] === 'manta' ? 300 : k[0] === 'dolphins' ? 330 : rnd() < .7 ? 250 : 1010;
+    // How far off screen it starts and is gone, and how long a line follows the
+    // leader: the whale is far longer than the rest, the siphonophore longest of all.
+    var margin = k[0] === 'whale' ? 460 : k[0] === 'manta' ? 300 : k[0] === 'siphonophore' ? 120 : k[0] === 'dolphins' ? 200 : 260;
+    var tail = k[0] === 'siphonophore' ? 1260 : k[0] === 'dolphins' ? 440 : 0;
     var v = visitor = {
-      kind: k[0], speed: k[4] * (.85 + rnd() * .3), dir: dir, z: z, born: now,
-      x: dir > 0 ? -260 : 2180,
+      kind: k[0], speed: k[4] * (.85 + rnd() * .3), dir: dir, z: z, born: now, margin: margin, tail: tail,
+      x: dir > 0 ? -margin : 1920 + margin,
       y: lane + (rnd() - .5) * 40, lane: lane, tilt: 0, vel: k[4], phase: rnd() * 6.28, members: [], trail: [], length: 0
     };
-    v.big = v.kind === 'squid' ? 1.5 : v.kind === 'angler' ? 1.25 : 1;
+    v.big = { squid: 1.5, angler: 1.25, whale: 2.6, manta: 2.4 }[v.kind] || 1;
+    // How far above the sea floor it keeps: half its height, and more for those that trail.
+    v.clear = { school: 90, turtle: 110, squid: 70, angler: 80, whale: 150, manta: 130, dolphins: 110, siphonophore: 140 }[v.kind] || 90;
+    v.y = Math.min(v.y, seabed(v.x) - v.clear);
     var school = v.kind === 'school', count = school ? 46 : 0;
     for (var m = 0; m < count; m++) {
       // Distance behind the leader along its path, and to the side of it: a
@@ -370,10 +560,20 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
       v.members.push({ back: a * 330 * z / .7, side: side * 75 * z / .7 * (1 - .4 * Math.abs(a - .5)),
         size: .85 + rnd() * .3, off: rnd() * 6.28, beat: 9 + rnd() * 5 });
     }
+    // A pod of four, each at its own distance behind the leader and its own depth.
+    if (v.kind === 'dolphins') {
+      var POD = [[0, -10], [120, 46], [230, -44], [330, 18]];
+      for (var d = 0; d < POD.length; d++) {
+        v.members.push({ back: POD[d][0], side: POD[d][1], size: .9 + rnd() * .2, off: rnd() * 6.28, puff: rnd() });
+      }
+    }
     v.members.sort(function (p, q) { return p.back - q.back; });
-    // The path behind the leader, laid straight to begin with.
-    for (var s = 200; s >= 0; s--) v.trail.push({ x: v.x - dir * s * 2.5, y: v.y, tilt: 0, d: (200 - s) * 2.5 });
-    v.length = 500;
+    // The path behind the leader, laid straight to begin with, long enough for
+    // everything that follows it.
+    v.keep = Math.max(520, tail + 60);
+    var steps = Math.ceil(v.keep / 2.5);
+    for (var s = steps; s >= 0; s--) v.trail.push({ x: v.x - dir * s * 2.5, y: v.y, tilt: 0, d: (steps - s) * 2.5 });
+    v.length = steps * 2.5;
   }
   // Swims along a course that wanders gently up and down but keeps to the water
   // in view, turning smoothly rather than snapping.
@@ -384,6 +584,9 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     v.tilt += (want - v.tilt) * Math.min(1, dt * .6);
     v.x += v.dir * Math.cos(v.tilt) * speed * dt;
     v.y += Math.sin(v.tilt) * speed * dt;
+    // Never down into the sea floor: lifted clear of it, and heading up while it is near.
+    var lowest = seabed(v.x) - (v.clear || 80);
+    if (v.y > lowest) { v.y += (lowest - v.y) * Math.min(1, dt * 2.5); v.tilt += (-.2 - v.tilt) * Math.min(1, dt * 2); }
   }
   // Records the leader's path, so members can follow it in single file and the
   // school bends through a turn the way a real one does.
@@ -391,7 +594,7 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     var last = v.trail[v.trail.length - 1];
     v.length += step;
     v.trail.push({ x: v.x, y: v.y, tilt: v.tilt, d: v.length });
-    while (v.trail.length > 2 && v.length - v.trail[1].d > 520) v.trail.shift();
+    while (v.trail.length > 2 && v.length - v.trail[1].d > v.keep) v.trail.shift();
     return last;
   }
   // The point on the path a distance behind the leader, between the two recorded
@@ -624,6 +827,235 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     ctx.globalAlpha = flicker; ctx.drawImage(GLOW, p[0] - 11 * gk, p[1] - 11 * gk, 22 * gk, 22 * gk);
     ctx.globalCompositeOperation = 'source-over';
   }
+  // A humpback, seen from the side, far off: long white-edged flippers, the
+  // pleated throat, and flukes that beat slowly up and down.
+  function drawWhale(v, t, fade) {
+    var c = buffer(v, 640, 270), beat = Math.sin(t * .55 + v.phase), i;
+    var skin = c.createLinearGradient(0, -62, 0, 64);
+    skin.addColorStop(0, '#1b2830'); skin.addColorStop(.55, '#3a4f59'); skin.addColorStop(1, '#8ea4ac');
+    c.lineJoin = 'round'; c.lineWidth = 2; c.strokeStyle = 'rgba(180,210,220,.18)';
+    // The far flipper, behind the body.
+    c.save(); c.translate(128, 30); c.rotate(beat * .05);
+    c.fillStyle = '#1f2d35';
+    c.beginPath(); c.moveTo(0, -8); c.bezierCurveTo(-36, 0, -104, 34, -146, 66); c.bezierCurveTo(-104, 54, -40, 24, 0, 12); c.fill();
+    c.restore();
+    // Flukes, from the tail stock, which flexes with them.
+    var ty = beat * 7;
+    c.fillStyle = skin;
+    c.save(); c.translate(-214, ty); c.rotate(beat * .24);
+    c.beginPath(); c.moveTo(6, -10); c.quadraticCurveTo(-40, -16, -94, -40); c.quadraticCurveTo(-72, 0, -94, 40); c.quadraticCurveTo(-40, 16, 6, 10);
+    c.fill(); c.stroke();
+    c.restore();
+    c.beginPath(); c.moveTo(292, 8);
+    c.bezierCurveTo(288, -34, 220, -60, 120, -62);
+    c.bezierCurveTo(10, -62, -120, -40, -212, -10 + ty);
+    c.lineTo(-218, ty); c.lineTo(-212, 10 + ty);
+    c.bezierCurveTo(-120, 38, 0, 66, 130, 62);
+    c.bezierCurveTo(230, 58, 284, 44, 292, 8);
+    c.fill(); c.stroke();
+    // The small dorsal fin on its hump.
+    c.beginPath(); c.moveTo(-46, -51); c.quadraticCurveTo(-76, -80, -104, -46); c.fill();
+    // Pleats along the throat, the line of the mouth and the eye.
+    c.strokeStyle = 'rgba(18,28,34,.45)'; c.lineWidth = 1.6;
+    for (i = 0; i < 6; i++) {
+      c.beginPath(); c.moveTo(272 - i * 5, 22 + i * 5); c.quadraticCurveTo(170, 40 + i * 4, 70 - i * 10, 48 + i * 2.5); c.stroke();
+    }
+    c.strokeStyle = 'rgba(12,20,24,.7)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(290, 10); c.quadraticCurveTo(240, 22, 186, 16); c.stroke();
+    c.fillStyle = '#0b1115'; c.beginPath(); c.arc(180, 4, 4, 0, 7); c.fill();
+    // The near flipper, a third of its length, pale beneath.
+    c.save(); c.translate(150, 34); c.rotate(-beat * .07);
+    var fin = c.createLinearGradient(0, -10, -60, 70);
+    fin.addColorStop(0, '#3a4e57'); fin.addColorStop(1, '#b4c6cb');
+    c.fillStyle = fin; c.strokeStyle = 'rgba(190,215,222,.25)';
+    c.beginPath(); c.moveTo(0, -8); c.bezierCurveTo(-40, 0, -120, 40, -168, 80); c.bezierCurveTo(-120, 64, -46, 28, 0, 14); c.fill(); c.stroke();
+    c.restore();
+    blit(v, 640, 270, Math.min(1, fade * 1.05), v.tilt * .5 + beat * .015);
+  }
+  // A manta ray seen from below against the light: a pale belly darkening to
+  // the wingtips, which rise and fall as it flies.
+  function drawManta(v, t, fade) {
+    // Each stroke travels out along the wing as a wave: the middle of the wing
+    // follows the root a moment later and the tip later still, and the tip
+    // sweeps round in a loop (back on the upstroke, forward on the down)
+    // rather than to and fro on a line.
+    var c = buffer(v, 320, 360), p = t * 1.1 + v.phase, i;
+    var midLift = Math.sin(p - .6) * .5 + .5, tipLift = Math.sin(p - 1.2) * .5 + .5;
+    var span = 150 * (1 - .2 * tipLift), mid = 150 * (1 - .14 * midLift);
+    var tipX = -14 + Math.cos(p - 1.2) * 20, midX = 12 + Math.cos(p - .6) * 8;
+    c.lineCap = 'round';
+    c.strokeStyle = '#25343c'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-50, 0); c.quadraticCurveTo(-110, Math.sin(p - 1.6) * 8, -150, Math.sin(p - 2.6) * 14); c.stroke();
+    var g = c.createRadialGradient(14, 0, 8, 0, 0, 165);
+    g.addColorStop(0, '#dce8ea'); g.addColorStop(.42, '#9db2b8'); g.addColorStop(1, '#1d2c34');
+    c.fillStyle = g; c.strokeStyle = 'rgba(200,230,235,.3)'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(62, -16);
+    c.bezierCurveTo(50, -64, midX, -mid * .8, tipX, -span);
+    c.bezierCurveTo(tipX - 10, -span * .6, -48, -40, -58, -10);
+    c.lineTo(-58, 10);
+    c.bezierCurveTo(-48, 40, tipX - 10, span * .6, tipX, span);
+    c.bezierCurveTo(midX, mid * .8, 50, 64, 62, 16);
+    c.closePath(); c.fill(); c.stroke();
+    // The two horn-like fins either side of its wide mouth.
+    c.fillStyle = '#2a3a42';
+    for (i = -1; i <= 1; i += 2) {
+      c.beginPath(); c.moveTo(60, i * 18); c.quadraticCurveTo(86, i * 24, 90, i * 8); c.quadraticCurveTo(76, i * 10, 62, i * 7); c.fill();
+    }
+    c.fillStyle = '#17222a'; c.fillRect(60, -8, 5, 16);
+    // Gill slits, five a side.
+    c.strokeStyle = 'rgba(30,45,52,.6)'; c.lineWidth = 1.5;
+    for (i = 0; i < 5; i++) {
+      var gx = 32 - i * 9;
+      c.beginPath(); c.moveTo(gx, -20); c.lineTo(gx - 2, -11); c.moveTo(gx, 20); c.lineTo(gx - 2, 11); c.stroke();
+    }
+    // A slight rock of the body with each stroke.
+    blit(v, 320, 360, Math.min(1, fade * 1.15), v.tilt * .6 + Math.sin(p - .3) * .025);
+  }
+  // A bottlenose dolphin, side on, facing right, about 200 long. Its body
+  // bends as it swims: the wave of each stroke runs back along it, growing
+  // towards the tail, and the flukes follow the tail's angle. Body, fins and
+  // flukes are one shape, so it fills once and nothing shows through itself.
+  // The outline, nose to tail stock: x, top, bottom.
+  var DOLPHIN = [[100, 2, 2], [93, -4, 6], [82, -10, 9], [62, -20, 14], [34, -26, 18], [4, -25, 18],
+    [-26, -19, 14], [-52, -12, 9], [-72, -6, 5], [-88, -3, 3]];
+  function dolphinBend(x, beat) { var s = (100 - x) / 188; return 12 * s * s * Math.sin(beat - s * 2.4); }
+  function dolphinBody(c, beat) {
+    var loop = [], i, b;
+    for (i = 0; i < DOLPHIN.length; i++) { b = dolphinBend(DOLPHIN[i][0], beat); loop.push([DOLPHIN[i][0], DOLPHIN[i][1] + b]); }
+    for (i = DOLPHIN.length - 1; i >= 1; i--) { b = dolphinBend(DOLPHIN[i][0], beat); loop.push([DOLPHIN[i][0], DOLPHIN[i][2] + b]); }
+    // A smooth closed curve through the outline: each point a control point,
+    // each midway point on the curve.
+    var n = loop.length, last = loop[n - 1];
+    c.beginPath();
+    c.moveTo((last[0] + loop[0][0]) / 2, (last[1] + loop[0][1]) / 2);
+    for (i = 0; i < n; i++) {
+      var p = loop[i], q = loop[(i + 1) % n];
+      c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+    }
+    c.closePath();
+    // The dorsal fin, swept back, and the flipper.
+    var bf = dolphinBend(-12, beat), bp = dolphinBend(44, beat);
+    c.moveTo(6, -25 + bf); c.quadraticCurveTo(-4, -44 + bf, -30, -50 + bf); c.quadraticCurveTo(-20, -36 + bf, -28, -18 + bf); c.closePath();
+    c.moveTo(54, 13 + bp); c.quadraticCurveTo(44, 30 + bp, 26, 39 + bp); c.quadraticCurveTo(34, 24 + bp, 36, 16 + bp); c.closePath();
+    // The flukes, edge on, at the tail's own angle and a little more.
+    var bt = dolphinBend(-88, beat), slope = (bt - dolphinBend(-76, beat)) / 12;
+    c.save(); c.translate(-86, bt); c.rotate(Math.atan(slope) * 1.6);
+    c.moveTo(3, -3); c.lineTo(-24, -10); c.quadraticCurveTo(-34, 0, -24, 10); c.lineTo(3, 3); c.closePath();
+    c.restore();
+  }
+  function drawDolphins(v, t, dt, fade) {
+    var k = v.z * scale, i, m;
+    for (i = v.members.length - 1; i >= 0; i--) {
+      m = v.members[i];
+      var pt = along(v, m.back);
+      // Each rises and dips in long slow arcs of its own, nose leading the way.
+      var wave = t * .85 + m.off, rise = Math.sin(wave) * 22;
+      var x = pt.x, y = pt.y + m.side + rise;
+      var tilt = pt.tilt + Math.atan2(Math.cos(wave) * 22 * .85, v.speed);
+      var beat = t * 6.2 + m.off * 3, size = k * m.size;
+      ctx.save(); ctx.translate(x * scale, y * scale); ctx.scale(v.dir * size, size); ctx.rotate(tilt);
+      var g = ctx.createLinearGradient(0, -26, 0, 18);
+      g.addColorStop(0, '#34454f'); g.addColorStop(.5, '#647d88'); g.addColorStop(.78, '#a9bcc2'); g.addColorStop(1, '#dbe6e7');
+      ctx.globalAlpha = Math.min(1, fade * 1.25);
+      ctx.fillStyle = g;
+      dolphinBody(ctx, beat);
+      ctx.fill();
+      var be = dolphinBend(72, beat);
+      ctx.fillStyle = '#0d1418'; ctx.beginPath(); ctx.arc(72, -3 + be, 2.4, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,30,36,.5)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(97, 3 + dolphinBend(97, beat)); ctx.quadraticCurveTo(88, 6 + be, 80, 4 + be); ctx.stroke();
+      ctx.restore();
+      // Now and then a few bubbles from the blowhole.
+      m.puff += dt * .8;
+      if (m.puff >= 1) {
+        m.puff -= 1;
+        var hole = v.dir * Math.cos(tilt) * 40 * v.z * m.size;
+        for (var b = 0; b < 3; b++) puffs.push({ x: x + hole + (rnd() - .5) * 6, y: y - 14 * v.z, r: 1.4 + rnd() * 2.2, vy: 40 + rnd() * 40, off: rnd() * 6.28, life: 0, span: 1 + rnd() * .8 });
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  // A siphonophore: a colony strung along one stem, many metres long. Swimming
+  // bells pulse at its head; down its length hang clusters, each with a
+  // transparent leaf-like bract, a light, and a fine tentacle trailing behind
+  // with glowing beads along it. Pulses of light run from the head back.
+  var PINK = sprite(32, 32, function (c) {
+    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,235,250,1)'); g.addColorStop(.25, 'rgba(255,120,215,.7)'); g.addColorStop(1, 'rgba(200,60,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 32, 32);
+  });
+  // An ellipse along angle a, as a path (ctx.ellipse is newer than Chromium 38).
+  function oval(x, y, rx, ry, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(rx, ry);
+    ctx.moveTo(1, 0); ctx.arc(0, 0, 1, 0, 7); ctx.restore();
+  }
+  function drawSiphonophore(v, t) {
+    var N = 44, GAP = 28, k = v.z * scale, pts = [], i, p, a;
+    for (i = 0; i <= N; i++) {
+      var pt = along(v, i * GAP);
+      // A slow wave down the stem, larger towards the tail.
+      pts.push([pt.x * scale, (pt.y + Math.sin(t * .6 - i * .2) * 18 * (.25 + i / N)) * scale]);
+    }
+    // Which way the stem runs at each point, towards the head.
+    function angle(n) { var q = pts[Math.max(0, n - 1)], r = pts[Math.min(N, n + 1)]; return Math.atan2(q[1] - r[1], q[0] - r[0]); }
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    // The stem: a soft glow and a fine bright line.
+    ctx.strokeStyle = 'rgba(150,205,255,1)';
+    for (var pass = 0; pass < 2; pass++) {
+      ctx.globalAlpha = pass ? .5 : .07; ctx.lineWidth = (pass ? 1.3 : 7) * scale;
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (i = 1; i < N; i++) ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+      ctx.stroke();
+    }
+    // Tentacles trailing back and down, each with glowing beads.
+    ctx.lineWidth = .9 * scale;
+    for (i = 8; i <= N; i += 2) {
+      p = pts[i];
+      var sway = Math.sin(t * .8 + i * .7) * 8 * k, len = (70 + i % 5 * 16) * k, back = -v.dir * (26 + i % 3 * 12) * k;
+      var ex = p[0] + back + sway, ey = p[1] + len;
+      ctx.globalAlpha = .16; ctx.strokeStyle = 'rgba(170,220,255,1)';
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+      ctx.bezierCurveTo(p[0] + back * .2, p[1] + len * .4, ex - sway * 2, ey - len * .3, ex, ey); ctx.stroke();
+      ctx.globalAlpha = .35;
+      for (var d = 1; d <= 3; d++) {
+        var f = d / 3, bx = p[0] + (ex - p[0]) * f + Math.sin(f * 3 + t) * 3 * k, by = p[1] + (ey - p[1]) * f, br = 3 * k;
+        ctx.drawImage(GLOW, bx - br, by - br, br * 2, br * 2);
+      }
+    }
+    // Clusters: a clear bract on alternate sides, and a light that a pulse passes.
+    for (i = 6; i <= N; i++) {
+      p = pts[i]; a = angle(i);
+      var side = i % 2 ? 1 : -1, pulse = Math.pow(Math.max(0, Math.sin(t * 1.3 - i * .26)), 3), lit = .25 + .75 * pulse;
+      var bxo = Math.cos(a + side * 1.9) * 9 * k, byo = Math.sin(a + side * 1.9) * 9 * k;
+      ctx.globalAlpha = .1 + .12 * lit; ctx.fillStyle = 'rgba(150,215,255,1)';
+      ctx.beginPath(); oval(p[0] + bxo, p[1] + byo, 11 * k, 5.5 * k, a + side * .5); ctx.fill();
+      ctx.globalAlpha = .18 + .2 * lit; ctx.strokeStyle = 'rgba(190,235,255,1)'; ctx.lineWidth = scale;
+      ctx.stroke();
+      var r = (7 + (i % 3) * 2.5) * k * (1 + .6 * pulse);
+      ctx.globalAlpha = lit;
+      ctx.drawImage(i % 5 === 0 ? PINK : GLOW, p[0] - r, p[1] - r, r * 2, r * 2);
+    }
+    // The head: a small bright float, then swimming bells either side of the
+    // stem, each contracting in turn.
+    a = angle(0);
+    ctx.globalAlpha = .8;
+    var fr = 7 * k;
+    ctx.drawImage(GLOW, pts[0][0] + Math.cos(a) * 12 * k - fr, pts[0][1] + Math.sin(a) * 12 * k - fr, fr * 2, fr * 2);
+    for (i = 0; i < 6; i++) {
+      p = pts[i]; a = angle(i);
+      var s2 = i % 2 ? 1 : -1, squeeze = .82 + .18 * Math.sin(t * 3.2 - i * .9);
+      var cx = p[0] + Math.cos(a + s2 * 1.57) * 11 * k, cy = p[1] + Math.sin(a + s2 * 1.57) * 11 * k;
+      ctx.beginPath(); oval(cx, cy, 17 * k * squeeze, 11 * k / squeeze, a);
+      ctx.globalAlpha = .1; ctx.fillStyle = 'rgba(130,210,255,1)'; ctx.fill();
+      ctx.globalAlpha = .45; ctx.strokeStyle = 'rgba(180,235,255,1)'; ctx.lineWidth = 1.2 * scale; ctx.stroke();
+      ctx.globalAlpha = .3;
+      var gr = 9 * k;
+      ctx.drawImage(GLOW, cx - gr, cy - gr, gr * 2, gr * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
   function drawVisitor(v, t, dt) {
     var k = v.z * scale, fade = .3 + .5 * v.z, i, m, idx, pt, power = 0;
     // How each animal moves.
@@ -642,8 +1074,17 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     } else if (v.kind === 'angler') {
       // Barely moving: an ambush hunter hanging in the dark.
       steer(v, t, dt, v.speed * (.55 + .45 * Math.sin(t * .4 + v.phase)), .15);
+    } else if (v.kind === 'whale') {
+      // Slow and steady, hardly changing course.
+      steer(v, t, dt, v.speed, .15);
+    } else if (v.kind === 'manta') {
+      // A little faster on each downstroke of the wings.
+      // The surge is eased in and out, in time with the wing beat.
+      v.vel += (v.speed * (.8 + .3 * Math.sin(t * 1.1 + v.phase + 1.2)) - v.vel) * Math.min(1, dt * 1.5);
+      steer(v, t, dt, v.vel, .3);
     } else {
-      steer(v, t, dt, v.speed, .6);
+      // A school, a pod or a colony: all follow the leader's path.
+      steer(v, t, dt, v.speed, v.kind === 'siphonophore' ? .9 : v.kind === 'dolphins' ? .4 : .6);
       record(v, v.speed * dt);
     }
     var x = v.x, y = v.y;
@@ -665,7 +1106,12 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     } else if (v.kind === 'turtle') drawTurtle(v, t, power, fade);
     else if (v.kind === 'squid') drawSquid(v, t, fade);
     else if (v.kind === 'angler') drawAngler(v, t, fade);
-    var gone = v.dir > 0 ? v.x > 2250 : v.x < -330;
+    else if (v.kind === 'whale') drawWhale(v, t, fade);
+    else if (v.kind === 'manta') drawManta(v, t, fade);
+    else if (v.kind === 'dolphins') drawDolphins(v, t, dt, fade);
+    else if (v.kind === 'siphonophore') drawSiphonophore(v, t);
+    // Gone once its whole length, or the last of those following it, has left.
+    var gone = v.dir > 0 ? v.x > 1990 + v.margin + v.tail : v.x < -70 - v.margin - v.tail;
     // A school is longer than one animal: wait until its tail has left too.
     if (v.kind === 'school') gone = v.dir > 0 ? v.x > 2600 : v.x < -680;
     return !gone;
@@ -674,7 +1120,7 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     if (!visitor) {
       if (!nextVisitor) nextVisitor = now + 6000;
       if (now < nextVisitor) return;
-      spawn(pickKind(), now);
+      spawn((prefs.rare ? rareKind() : null) || (prefs.life ? pickKind() : null), now);
       if (!visitor) { nextVisitor = now + 20000; return; }
     }
     ctx.globalCompositeOperation = 'source-over';
@@ -696,9 +1142,10 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     rainy: [.65, 0, 7, 0], 'snowy-rainy': [.7, 0, 5, 0], hail: [.75, 0, 10, 0], pouring: [.85, 0, 20, 0],
     lightning: [.7, 0, 0, 1], 'lightning-rainy': [.8, 0, 12, 1]
   };
-  var sky = [0, 0, 0, 0], ripples = [], rainDue = 0, flash = 0, nextFlash = 0;
+  var weatherNow = '', sky = [0, 0, 0, 0], ripples = [], rainDue = 0, flash = 0, nextFlash = 0;
   function setWeather(condition) {
-    sky = WEATHER[condition] || [0, 0, 0, 0];
+    weatherNow = condition;
+    sky = prefs.weather && WEATHER[condition] || [0, 0, 0, 0];
     if (seaTime) moonGlow = moonAt(seaTime, seaTime.getHours() + seaTime.getMinutes() / 60);
     skyLook();
   }
@@ -823,6 +1270,341 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     ctx.globalAlpha = 1;
   }
 
+  // ---- The sea floor in the deepest hour: around midnight, at the bottom of
+  // the dive, the seabed rises into view along the bottom of the screen in
+  // three ridges, far to near. A hydrothermal vent's black chimney stands on
+  // the middle one, glowing at its mouth, hot water shimmering up from it;
+  // giant tube worms crowd its foot, pale crabs pick about among them, and
+  // glass sponges and sea pens stand further off. It sinks away again as the
+  // night goes on, and nothing swims down into it. In design pixels; the
+  // floor's picture is FLOOR_H tall, drawn with its top at floorTop.
+  var FLOOR_H = 440, floorArt = null, floorTop = null, floorUp = 0, plume = [], plumeDue = 0;
+  // Each ridge's line: a base height down the picture and three waves.
+  var RIDGES = [
+    [205, 18, .0036, .4, 9, .0091, 2.2, 4, .021, 1],
+    [248, 14, .0029, 2.9, 7, .0077, .7, 3, .019, 3],
+    [296, 10, .0043, 5.1, 5, .012, 1.6, 2.5, .031, .2]
+  ];
+  function ridgeY(n, x) {
+    var r = RIDGES[n];
+    return r[0] + r[1] * Math.sin(x * r[2] + r[3]) + r[4] * Math.sin(x * r[5] + r[6]) + r[7] * Math.sin(x * r[8] + r[9]);
+  }
+  var VENT = { x: 640, top: 0 }, SMALL_VENT = 742, SMALL_TOP = [742, 0];
+  // How low an animal may swim at x, in screen design pixels: above the
+  // highest ridge there, and well clear of the chimneys.
+  function seabed(x) {
+    if (floorTop === null) return 1e4;
+    var y = Math.min(ridgeY(0, x), ridgeY(1, x));
+    if (Math.abs(x - VENT.x) < 90) y = Math.min(y, VENT.top - 40);
+    if (Math.abs(x - SMALL_VENT) < 60) y = Math.min(y, ridgeY(1, SMALL_VENT) - 110);
+    return floorTop + y;
+  }
+  // A seeded random of its own, so the floor looks the same every night.
+  var floorSeed = 7;
+  function frnd() { floorSeed = (floorSeed * 16807) % 2147483647; return (floorSeed - 1) / 2147483646; }
+  function paintFloor() {
+    floorSeed = 7;
+    floorArt = sprite(1920 * scale, FLOOR_H * scale, function (c) {
+      c.scale(scale, scale);
+      function ridge(n) {
+        c.beginPath(); c.moveTo(0, ridgeY(n, 0));
+        for (var x = 8; x <= 1928; x += 8) c.lineTo(x, ridgeY(n, x));
+        c.lineTo(1928, FLOOR_H); c.lineTo(0, FLOOR_H); c.closePath();
+      }
+      // Grit and pebbles over a ridge, lit faintly from above.
+      function grit(n, count, light) {
+        c.save(); ridge(n); c.clip();
+        for (var i = 0; i < count; i++) {
+          var x = frnd() * 1920, y = ridgeY(n, x) + 4 + Math.pow(frnd(), 1.6) * 150, r = .6 + frnd() * 1.8;
+          c.fillStyle = frnd() < .6 ? 'rgba(150,190,200,' + (light * (.4 + frnd() * .6)).toFixed(3) + ')' : 'rgba(0,0,0,.35)';
+          c.fillRect(x, y, r * 1.6, r);
+        }
+        c.restore();
+      }
+      // A rough boulder, lit along its top.
+      function rock(x, y, w, h, fill) {
+        var n = 9, pts = [];
+        for (var i = 0; i <= n; i++) {
+          var a = Math.PI + Math.PI * i / n, j = .75 + frnd() * .35;
+          pts.push([x + Math.cos(a) * w * j, y + Math.sin(a) * h * j]);
+        }
+        c.beginPath(); c.moveTo(x - w, y + 2);
+        for (i = 0; i <= n; i++) c.lineTo(pts[i][0], pts[i][1]);
+        c.lineTo(x + w, y + 2); c.closePath();
+        c.fillStyle = fill; c.fill();
+        c.strokeStyle = 'rgba(130,175,185,.16)'; c.lineWidth = 1.4;
+        c.beginPath(); c.moveTo(pts[1][0], pts[1][1]);
+        for (i = 2; i < n; i++) c.lineTo(pts[i][0], pts[i][1]);
+        c.stroke();
+      }
+      function layer(n, top, bottom, rim) {
+        var g = c.createLinearGradient(0, RIDGES[n][0] - 30, 0, FLOOR_H);
+        g.addColorStop(0, top); g.addColorStop(1, bottom);
+        c.fillStyle = g; ridge(n); c.fill();
+        // Light catches the crest unevenly: brighter on the rises, warm near
+        // the vent, fading away to nothing in places, never one even line.
+        c.lineWidth = 1.6; c.lineCap = 'round';
+        for (var x = 0; x < 1920; x += 24) {
+          var crest = .5 + .5 * Math.sin(x * .0061 + n * 2.1) * Math.sin(x * .0023 + n), near = Math.max(0, 1 - Math.abs(x - VENT.x) / 340);
+          var alpha = rim * (.15 + .85 * crest * crest) + near * .12;
+          c.strokeStyle = 'rgba(' + Math.round(135 + 120 * near) + ',' + Math.round(180 - 40 * near) + ',' + Math.round(195 - 110 * near) + ',' + alpha.toFixed(3) + ')';
+          c.beginPath(); c.moveTo(x, ridgeY(n, x));
+          for (var sx = x + 8; sx <= x + 24; sx += 8) c.lineTo(sx, ridgeY(n, sx));
+          c.stroke();
+        }
+      }
+      // A faint haze lying along the foot of a ridge, where the next one rises
+      // in front of it, so each stands out from the one behind.
+      function haze(n) {
+        c.save(); ridge(n); c.clip();
+        var g = c.createLinearGradient(0, RIDGES[n][0] - 10, 0, RIDGES[n][0] + 70);
+        g.addColorStop(0, 'rgba(60,100,115,0)'); g.addColorStop(.6, 'rgba(60,100,115,.16)'); g.addColorStop(1, 'rgba(60,100,115,.05)');
+        c.fillStyle = g; c.fillRect(0, 0, 1920, FLOOR_H);
+        c.restore();
+      }
+      // Ripples in the sediment, swept by the slow current.
+      function ripples(n, count) {
+        c.save(); ridge(n); c.clip();
+        c.strokeStyle = 'rgba(140,180,192,.06)'; c.lineWidth = 1;
+        for (var i = 0; i < count; i++) {
+          var x = frnd() * 1920, y = ridgeY(n, x) + 14 + frnd() * 110, w = 40 + frnd() * 90;
+          c.beginPath(); c.moveTo(x, y);
+          for (var sx = 8; sx <= w; sx += 8) c.lineTo(x + sx, y + Math.sin(sx * .12) * 1.5);
+          c.stroke();
+        }
+        c.restore();
+      }
+      // White and yellow mats of bacteria that live on the vent's chemicals.
+      function mats(n, x0, x1) {
+        for (var i = 0; i < 14; i++) {
+          var x = x0 + frnd() * (x1 - x0), y = ridgeY(n, x) + 3 + frnd() * 8, w = 14 + frnd() * 30;
+          var g = c.createRadialGradient(x, y, 0, x, y, w);
+          g.addColorStop(0, frnd() < .5 ? 'rgba(235,230,195,.26)' : 'rgba(240,215,140,.22)'); g.addColorStop(1, 'rgba(235,225,180,0)');
+          c.fillStyle = g;
+          c.save(); c.translate(x, y); c.scale(1, .3); c.translate(-x, -y);
+          c.beginPath(); c.arc(x, y, w, 0, 7); c.fill(); c.restore();
+        }
+      }
+      // A sea cucumber lying on the mud: a soft pinkish slug with a few warty points.
+      function cucumber(x, y, len, dir) {
+        c.fillStyle = 'rgba(170,110,115,.4)'; c.strokeStyle = 'rgba(230,170,170,.25)'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(x - len / 2, y);
+        c.bezierCurveTo(x - len / 2, y - 9, x + len / 2, y - 11, x + len / 2, y - 2);
+        c.quadraticCurveTo(x + len / 2 + 2, y + 1, x + len / 2 - 3, y + 1); c.lineTo(x - len / 2, y + 1); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(230,170,170,.35)';
+        for (var i = 1; i < 6; i++) { c.beginPath(); c.arc(x - len / 2 + len * i / 6, y - 7 - (i % 2) * 2, 1.2, 0, 7); c.fill(); }
+      }
+      // A brittle star: a small disc with five thin, curling arms.
+      function brittleStar(x, y, r) {
+        c.strokeStyle = 'rgba(210,180,160,.32)'; c.lineWidth = 1.4; c.lineCap = 'round';
+        for (var i = 0; i < 5; i++) {
+          var a = i * 1.257 + frnd() * .3, bend = (frnd() - .5) * 1.2;
+          c.beginPath(); c.moveTo(x, y);
+          c.quadraticCurveTo(x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .22, x + Math.cos(a + bend) * r, y + Math.sin(a + bend) * r * .35);
+          c.stroke();
+        }
+        c.fillStyle = 'rgba(210,180,160,.4)'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill();
+      }
+      // A black smoker's chimney: a leaning stack of mineral tiers with ledges,
+      // streaked, hot and glowing only at its mouth and in a few cracks.
+      function chimney(cx, base, h, w0, w1, seed) {
+        var tiers = 8, left = [], right = [], lean = 0, i, ledges = [];
+        for (i = 0; i <= tiers; i++) {
+          var f = i / tiers, w = w0 + (w1 - w0) * f + (frnd() - .5) * 6;
+          lean += (frnd() - .45) * 5;
+          var y = base - h * f;
+          left.push([cx + lean - w / 2, y]); right.push([cx + lean + w / 2, y]);
+          if (i > 1 && i < tiers - 1 && frnd() < .45) ledges.push([cx + lean, y, w, frnd() < .5 ? -1 : 1]);
+        }
+        c.fillStyle = '#080b0d';
+        c.beginPath(); c.moveTo(left[0][0] - 10, base + 4);
+        for (i = 0; i <= tiers; i++) c.lineTo(left[i][0], left[i][1]);
+        for (i = tiers; i >= 0; i--) c.lineTo(right[i][0], right[i][1]);
+        c.lineTo(right[0][0] + 10, base + 4); c.closePath(); c.fill();
+        // Ledges of mineral sticking out.
+        ledges.forEach(function (l) {
+          var ex = l[0] + l[3] * (l[2] / 2 + 12);
+          c.beginPath(); c.moveTo(l[0], l[1] - 5); c.lineTo(ex, l[1] - 2); c.lineTo(ex - l[3] * 4, l[1] + 4); c.lineTo(l[0], l[1] + 5); c.closePath(); c.fill();
+        });
+        // Streaks down it.
+        c.strokeStyle = 'rgba(90,110,115,.18)'; c.lineWidth = 1;
+        for (i = 0; i < 7; i++) {
+          var sx = (frnd() - .5) * .7;
+          c.beginPath();
+          for (var j = 0; j <= tiers; j++) {
+            var px = left[j][0] + (right[j][0] - left[j][0]) * (.5 + sx);
+            if (j) c.lineTo(px, left[j][1]); else c.moveTo(px, left[j][1]);
+          }
+          c.stroke();
+        }
+        return [left[tiers][0] / 2 + right[tiers][0] / 2, base - h];
+      }
+      // Far ridge, hazy, with sponges and sea pens on it.
+      layer(0, '#152c35', '#081217', .24);
+      grit(0, 260, .08);
+      haze(0);
+      // Middle ridge, with the chimneys and some boulders.
+      layer(1, '#0d1b21', '#03080a', .26);
+      grit(1, 380, .1);
+      ripples(1, 30);
+      mats(1, 520, 840);
+      rock(1360, ridgeY(1, 1360) + 3, 52, 24, '#0d191e'); rock(150, ridgeY(1, 150) + 3, 40, 18, '#0d191e');
+      var top = chimney(VENT.x, ridgeY(1, VENT.x) + 4, 190, 74, 24);
+      VENT.x = top[0]; VENT.top = top[1];
+      var small = chimney(SMALL_VENT, ridgeY(1, SMALL_VENT) + 4, 96, 46, 20);
+      SMALL_TOP[0] = small[0]; SMALL_TOP[1] = small[1];
+      // Glowing cracks where hot water seeps out at the chimney's foot.
+      c.strokeStyle = 'rgba(255,140,60,.45)'; c.lineWidth = 1.4; c.lineCap = 'round';
+      for (var k = 0; k < 6; k++) {
+        var fx = VENT.x - 40 + frnd() * 80, fy = ridgeY(1, fx) + 2 + frnd() * 5;
+        c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + (frnd() - .5) * 18, fy + 2 + frnd() * 4); c.lineTo(fx + (frnd() - .5) * 26, fy + 5 + frnd() * 4); c.stroke();
+      }
+      haze(1);
+      // Near ridge, darkest, with pebbles and a boulder.
+      layer(2, '#071014', '#010304', .3);
+      grit(2, 520, .12);
+      ripples(2, 46);
+      rock(1040, ridgeY(2, 1040) + 4, 64, 30, '#081013'); rock(1720, ridgeY(2, 1720) + 4, 44, 20, '#081013');
+      cucumber(1230, ridgeY(2, 1230) + 16, 38); cucumber(420, ridgeY(2, 420) + 22, 30); cucumber(1560, ridgeY(2, 1560) + 12, 26);
+      brittleStar(880, ridgeY(2, 880) + 20, 16); brittleStar(1390, ridgeY(2, 1390) + 26, 13); brittleStar(300, ridgeY(2, 300) + 14, 12);
+      // The vent's warmth lights what is near it.
+      c.globalCompositeOperation = 'source-atop';
+      var warm = c.createRadialGradient(VENT.x, ridgeY(1, VENT.x) + 10, 10, VENT.x, ridgeY(1, VENT.x) + 20, 260);
+      warm.addColorStop(0, 'rgba(255,130,60,.16)'); warm.addColorStop(1, 'rgba(255,110,60,0)');
+      c.fillStyle = warm; c.fillRect(0, 0, 1920, FLOOR_H);
+      var mouth = c.createRadialGradient(VENT.x, VENT.top, 2, VENT.x, VENT.top + 12, 34);
+      mouth.addColorStop(0, 'rgba(255,170,90,.6)'); mouth.addColorStop(1, 'rgba(255,120,60,0)');
+      c.fillStyle = mouth; c.fillRect(0, 0, 1920, FLOOR_H);
+      c.globalCompositeOperation = 'source-over';
+    });
+  }
+  var WARM = sprite(32, 32, function (c) {
+    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,220,160,1)'); g.addColorStop(.3, 'rgba(255,140,70,.55)'); g.addColorStop(1, 'rgba(255,90,40,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 32, 32);
+  });
+  var HAZE = sprite(32, 32, function (c) {
+    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(170,185,195,1)'); g.addColorStop(1, 'rgba(150,170,185,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 32, 32);
+  });
+  // Giant tube worms in three clumps at the chimneys' feet: x, height, lean.
+  var WORMS = [];
+  [[586, 13], [700, 9], [770, 7]].forEach(function (clump) {
+    for (var i = 0; i < clump[1]; i++) {
+      var x = clump[0] + (i - clump[1] / 2) * 6 + rnd() * 4;
+      WORMS.push({ x: x, h: 22 + rnd() * 40 * (1 - Math.abs(i - clump[1] / 2) / clump[1]), lean: (x - clump[0]) * .35, off: rnd() * 6.28 });
+    }
+  });
+  WORMS.sort(function (a, b) { return b.h - a.h; });
+  // Sea anemones on the middle ridge, away from the vent: x, size, colour.
+  var ANEMONES = [[1110, 1, '235,190,200'], [1168, .7, '240,215,190'], [1430, .9, '235,190,200'], [1495, .6, '240,215,190'], [372, .75, '240,215,190']];
+  var CRABS = [{ x: 560, span: 50, off: 0 }, { x: 812, span: 34, off: 2.4 }, { x: 900, span: 60, off: 4.1 }];
+  function seaFloor(t, dt) {
+    var up = prefs.floor ? smooth(.88, .98, depth) : 0;
+    floorUp = up;
+    if (up <= 0) { plume.length = 0; floorTop = null; return; }
+    if (!floorArt) paintFloor();
+    // Rising from below as the dive nears its deepest.
+    var top = floorTop = 1080 - FLOOR_H + 20 + (1 - up) * 320, i, base, x;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = Math.min(1, up * 1.4);
+    ctx.drawImage(floorArt, 0, top * scale);
+    // Tube worms: white tubes, outlined dark, with blood-red plumes swaying in
+    // the warm current; nearest the vent, the brightest.
+    ctx.lineCap = 'round';
+    for (i = 0; i < WORMS.length; i++) {
+      var wm = WORMS[i];
+      base = top + ridgeY(1, wm.x) + 3;
+      var sway = Math.sin(t * .9 + wm.off) * 3, tx = wm.x + wm.lean * .25 + sway, ty = base - wm.h;
+      var near = 1 - Math.min(1, Math.abs(wm.x - VENT.x) / 260);
+      ctx.strokeStyle = 'rgba(8,10,10,.9)'; ctx.lineWidth = 6 * scale;
+      ctx.beginPath(); ctx.moveTo(wm.x * scale, base * scale); ctx.quadraticCurveTo((wm.x + wm.lean * .1) * scale, (base - wm.h * .5) * scale, tx * scale, ty * scale); ctx.stroke();
+      ctx.strokeStyle = 'rgba(' + Math.round(170 + 60 * near) + ',' + Math.round(165 + 50 * near) + ',' + Math.round(150 + 30 * near) + ',.85)'; ctx.lineWidth = 3.6 * scale;
+      ctx.stroke();
+      // The plume: a red tuft of filaments.
+      ctx.strokeStyle = 'rgba(' + Math.round(170 + 60 * near) + ',30,50,.95)'; ctx.lineWidth = 1.6 * scale;
+      ctx.beginPath();
+      for (var f = -2; f <= 2; f++) {
+        var fa = -Math.PI / 2 + f * .32 + sway * .05, fl = 7 + (2 - Math.abs(f)) * 2;
+        ctx.moveTo(tx * scale, ty * scale); ctx.lineTo((tx + Math.cos(fa) * fl) * scale, (ty + Math.sin(fa) * fl) * scale);
+      }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,90,110,' + (.4 + .4 * near).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(tx * scale, (ty - 4) * scale, 3.2 * scale, 0, 7); ctx.fill();
+    }
+    // Sea anemones: a short column and a crown of tentacles waving slowly.
+    ctx.lineCap = 'round';
+    for (i = 0; i < ANEMONES.length; i++) {
+      var an = ANEMONES[i], ak = an[1], ax = an[0], ay = top + ridgeY(1, ax) + 3, colour = 'rgba(' + an[2] + ',';
+      ctx.fillStyle = colour + '.32)';
+      ctx.beginPath(); ctx.moveTo((ax - 7 * ak) * scale, ay * scale); ctx.lineTo((ax - 5 * ak) * scale, (ay - 12 * ak) * scale);
+      ctx.lineTo((ax + 5 * ak) * scale, (ay - 12 * ak) * scale); ctx.lineTo((ax + 7 * ak) * scale, ay * scale); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = colour + '.42)'; ctx.lineWidth = 1.7 * scale * ak;
+      ctx.beginPath();
+      for (var tn = 0; tn < 13; tn++) {
+        var spread = (tn - 6) / 6, wave = Math.sin(t * .7 + i * 1.3 + tn * .5) * 4 * ak;
+        var bx2 = ax + spread * 5 * ak, by2 = ay - 12 * ak;
+        ctx.moveTo(bx2 * scale, by2 * scale);
+        ctx.quadraticCurveTo((bx2 + spread * 10 * ak + wave * .5) * scale, (by2 - 10 * ak) * scale, (bx2 + spread * 17 * ak + wave) * scale, (by2 - 14 * ak + Math.abs(spread) * 8 * ak) * scale);
+      }
+      ctx.stroke();
+    }
+    // Pale vent crabs picking their way to and fro.
+    ctx.fillStyle = 'rgba(225,225,215,.75)'; ctx.strokeStyle = 'rgba(225,225,215,.6)'; ctx.lineWidth = scale;
+    for (i = 0; i < CRABS.length; i++) {
+      var cr = CRABS[i], walk = Math.sin(t * .18 + cr.off);
+      x = cr.x + walk * cr.span; base = top + ridgeY(1, x) + 1;
+      var step = Math.sin(t * 9 + cr.off) * 1.2;
+      ctx.beginPath();
+      for (var l = -2; l <= 2; l++) if (l) { ctx.moveTo((x + l * 2) * scale, (base - 3) * scale); ctx.lineTo((x + l * 4 + (l % 2 ? step : -step)) * scale, base * scale); }
+      ctx.stroke();
+      ctx.save(); ctx.translate(x * scale, (base - 4) * scale); ctx.scale(1, .55);
+      ctx.beginPath(); ctx.arc(0, 0, 4.5 * scale, 0, 7); ctx.restore(); ctx.fill();
+    }
+    // The vent's mouth, flickering, and hot water rising from it: lit warm at
+    // first, then a grey shimmer spreading and fading as it climbs.
+    ctx.globalCompositeOperation = 'lighter';
+    var flicker = .78 + .22 * Math.sin(t * 3.1) * Math.sin(t * 1.7);
+    ctx.globalAlpha = up * .65 * flicker;
+    ctx.drawImage(WARM, (VENT.x - 34) * scale, (top + VENT.top - 26) * scale, 68 * scale, 52 * scale);
+    ctx.globalAlpha = up * .35 * flicker;
+    ctx.drawImage(WARM, (SMALL_TOP[0] - 18) * scale, (top + SMALL_TOP[1] - 14) * scale, 36 * scale, 28 * scale);
+    plumeDue += dt * 12;
+    while (plumeDue >= 1) {
+      plumeDue--;
+      // One in four from the small chimney, gentler and shorter-lived.
+      var minor = rnd() < .25;
+      plume.push({ x: (minor ? SMALL_TOP[0] : VENT.x) + (rnd() - .5) * 8, y: minor ? SMALL_TOP[1] : VENT.top, vx: (rnd() - .5) * 8,
+        vy: (minor ? 22 : 40) + rnd() * 26, life: 0, span: (minor ? 2.5 : 4) + rnd() * 3, off: rnd() * 6.28, minor: minor });
+    }
+    for (i = plume.length - 1; i >= 0; i--) {
+      var pl = plume[i];
+      pl.life += dt;
+      if (pl.life > pl.span) { plume.splice(i, 1); continue; }
+      var age = pl.life / pl.span;
+      pl.x += (pl.vx + Math.sin(t * .8 + pl.off + age * 4) * 10 * age) * dt; pl.y -= pl.vy * (1 - age * .5) * dt;
+      var r = (6 + age * (pl.minor ? 40 : 70)) * scale, fadeIn = Math.min(1, age * 12);
+      ctx.globalAlpha = up * fadeIn * (age < .2 ? .22 * (1 - age * 5) : 0);
+      if (ctx.globalAlpha > .003) ctx.drawImage(WARM, pl.x * scale - r, (top + pl.y) * scale - r, r * 2, r * 2);
+      ctx.globalAlpha = up * fadeIn * .07 * (1 - age);
+      ctx.drawImage(HAZE, pl.x * scale - r, (top + pl.y) * scale - r, r * 2, r * 2);
+    }
+    // Specks of living light on the seabed, glowing and fading slowly.
+    for (i = 0; i < GLINTS.length; i++) {
+      var gl = GLINTS[i], on = Math.pow(Math.max(0, Math.sin(t * gl[3] + gl[2])), 4);
+      if (on < .02) continue;
+      ctx.globalAlpha = up * on * .7;
+      var gr = (4 + on * 4) * scale, gy = top + ridgeY(gl[1], gl[0]) + 6 + gl[1] * 4;
+      ctx.drawImage(GLOW, gl[0] * scale - gr, gy * scale - gr, gr * 2, gr * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+  // x, ridge, phase, speed.
+  var GLINTS = [];
+  for (var gi = 0; gi < 18; gi++) GLINTS.push([60 + rnd() * 1800, gi % 3 ? 2 : 1, rnd() * 6.28, .25 + rnd() * .5]);
+
   // Small bubbles that rise from a pressed bubble, in design pixels.
   var puffs = [];
   function puff(x, y) {
@@ -850,9 +1632,49 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     }
     ctx.globalAlpha = 1;
   }
+  // ---- The Magic Remote's pointer stirs the water: it leaves a short trail of
+  // plankton that glows in the dark (glints of light near the surface).
+  // Positions in design pixels.
+  var pointer = { x: -1000, y: -1000, at: 0 }, plankton = [];
+  function stir(cx, cy) {
+    var x = cx * 1920 / (window.innerWidth || 1920), y = cy * 1080 / (window.innerHeight || 1080), now = Date.now();
+    if (pointer.at && now - pointer.at < 400) {
+      var dx = x - pointer.x, dy = y - pointer.y, n = Math.min(7, Math.floor(Math.sqrt(dx * dx + dy * dy) / 16));
+      for (var i = 0; i < n; i++) {
+        var f = (i + rnd()) / n;
+        plankton.push({ x: pointer.x + dx * f + (rnd() - .5) * 26, y: pointer.y + dy * f + (rnd() - .5) * 26,
+          vx: dx * .4 + (rnd() - .5) * 40, vy: dy * .4 + (rnd() - .5) * 40, r: 5 + rnd() * 9,
+          life: 0, span: 1.4 + rnd() * 1.6, off: rnd() * 6.28 });
+      }
+      if (plankton.length > 140) plankton.splice(0, plankton.length - 140);
+    }
+    pointer.x = x; pointer.y = y; pointer.at = now;
+    requestDraw();
+  }
+  function drawPlankton(t, dt) {
+    if (!plankton.length) return;
+    var glowing = .35 + .65 * smooth(.15, .6, depth);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = plankton.length - 1; i >= 0; i--) {
+      var p = plankton[i];
+      p.life += dt;
+      if (p.life > p.span) { plankton.splice(i, 1); continue; }
+      var drag = Math.max(0, 1 - dt * 1.8);
+      p.vx *= drag; p.vy *= drag;
+      p.x += p.vx * dt + Math.sin(t * 1.3 + p.off) * 6 * dt; p.y += p.vy * dt - 5 * dt;
+      var a = p.life < .12 ? p.life / .12 : 1 - (p.life - .12) / (p.span - .12);
+      ctx.globalAlpha = glowing * a * (.65 + .35 * Math.sin(t * 8 + p.off));
+      var size = p.r * scale * (1 + .5 * (1 - a));
+      ctx.drawImage(GLOW, p.x * scale - size / 2, p.y * scale - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   var pending = 0, lastFrame = 0, lastInput = Date.now(), hidden = !!(kit.isCovered && kit.isCovered());
   var IDLE_MS = 180000;
-  function paused() { return hidden || document.hidden; }
+  // screenDark: Glasshouse says the TV's screen is off (onBeat), so nothing is drawn.
+  var screenDark = false, darkWas = false;
+  function paused() { return hidden || document.hidden || screenDark; }
   function requestDraw() { if (!pending && !paused()) pending = requestAnimationFrame(frame); }
   function frame(now) {
     pending = 0;
@@ -861,24 +1683,35 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     // once nobody has touched the remote for a few minutes. It never stops while
     // in front: it is a living scene, and the TV's screen saver or an app covering
     // it is what pauses it.
-    if (now - lastFrame < (Date.now() - lastInput < IDLE_MS ? 30 : 64)) return requestDraw();
+    // While an animal crosses, every frame where the engine is quick enough
+    // (Chromium 68 and later), idle or not, so a large one glides rather than steps.
+    var gap = quick && (visitor || dive) ? 0 : Date.now() - lastInput >= IDLE_MS ? 64 : 30;
+    if (now - lastFrame < gap) return requestDraw();
     // Seconds since the last frame, capped so a pause does not make things jump.
     var dt = Math.min((now - lastFrame) / 1000, .1);
     lastFrame = now;
     var t = now / 1000;
+    var wall = Date.now();
+    if (lastTick && wall - lastTick > GAP_MS || napped()) wakeDive();
+    lastTick = wall;
+    mark();
+    // Never left waiting at the surface: a few seconds shown, it goes down anyway.
+    if (dive && !dive.start && wall - dive.since > 6000) { dive.pic = dive.shown = true; armDive(); }
+    var rush = dive ? diving() : 0;
     beat += dt * (1.1 - .4 * travel);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     moonScene(t);
     weatherScene(t, dt, now);
+    seaFloor(t, dt);
     visitors(now, t, dt);
     ctx.globalCompositeOperation = 'lighter';
     for (var i = jellies.length - 1; i >= 0; i--) drawJelly(jellies[i], t);
     ctx.globalAlpha = 1;
     // Marine snow sinks slowly on its own; as the view sinks it streams upward past
     // it, and downward as it rises, nearer specks faster.
-    var flow = 10 - 52 * travel;
+    var flow = 10 - 52 * travel - 1400 * rush;
     for (var s = 0; s < snow.length; s++) {
       var f = snow[s], size = f.r * 2 * scale;
       f.y += flow * (.3 + 1.2 * f.z) * dt;
@@ -887,12 +1720,133 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
       ctx.globalAlpha = f.a * (.6 + .4 * lit);
       ctx.drawImage(speck, (f.x + Math.sin(t * .3 + f.off) * 6) * scale - size / 2, f.y * scale - size / 2, size, size);
     }
+    drawPlankton(t, dt);
     drawPuffs(t, dt);
     requestDraw();
   }
   function woke() {
     lastInput = Date.now();
     requestDraw();
+  }
+
+  // ---- Waking: the view starts at the surface, in the sun or the moonlight,
+  // and sinks to the hour's depth before the tabs and bubbles come in: only when
+  // the TV comes on, not coming back from an app or the screen saver.
+  var DIVE_MS = 1800, SURFACE_MS = kit.onBeat ? 250 : 1500, dive = null;
+  // The surface's picture, loaded when the page opens (it is small as a file,
+  // and decoded only while shown), so the surface goes up at once when the
+  // TV goes to standby.
+  var surfacePic = new Image();
+  surfacePic.src = 'bg/0.jpg';
+  el('surface').firstChild.style.backgroundImage = 'url(bg/0.jpg)';
+  function startDive() {
+    if (dive) return;
+    // pic: the surface's picture is ready; shown: Glasshouse has said the page
+    // is in front with the screen on (onBeat), where it can say so.
+    var d = dive = { start: 0, pic: false, shown: !kit.onBeat, since: Date.now() };
+    document.body.classList.add('diving');
+    atSurface();
+    // The page can be running again well before the picture is on the
+    // screen: on webOS 11 it starts afresh at every power-on, while the TV is
+    // still starting up. So the view stays at the surface until Glasshouse's
+    // next heartbeat says it is in front with the screen on, and a moment more.
+    function picReady() { if (dive === d && !d.pic) { d.pic = true; armDive(); } }
+    // Decoded before it is shown, so the first frames of the dive do not wait on it.
+    function decoded() { if (surfacePic.decode) surfacePic.decode().then(picReady, picReady); else picReady(); }
+    if (surfacePic.complete) decoded();
+    else { surfacePic.onload = decoded; surfacePic.onerror = picReady; }
+    setTimeout(picReady, 1000);
+    // A heartbeat that never comes does not hold it for ever.
+    setTimeout(function () { if (dive === d && !d.shown) { d.shown = true; armDive(); } }, 4000);
+  }
+  // Everything as it is at the start of the dive: at the surface, the scene
+  // below the screen, the reading at the top of the gauge.
+  function atSurface() {
+    var box = el('surface');
+    // Darker at night: the same water, under the moon.
+    var now = new Date();
+    box.lastChild.style.opacity = .78 * smooth(.45, .95, depthAt(now.getHours() + now.getMinutes() / 60));
+    transform(box, 'none');
+    box.style.opacity = 1;
+    box.style.display = 'block';
+    transform(canvas, 'translate3d(0,55vh,0)');
+    readout(0);
+  }
+  // The screen going off: the surface is put up now, so it is what the
+  // screen shows when the TV comes on again, not the deep water it was
+  // left in, and the dive is ready to go once the page is back in front.
+  function diveReady() {
+    if (!dive) startDive();
+    dive.start = 0;
+    dive.shown = false;
+    atSurface();
+    // Styled now, so the surface can still reach the screen in the moment
+    // before the TV stops drawing the page.
+    document.body.offsetWidth;
+  }
+  function armDive() {
+    if (!dive || dive.start || !dive.pic || !dive.shown || paused()) return;
+    dive.start = Date.now() + SURFACE_MS;
+    requestDraw();
+  }
+  // Moves everything along the dive; returns how fast it is sinking, 0 to 1.
+  function diving() {
+    if (!dive.start || Date.now() < dive.start) return 0;
+    var p = (Date.now() - dive.start) / DIVE_MS;
+    if (p >= 1) { endDive(true); return 0; }
+    var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    var box = el('surface');
+    // The surface slides up and away; the water below rises into view.
+    transform(box, 'translate3d(0,' + (-60 * e) + 'vh,0)');
+    box.style.opacity = 1 - smooth(.3, .95, p);
+    transform(canvas, 'translate3d(0,' + (55 * (1 - e)) + 'vh,0)');
+    readout(depth * e);
+    return Math.sin(p * Math.PI);
+  }
+  // A cold start opens the page afresh. With Quick Start the page lives on
+  // through standby, and nothing runs to watch for it: the TV coming on is
+  // found afterwards, by comparing two clocks. The time of day kept running
+  // while the TV slept, but performance.now() stood still with it, so the
+  // first ran ahead of the second. With the page in front and the TV awake,
+  // no frame for over a minute means the screen was off. An app or the screen
+  // saver over the page does neither.
+  // A few seconds is enough: the two clocks never drift that far apart while
+  // the TV is on, and the frames never stop that long while the page is shown.
+  var SLEEP_MS = 5000, GAP_MS = 8000, lastTick = 0, wallAt = 0, monoAt = 0;
+  var perf = window.performance && window.performance.now ? window.performance : null;
+  function mark() { wallAt = Date.now(); monoAt = perf ? perf.now() : wallAt; }
+  function napped() { return !!wallAt && Date.now() - wallAt - ((perf ? perf.now() : Date.now()) - monoAt) > SLEEP_MS; }
+  // A wake is kept until its dive has been seen through: right after a wake
+  // Glasshouse can put the last input, or a blank window that gives the remote
+  // its focus back, in front for a few seconds before the page, and a dive
+  // they cut short is started again when the page is back, for a minute and a half.
+  var WAKE_KEEP_MS = 90000, wakeAt = 0;
+  // The TV coming on: back to the first bubble of the first tab, as after a fresh start.
+  function wakeSeen() {
+    wakeAt = Date.now();
+    home();
+  }
+  function wakePending() { return !!wakeAt && Date.now() - wakeAt < WAKE_KEEP_MS; }
+  function wakeDive() {
+    mark();
+    wakeSeen();
+    if (dive || paused() || !prefs.dive) return;
+    clearTimeout(clockTimer);
+    clock();
+    startDive();
+  }
+  // seen: the dive ran to the end or a key skipped it; otherwise it was cut
+  // short (something came over the page) and the wake still waits for one.
+  function endDive(seen) {
+    if (!dive) return;
+    dive = null;
+    if (seen) wakeAt = 0;
+    var box = el('surface');
+    box.style.display = 'none';
+    transform(canvas, 'none');
+    readout(depth);
+    document.body.classList.remove('diving');
+    if (current) column('lift');
   }
 
   // ---- Apps, inputs, channels and Home Assistant, as bubbles.
@@ -912,6 +1866,24 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     b.onclick = function () { woke(); if (row !== current) select(row); };
     el('tabs').appendChild(b);
   });
+  // The settings button ends the bar: reached with the pointer, or with right
+  // past the last tab, as the red button may be mapped to something else.
+  var gear = document.createElement('button'), gearOn = false;
+  gear.tabIndex = -1;
+  gear.className = 'gear';
+  gear.appendChild(glyph(GLYPHS.settings));
+  gear.onclick = function (e) {
+    // Not on to the document, where a click with the panel open switches a row.
+    e.stopPropagation();
+    woke();
+    openSettings();
+  };
+  el('tabs').appendChild(gear);
+  function gearFocus(on) {
+    if (gearOn === on) return;
+    gearOn = on;
+    gear.className = on ? 'gear focus' : 'gear';
+  }
   // Where each bubble sits, by its distance from the selection: x in vw, y in vh, size, opacity.
   var SLOTS = {
     '-3': [16.4, 15, .3, 0], '-2': [15.6, 27.8, .46, .7], '-1': [12, 39.8, .6, .8], '0': [14.06, 56.5, 1, 1],
@@ -923,30 +1895,42 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   var POOL = 8, nodes = [];
   for (var p = 0; p < POOL; p++) {
     var node = document.createElement('div');
-    node.className = 'bubble';
-    node.appendChild(document.createElement('div')).className = 'face';
+    node.className = 'slot';
+    var ball = node.ball = node.appendChild(document.createElement('div'));
+    ball.className = 'bubble';
+    // Each on its own beat, so the column never sways in step.
+    ball.style.webkitAnimationDuration = ball.style.animationDuration = (4.4 + p % 3 * .7) + 's';
+    ball.style.webkitAnimationDelay = ball.style.animationDelay = (-p * 1.37) + 's';
+    ball.appendChild(document.createElement('div')).className = 'face';
     node.style.opacity = 0;
     node.onclick = (function (nd) { return function () { tap(nd); }; })(node);
     el('bubbles').appendChild(node);
     nodes.push(node);
   }
   function face(node, item) {
-    var f = node.firstChild;
+    var f = node.ball.firstChild;
     f.textContent = '';
     f.className = 'face';
-    if (item.kind === 'channel') { f.textContent = item.number || ''; return; }
+    f.style.background = '';
+    if (item.kind === 'channel' || item.kind === 'iptv' && !item.icon) { f.textContent = item.number || item.title.slice(0, 2).toUpperCase(); return; }
     if (item.kind === 'ha') {
       f.appendChild(glyph(item.domain === 'light' ? GLYPHS.light : item.domain === 'sensor' || item.domain === 'binary_sensor' || item.domain === 'climate' ? GLYPHS.sensor : GLYPHS.power));
       return;
     }
-    if (item.kind === 'input') { f.appendChild(glyph(item.tuner ? GLYPHS.channel : GLYPHS.input)); return; }
+    if (item.kind === 'input') {
+      var kind = inputKind(item), c = inputColours(item, kind);
+      f.className = 'face tint';
+      f.style.background = 'linear-gradient(160deg,' + c[0] + ',' + c[1] + ')';
+      f.appendChild(glyph(INPUT_GLYPHS[kind]));
+      return;
+    }
     f.textContent = item.title.slice(0, 2).toUpperCase();
     if (item.icon) {
       var img = new Image();
       img.onload = function () {
         if (node.item !== item) return;
         f.textContent = '';
-        f.className = 'face icon';
+        f.className = 'face icon' + (item.kind === 'iptv' ? ' logo' : '');
         f.appendChild(img);
       };
       img.src = item.icon;
@@ -954,6 +1938,8 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   }
   function px(vw, vh) { return [vw * window.innerWidth / 100, vh * window.innerHeight / 100]; }
   function layout(jump) {
+    // The old column is still sinking away; the new one is laid out as it rises.
+    if (tabTimer) return;
     var used = {}, placed = [], still = false;
     var lift = current ? LIFT[Math.min(current.index, 2)] : 0;
     if (current) for (var off = -3; off <= 4; off++) {
@@ -963,7 +1949,7 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
       used[(i % POOL + POOL) % POOL] = true;
       // A node taking a new item jumps into place instead of flying across the screen.
       if (node.item !== item || jump) {
-        node.className = 'bubble still';
+        node.className = 'slot still';
         if (node.item !== item) { node.item = item; face(node, item); }
         still = true;
       }
@@ -974,7 +1960,8 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     if (still) el('bubbles').offsetWidth;
     for (var k = 0; k < placed.length; k++) {
       var nd = placed[k][0], slot = SLOTS[placed[k][1]], y = slot[1] - lift, at = px(slot[0], y);
-      nd.className = 'bubble' + (placed[k][1] === 0 ? ' on' + (moving ? ' moving' : '') : '') + (placed[k][2].active ? ' active' : '');
+      nd.className = 'slot';
+      nd.ball.className = 'bubble' + (placed[k][1] === 0 ? ' on' + (moving ? ' moving' : '') : '') + (placed[k][2].active ? ' active' : '');
       transform(nd, 'translate3d(' + at[0] + 'px,' + at[1] + 'px,0) scale(' + slot[2] + ')');
       nd.style.opacity = y < 20 || y > 97 ? 0 : slot[3];
       nd.style.display = '';
@@ -1001,11 +1988,30 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     // A category picked with the pointer while a bubble is held: put it down
     // first, so the order of the list it was moved in is kept.
     if (moving) putDown();
+    gearFocus(false);
+    var from = current;
     if (current) current.button.className = '';
     current = row;
     row.button.className = 'on';
     el('empty').textContent = '';
-    layout(true);
+    if (!from || from === row) { clearTimeout(tabTimer); tabTimer = 0; column(''); return layout(true); }
+    // From another tab: the old column sinks away, then the new one rises in its
+    // place. A tab picked during the sink just takes over the rise.
+    if (!tabTimer) column('sink');
+    clearTimeout(tabTimer);
+    tabTimer = setTimeout(function () {
+      tabTimer = 0;
+      layout(true);
+      column('lift');
+    }, SINK_MS);
+  }
+  var SINK_MS = 200, tabTimer = 0;
+  function column(name) {
+    var parts = [el('bubbles'), el('name')];
+    for (var i = 0; i < parts.length; i++) {
+      parts[i].className = parts[i].className.replace(/ ?(sink|lift)/g, '');
+      if (name) { parts[i].offsetWidth; parts[i].className += ' ' + name; }
+    }
   }
   function choose(index) {
     if (!current || index < 0 || index >= current.items.length || index === current.index) return;
@@ -1016,12 +2022,21 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     if (paused() || !current) return;
     woke();
     if (moving) return direction === 'vertical' ? shift(delta) : null;
+    if (gearOn) {
+      // Nothing past it on the right. Left steps back to the tab that was on;
+      // up and down carry on in its column.
+      if (direction === 'horizontal' && delta > 0) return;
+      gearFocus(false);
+      if (direction === 'horizontal') return;
+    }
     if (direction === 'vertical') return choose(current.index + delta);
     for (var i = groups.indexOf(current) + delta; groups[i]; i += delta) {
       if (groups[i].items.length) return select(groups[i]);
     }
+    if (delta > 0) gearFocus(true);
   }
   function home() {
+    gearFocus(false);
     for (var i = 0; i < groups.length; i++) {
       if (!groups[i].items.length) continue;
       // Already there: nothing to redraw, which matters as Home is pressed to come back.
@@ -1032,16 +2047,20 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   }
   // A press shows on the bubble at once, with a puff of small bubbles rising
   // from it, and the app opens a moment later so the press is seen first.
-  var PRESS_MS = 160;
-  function press() {
+  // Opening an app, input or channel, the bubble rises away first, so it waits a little longer.
+  var PRESS_MS = 160, RISE_MS = 320, riseTimer = 0;
+  function press(rise) {
     for (var n = 0; n < POOL; n++) {
-      var node = nodes[n];
-      if (node.item && node.index === current.index) {
-        node.className = node.className.replace(' press', '');
-        node.offsetWidth;
-        node.className += ' press';
+      var ball = nodes[n].ball;
+      if (nodes[n].item && nodes[n].index === current.index) {
+        ball.className = ball.className.replace(' press', '').replace(' rise', '');
+        ball.offsetWidth;
+        ball.className += rise ? ' press rise' : ' press';
       }
     }
+    // Back in its place if the page is still in front a moment later.
+    clearTimeout(riseTimer);
+    if (rise) riseTimer = setTimeout(function () { if (!paused()) layout(false); }, 1800);
     var lift = LIFT[Math.min(current.index, 2)];
     puff(SLOTS[0][0] * 19.2, (SLOTS[0][1] - lift) * 10.8);
     woke();
@@ -1050,9 +2069,10 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     if (!current || paused() || opening) return;
     var item = current.items[current.index];
     if (!item) return;
-    press();
+    var rise = item.kind !== 'ha';
+    press(rise);
     opening = true;
-    setTimeout(function () { opening = false; launch(item); }, PRESS_MS);
+    setTimeout(function () { opening = false; launch(item); }, rise ? RISE_MS : PRESS_MS);
   }
   function launch(item) {
     if (paused() || opening) return;
@@ -1067,11 +2087,15 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
       });
     }
     opening = true;
+    openedAt = Date.now();
     kit.open(item.kind, item.id, function (error) {
       opening = false;
-      if (error) return message(error.message || 'Could not open ' + item.title);
+      if (error) { openedAt = 0; layout(false); return message(error.message || 'Could not open ' + item.title); }
       // Stop drawing now rather than at Glasshouse's next check, up to 5 s away,
       // which would leave the jellyfish competing with the app as it starts.
+      // The app can hide the page before this answer comes: either way, it is
+      // an app over the page, not the TV going off.
+      coveredWhileAway = true;
       hidden = true;
       visibility();
     });
@@ -1139,7 +2163,7 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
       var item = list[i];
       if (item.hidden) continue;
       if (previous && previous.id === item.id) index = items.length;
-      item.kind = row.kind;
+      item.kind = item.iptv ? 'iptv' : row.kind;
       item.title = item.title || item.name || item.id;
       item.value = item.valueText || item.state || '';
       var old = row.items[items.length];
@@ -1182,28 +2206,71 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
       var apps = data.apps || [];
       replace(groups[0], apps.filter(function (a) { return !a.folder; }).concat(apps.filter(function (a) { return a.folder; })));
       replace(groups[1], data.inputs || []);
-      kit.channels(function (error, list) {
-        if (token !== generation || error) return;
-        if (paused()) { dirty = true; return; }
-        replace(groups[2], list || []);
-      });
+      liveTv(token);
       refreshHome(token);
     });
   }
+  // Live TV: the tuner's channels, then the IPTV channels set up on the
+  // dashboard (Glasshouse 0.181 and later): the starred ones, as on Glasshouse
+  // Home's IPTV row, or the whole lineup where none are starred. A channel the
+  // TV cannot play is left out.
+  function liveTv(token) {
+    var tuner = null, iptv = kit.iptv ? null : [], failed = false;
+    function both() {
+      if (token !== generation || tuner === null || iptv === null) return;
+      if (paused()) { dirty = true; return; }
+      if (failed && !tuner.length && !iptv.length) return;
+      replace(groups[2], tuner.concat(iptv));
+    }
+    function keep(list) {
+      iptv = [];
+      for (var i = 0; i < (list || []).length; i++) {
+        var c = list[i];
+        if (c.playable === false) continue;
+        c.iptv = true;
+        c.icon = c.logo || null;
+        iptv.push(c);
+      }
+      both();
+    }
+    kit.channels(function (error, list) {
+      if (error) failed = true;
+      tuner = error ? [] : list || [];
+      both();
+    });
+    if (kit.iptv) kit.iptv.favourites(function (error, list) {
+      if (error) { failed = true; return keep([]); }
+      if (list && list.length) return keep(list);
+      kit.iptv.channels(function (err, all) { keep(err ? [] : all); });
+    });
+  }
+  // The hours and minutes either side of a dimmed colon; the date in the TV's language.
+  var hours = el('time').appendChild(document.createTextNode(''));
+  el('time').appendChild(document.createElement('i')).textContent = ':';
+  var minutes = el('time').appendChild(document.createTextNode(''));
+  var DATE_LANG = String(navigator.language || 'en-GB');
+  function dateText(now) {
+    var options = { weekday: 'long', day: 'numeric', month: 'long' };
+    try { return now.toLocaleDateString(DATE_LANG, options); } catch (e) { return now.toLocaleDateString('en-GB', options); }
+  }
   function clock() {
     var now = new Date();
-    el('time').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
-    el('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    hours.nodeValue = pad(now.getHours());
+    minutes.nodeValue = pad(now.getMinutes());
+    el('date').textContent = dateText(now);
+    if (weatherIcon) showWeather(lastWeather, true);
     sea(now);
     clockTimer = setTimeout(clock, 60000 - now.getTime() % 60000);
   }
   function refresh() {
+    // Not during the descent: new lists and icons decoding would make it stutter.
+    if (dive && dive.start) { refreshTimer = setTimeout(refresh, 1000); return; }
     if (dirty) load();
     else if (current === groups[3]) refreshHome(generation);
-    if (kit.weather) kit.weather(function (err, weather) {
+    // Glasshouse 0.181 and later hand the weather over with each heartbeat (onBeat).
+    if (kit.weather && !kit.onBeat) kit.weather(function (err, weather) {
       if (err || paused()) return;
-      el('weather').textContent = weather && weather.temp != null ? Math.round(weather.temp) + '°' : '';
-      setWeather(weather && weather.condition);
+      showWeather(weather);
     });
     refreshTimer = setTimeout(refresh, 60000);
   }
@@ -1212,9 +2279,66 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   // everything would stand still. A key, the pointer, the Home button or focus
   // means the page is in front now.
   function inFront() {
-    if (hidden && !document.hidden) { hidden = false; visibility(); }
+    // The screen's state comes with the heartbeat, up to 5 s late.
+    if ((hidden || screenDark) && !document.hidden) {
+      hidden = false; screenDark = false; visibility();
+    }
   }
-  var running = null;
+  var weatherShown = null;
+  // An icon for the condition beside the temperature; a clear sky shows the moon at night.
+  var SKY_ICONS = {
+    sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2.5v2 M12 19.5v2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M2.5 12h2 M19.5 12h2 M5.3 18.7l1.4-1.4 M17.3 6.7l1.4-1.4',
+    moon: 'M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z',
+    partly: 'M8 2.5v1.5 M2.5 8H4 M4.1 4.1l1.1 1.1 M12.3 5.6A4 4 0 0 0 4.6 9.6 M9 20h8a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 13.2 3.4 3.4 0 0 0 9 20z',
+    cloud: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z',
+    rain: 'M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z M8.5 17l-1 3 M12.5 17l-1 3 M16.5 17l-1 3',
+    snow: 'M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z M8 18h.01 M12 20h.01 M16 18h.01 M10 21.5h.01 M14 17h.01',
+    storm: 'M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z M12.5 14l-2 4h3l-2 4',
+    fog: 'M4 8h16 M6 12h12 M4 16h16 M8 20h8',
+    wind: 'M3 9h11a3 3 0 1 0-3-3 M3 15h15a3 3 0 1 1-3 3 M3 12h6'
+  };
+  var CONDITION_ICONS = {
+    sunny: 'sun', 'clear-night': 'moon', partlycloudy: 'partly', cloudy: 'cloud', exceptional: 'cloud',
+    rainy: 'rain', pouring: 'rain', hail: 'rain', 'snowy-rainy': 'snow', snowy: 'snow',
+    lightning: 'storm', 'lightning-rainy': 'storm', fog: 'fog', windy: 'wind', 'windy-variant': 'wind'
+  };
+  var weatherIcon = '', lastWeather = null;
+  function skyIcon(condition) {
+    var name = CONDITION_ICONS[condition] || '', hour = new Date().getHours();
+    var night = hour < 7 || hour >= 19;
+    if (name === 'sun' && night) name = 'moon';
+    if (name === 'partly' && night) name = 'cloud';
+    return name;
+  }
+  function showWeather(weather, force) {
+    lastWeather = weather;
+    var temp = weather && weather.temp != null ? Math.round(weather.temp) + '\u00b0' : '';
+    var icon = temp ? skyIcon(weather.condition) : '';
+    var seen = temp + '|' + (weather && weather.condition || '') + '|' + icon;
+    if (seen === weatherShown) return;
+    weatherShown = seen;
+    weatherIcon = icon;
+    var box = el('weather');
+    box.textContent = '';
+    box.className = temp ? '' : 'none';
+    if (icon) box.appendChild(glyph(SKY_ICONS[icon]));
+    box.appendChild(document.createElement('b')).textContent = temp;
+    if (!force) setWeather(weather && weather.condition);
+  }
+  // Glasshouse's heartbeat, every 5 s, which it sends anyway to keep the page
+  // in Home's place: the weather comes with it, and whether the screen is on.
+  // The screen going off stops the drawing; coming back on, the view dives.
+  if (kit.onBeat) kit.onBeat(function (view) {
+    showWeather(view.weather);
+    if (dive && !dive.shown && !paused() && !view.covered && !view.screenOff) { dive.shown = true; armDive(); }
+    var dark = !!view.screenOff;
+    if (dark === screenDark) return;
+    screenDark = dark;
+    if (dark) darkWas = true;
+    visibility();
+  });
+  var running = null, shown = false, coveredWhileAway = false, AWAY_MS = 3000, openedAt = 0;
+  function justOpened() { return !!openedAt && Date.now() - openedAt < 15000; }
   function visibility() {
     var on = !paused();
     if (on === running) return;
@@ -1224,25 +2348,211 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     if (pending) cancelAnimationFrame(pending);
     pending = 0;
     if (paused()) {
+      mark();
+      // Something opened from here a moment ago: the app hides the page, not standby.
+      coveredWhileAway = hidden || justOpened();
+      // The screen off, or the page hidden with nothing reported over it:
+      // the TV going to standby hides the page at once, before Glasshouse's
+      // next heartbeat can say the screen is off.
+      if (prefs.dive && (screenDark || document.hidden && !coveredWhileAway)) diveReady();
+      else endDive();
       opening = false; message('');
       clearTimeout(holdTimer); holdTimer = 0;
+      closeSettings();
       putDown();
       return;
     }
+    lastTick = 0;
+    var first = !shown;
+    shown = true;
     lastInput = Date.now();
+    clearTimeout(riseTimer);
+    if (current) layout(false);
+    // Away for a while with nothing reported over the page (no app, input or
+    // screen saver): the screen was off, whatever told the page so.
+    var away = wallAt ? Date.now() - wallAt : 0;
+    var wasDark = darkWas;
+    if (first || darkWas || napped() || !coveredWhileAway && away >= AWAY_MS) wakeSeen();
+    darkWas = false;
+    if (prefs.dive && wakePending()) startDive();
+    // Back from the screen off: Glasshouse has just said the screen is on.
+    if (dive && !first) {
+      dive.since = Date.now();
+      // Back from the screen off: Glasshouse has just said the screen is on.
+      // Shown again after being hidden: the screen is on, give it a moment.
+      dive.shown = wasDark;
+      if (!wasDark) setTimeout(function () { if (dive && !dive.shown) { dive.shown = true; armDive(); } }, 500);
+      armDive();
+    }
+    if (dive && !wakePending()) endDive(true);
+    mark();
     // Coming back from an app or the screen saver, the TV is still busy bringing
     // the page forward: the jellyfish start straight away, and the slower work
     // after them, a new background picture or relit jellyfish (the clock) and
     // the lists, so the first frames are not fighting it. onChanged has already
     // marked the lists for reloading if they changed meanwhile.
     requestDraw();
-    clockTimer = setTimeout(clock, current ? 700 : 0);
+    // Waking with a dive, the new depth is needed at once, and the surface hides the new picture.
+    clockTimer = setTimeout(clock, current && !dive ? 700 : 0);
     refreshTimer = setTimeout(refresh, current ? 1500 : 0);
+  }
+
+  // ---- Settings, opened by holding Back: switches for what the scene shows,
+  // kept by Glasshouse (storage) and, to have them at once when the page
+  // opens, in the page's own storage too.
+  var SETTINGS = [
+    ['life', 'Passing sea life', 'Sardines, turtles, squid and anglerfish'],
+    ['rare', 'Rare visitors', 'Manta ray, dolphins, whale and siphonophore'],
+    ['dive', 'Dive when the TV turns on', 'Start at the surface and sink to the hour\u2019s depth'],
+    ['floor', 'Sea floor', 'Rises into view around midnight'],
+    ['weather', 'Weather above', 'Cloud, rain and lightning near the surface'],
+    ['trail', 'Pointer trail', 'Glowing plankton behind the Magic Remote\u2019s pointer']
+  ];
+  // The panel speaks the TV's language where there is a translation, the same
+  // ones the dashboard shows from launcher.json: title, hint, then a label and
+  // a help line for each setting in the order above.
+  // WORDS>
+  var WORDS = {
+    'ar': ["التخصيص", "▲ ▼ اختيار · OK للتبديل · رجوع للإغلاق", "كائنات بحرية عابرة", "سردين وسلاحف وحبار وأسماك صياد", "زوار نادرون", "راي مانتا ودلافين وحوت وسيفونوفورا", "الغوص عند تشغيل التلفزيون", "يبدأ من السطح ويهبط إلى عمق الساعة", "قاع البحر", "يظهر قرابة منتصف الليل", "الطقس في الأعلى", "غيوم ومطر وبرق قرب السطح", "أثر المؤشر", "عوالق مضيئة تتبع مؤشر Magic Remote"],
+    'cs': ["Přizpůsobení", "▲ ▼ Vybrat · OK přepíná · Zpět zavírá", "Proplouvající mořský život", "Sardinky, želvy, olihně a ďásové", "Vzácní návštěvníci", "Manta, delfíni, velryba a trubýš", "Ponor po zapnutí televize", "Začne u hladiny a klesne do hloubky podle hodiny", "Mořské dno", "Objeví se kolem půlnoci", "Počasí nad hladinou", "Mraky, déšť a blesky u hladiny", "Stopa ukazatele", "Zářící plankton za ukazatelem ovladače Magic Remote"],
+    'de': ["Anpassung", "▲ ▼ Auswählen · OK schaltet um · Zurück schließt", "Vorbeiziehendes Meeresleben", "Sardinen, Schildkröten, Kalmare und Anglerfische", "Seltene Besucher", "Mantarochen, Delfine, Wal und Staatsqualle", "Abtauchen beim Einschalten", "Beginnt an der Oberfläche und sinkt auf die Tiefe der Stunde", "Meeresboden", "Taucht gegen Mitternacht auf", "Wetter über Wasser", "Wolken, Regen und Blitze nahe der Oberfläche", "Zeigerspur", "Leuchtendes Plankton hinter dem Zeiger der Magic Remote"],
+    'es': ["Personalización", "▲ ▼ Elegir · OK cambia · Atrás cierra", "Vida marina de paso", "Sardinas, tortugas, calamares y peces abisales", "Visitantes raros", "Mantarraya, delfines, ballena y sifonóforo", "Inmersión al encender la TV", "Empieza en la superficie y baja a la profundidad de la hora", "Fondo marino", "Aparece hacia la medianoche", "Tiempo en la superficie", "Nubes, lluvia y relámpagos cerca de la superficie", "Estela del puntero", "Plancton luminoso tras el puntero del Magic Remote"],
+    'fi': ["Mukauttaminen", "▲ ▼ Valitse · OK vaihtaa · Takaisin sulkee", "Ohi uiva meren elämä", "Sardiineja, kilpikonnia, kalmareita ja onkikaloja", "Harvinaiset vierailijat", "Manta, delfiinejä, valas ja sifonofori", "Sukellus, kun TV käynnistyy", "Alkaa pinnalta ja vajoaa tunnin syvyyteen", "Merenpohja", "Nousee näkyviin keskiyön tienoilla", "Sää pinnalla", "Pilviä, sadetta ja salamoita lähellä pintaa", "Osoittimen vana", "Hehkuvaa planktonia Magic Remoten osoittimen perässä"],
+    'fr': ["Personnalisation", "▲ ▼ Choisir · OK bascule · Retour ferme", "Vie marine de passage", "Sardines, tortues, calmars et poissons-pêcheurs", "Visiteurs rares", "Raie manta, dauphins, baleine et siphonophore", "Plongée à l’allumage", "Part de la surface et descend à la profondeur de l’heure", "Fond marin", "Apparaît vers minuit", "Météo en surface", "Nuages, pluie et éclairs près de la surface", "Traînée du pointeur", "Plancton lumineux derrière le pointeur de la Magic Remote"],
+    'hu': ["Testreszabás", "▲ ▼ Választás · OK vált · Vissza bezár", "Arra úszó tengeri élet", "Szardíniák, teknősök, tintahalak és horgászhalak", "Ritka látogatók", "Manta, delfinek, bálna és szifonofóra", "Merülés a TV bekapcsolásakor", "A felszínről indul, és az órának megfelelő mélységig süllyed", "Tengerfenék", "Éjfél körül tűnik fel", "Időjárás a felszínen", "Felhők, eső és villámok a felszín közelében", "Mutató nyoma", "Világító plankton a Magic Remote mutatója mögött"],
+    'it': ["Personalizzazione", "▲ ▼ Scegli · OK cambia · Indietro chiude", "Vita marina di passaggio", "Sardine, tartarughe, calamari e pesci abissali", "Visitatori rari", "Manta, delfini, balena e sifonoforo", "Immersione all’accensione della TV", "Parte dalla superficie e scende alla profondità dell’ora", "Fondale marino", "Compare verso mezzanotte", "Meteo in superficie", "Nuvole, pioggia e fulmini vicino alla superficie", "Scia del puntatore", "Plancton luminoso dietro il puntatore del Magic Remote"],
+    'lt': ["Pritaikymas", "▲ ▼ Pasirinkti · OK perjungia · Atgal uždaro", "Praplaukiantys jūros gyvūnai", "Sardinės, vėžliai, kalmarai ir žibintuvai", "Reti svečiai", "Manta, delfinai, banginis ir sifonoforas", "Nėrimas įjungus televizorių", "Prasideda paviršiuje ir leidžiasi į valandos gylį", "Jūros dugnas", "Iškyla apie vidurnaktį", "Orai viršuje", "Debesys, lietus ir žaibai prie paviršiaus", "Žymeklio pėdsakas", "Švytintis planktonas paskui Magic Remote žymeklį"],
+    'pl': ["Personalizacja", "▲ ▼ Wybierz · OK przełącza · Wstecz zamyka", "Przepływające życie morskie", "Sardynki, żółwie, kałamarnice i matronice", "Rzadcy goście", "Manta, delfiny, wieloryb i rurkopław", "Nurkowanie po włączeniu telewizora", "Zaczyna przy powierzchni i opada na głębokość danej godziny", "Dno morskie", "Pojawia się około północy", "Pogoda nad wodą", "Chmury, deszcz i błyskawice przy powierzchni", "Ślad wskaźnika", "Świecący plankton za wskaźnikiem pilota Magic Remote"],
+    'pt-br': ["Personalização", "▲ ▼ Escolher · OK alterna · Voltar fecha", "Vida marinha de passagem", "Sardinhas, tartarugas, lulas e peixes-diabo", "Visitantes raros", "Arraia-manta, golfinhos, baleia e sifonóforo", "Mergulho ao ligar a TV", "Começa na superfície e desce até a profundidade da hora", "Fundo do mar", "Aparece por volta da meia-noite", "Clima na superfície", "Nuvens, chuva e raios perto da superfície", "Rastro do ponteiro", "Plâncton brilhante atrás do ponteiro do Magic Remote"],
+    'pt': ["Personalização", "▲ ▼ Escolher · OK alterna · Voltar fecha", "Vida marinha de passagem", "Sardinhas, tartarugas, lulas e peixes-diabo", "Visitantes raros", "Raia-manta, golfinhos, baleia e sifonóforo", "Mergulho ao ligar o televisor", "Começa à superfície e desce à profundidade da hora", "Fundo do mar", "Surge por volta da meia-noite", "Tempo à superfície", "Nuvens, chuva e relâmpagos junto à superfície", "Rasto do ponteiro", "Plâncton luminoso atrás do ponteiro do Magic Remote"],
+    'ru': ["Персонализация", "▲ ▼ Выбор · OK переключает · Назад закрывает", "Проплывающие обитатели моря", "Сардины, черепахи, кальмары и удильщики", "Редкие гости", "Скат манта, дельфины, кит и сифонофора", "Погружение при включении телевизора", "Начинается у поверхности и опускается на глубину текущего часа", "Морское дно", "Появляется около полуночи", "Погода над водой", "Облака, дождь и молнии у поверхности", "След указателя", "Светящийся планктон за указателем пульта Magic Remote"],
+    'sr': ["Prilagođavanje", "▲ ▼ Izbor · OK menja · Nazad zatvara", "Morski svet u prolazu", "Sardine, kornjače, lignje i grdobine", "Retki posetioci", "Manta raža, delfini, kit i sifonofora", "Zaron kada se TV uključi", "Počinje na površini i tone do dubine koja odgovara satu", "Morsko dno", "Pojavljuje se oko ponoći", "Vreme iznad", "Oblaci, kiša i munje blizu površine", "Trag pokazivača", "Svetleći plankton iza pokazivača daljinskog Magic Remote"],
+    'sv': ["Anpassning", "▲ ▼ Välj · OK växlar · Tillbaka stänger", "Förbipasserande havsliv", "Sardiner, sköldpaddor, bläckfiskar och marulkar", "Sällsynta besökare", "Manta, delfiner, val och sifonofor", "Dyk när tv:n slås på", "Börjar vid ytan och sjunker till timmens djup", "Havsbotten", "Kommer fram runt midnatt", "Väder ovanför", "Moln, regn och blixtar nära ytan", "Pekarspår", "Lysande plankton bakom Magic Remotes pekare"],
+    'tr': ["Özelleştirme", "▲ ▼ Seç · OK değiştirir · Geri kapatır", "Gelip geçen deniz canlıları", "Sardalyalar, kaplumbağalar, kalamarlar ve fener balıkları", "Nadir ziyaretçiler", "Manta vatozu, yunuslar, balina ve sifonofor", "TV açılınca dalış", "Yüzeyde başlar ve saatin derinliğine iner", "Deniz tabanı", "Gece yarısına doğru görünür", "Yukarıdaki hava durumu", "Yüzeye yakın bulut, yağmur ve şimşek", "İşaretçi izi", "Magic Remote işaretçisinin ardında parlayan plankton"],
+    'vi': ["Tùy chỉnh", "▲ ▼ Chọn · OK bật/tắt · Quay lại để đóng", "Sinh vật biển bơi qua", "Cá mòi, rùa, mực và cá lồng đèn", "Vị khách hiếm", "Cá đuối manta, cá heo, cá voi và sứa ống", "Lặn khi bật TV", "Bắt đầu ở mặt nước và chìm xuống độ sâu theo giờ", "Đáy biển", "Hiện ra vào khoảng nửa đêm", "Thời tiết phía trên", "Mây, mưa và sấm chớp gần mặt nước", "Vệt con trỏ", "Sinh vật phù du phát sáng theo sau con trỏ Magic Remote"]
+  };
+  // <WORDS
+  var lang = String(navigator.language || 'en').toLowerCase().replace('_', '-');
+  var words = WORDS[lang] || WORDS[lang.split('-')[0]] || null;
+  if (words) {
+    for (var w = 0; w < SETTINGS.length; w++) { SETTINGS[w][1] = words[2 + w * 2]; SETTINGS[w][2] = words[3 + w * 2]; }
+    el('settings').getElementsByTagName('h2')[0].lastChild.textContent = words[0];
+    el('settings').getElementsByTagName('p')[0].textContent = words[1];
+    el('settings').setAttribute('lang', lang);
+    if (lang.split('-')[0] === 'ar') el('settings').setAttribute('dir', 'rtl');
+  }
+  var heading = el('settings').getElementsByTagName('h2')[0];
+  heading.insertBefore(glyph(GLYPHS.settings), heading.firstChild);
+  var prefs = { life: true, rare: true, dive: true, floor: true, weather: true, trail: true };
+  var panelOpen = false, panelRow = 0, rows = [];
+  function readPrefs(saved) {
+    if (!saved || typeof saved !== 'object') return;
+    for (var i = 0; i < SETTINGS.length; i++) if (typeof saved[SETTINGS[i][0]] === 'boolean') prefs[SETTINGS[i][0]] = saved[SETTINGS[i][0]];
+  }
+  try { readPrefs(JSON.parse(window.localStorage.getItem('abyss-settings'))); } catch (e) {}
+  // Each switch is kept under its own key, as launcher.json declares them, so
+  // the dashboard shows them too (Home customisation, Launcher settings).
+  function fetchPrefs() {
+    if (!kit.storage) return;
+    kit.storage.all(function (err, values) {
+      if (err || !values) return;
+      // Kept by an earlier version all together under one key: moved to their own.
+      if (values.settings && typeof values.settings === 'object') {
+        readPrefs(values.settings);
+        for (var i = 0; i < SETTINGS.length; i++) kit.storage.set(SETTINGS[i][0], prefs[SETTINGS[i][0]], function () {});
+        kit.storage.set('settings', null, function () {});
+      } else readPrefs(values);
+      cachePrefs();
+      applyPrefs();
+    });
+  }
+  function cachePrefs() {
+    try { window.localStorage.setItem('abyss-settings', JSON.stringify(prefs)); } catch (e) {}
+  }
+  fetchPrefs();
+  // Changed on the dashboard: taken up at once, without a reload.
+  if (kit.storage && kit.storage.onChange) kit.storage.onChange(fetchPrefs);
+  // A switch takes effect at once: an animal no longer wanted leaves the screen.
+  function applyPrefs() {
+    if (visitor) {
+      for (var i = 0; i < KINDS.length; i++) {
+        if (KINDS[i][0] === visitor.kind && !(KINDS[i][3] ? prefs.life : prefs.rare)) { visitor = null; nextVisitor = 0; break; }
+      }
+    }
+    setWeather(weatherNow);
+    if (!prefs.trail) plankton.length = 0;
+    if (!prefs.dive) { endDive(true); wakeAt = 0; }
+    showRows();
+    requestDraw();
+  }
+  SETTINGS.forEach(function (entry, i) {
+    var row = document.createElement('div');
+    row.appendChild(document.createTextNode(entry[1]));
+    row.appendChild(document.createElement('small')).textContent = entry[2];
+    row.appendChild(document.createElement('span')).className = 'pill';
+    row.onclick = function () { panelRow = i; flip(); };
+    row.onmouseover = function () { if (panelRow !== i) { panelRow = i; showRows(); } };
+    el('rows').appendChild(row);
+    rows.push(row);
+  });
+  function showRows() {
+    for (var i = 0; i < rows.length; i++) rows[i].className = 'row' + (prefs[SETTINGS[i][0]] ? ' yes' : '') + (panelOpen && i === panelRow ? ' sel' : '');
+  }
+  function flip() {
+    var key = SETTINGS[panelRow][0];
+    prefs[key] = !prefs[key];
+    cachePrefs();
+    if (kit.storage) kit.storage.set(key, prefs[key], function () {});
+    woke();
+    applyPrefs();
+  }
+  function moveRow(delta) {
+    panelRow = clamp(panelRow + delta, 0, rows.length - 1);
+    woke();
+    showRows();
+  }
+  function openSettings() {
+    if (paused()) return;
+    if (moving) putDown();
+    gearFocus(false);
+    panelOpen = true;
+    panelRow = 0;
+    showRows();
+    el('settings').style.display = 'block';
+    document.body.classList.add('setting');
+    woke();
+  }
+  // With the Magic Remote's pointer showing, OK is a click where the pointer
+  // is, not the OK key: a click off the rows switches the selected one.
+  document.addEventListener('click', function (e) {
+    if (!panelOpen) return;
+    for (var n = e.target; n; n = n.parentNode) if (n.className && /\brow\b/.test(n.className)) return;
+    flip();
+  });
+  function closeSettings() {
+    if (!panelOpen) return;
+    panelOpen = false;
+    el('settings').style.display = 'none';
+    document.body.classList.remove('setting');
   }
 
   document.addEventListener('keydown', function (e) {
     inFront();
-    var k = e.keyCode;
+    // A key during the dive: arrive at once.
+    endDive(true);
+    var k = e.keyCode, back = k === 461 || k === 27 || k === 8, red = k === 403 || k === 82;
+    if (panelOpen) {
+      e.preventDefault();
+      woke();
+      if (e.repeat && (k === 13 || back || red)) return;
+      if (k === 13) flip();
+      else if (k === 38 || k === 40) moveRow(k === 38 ? -1 : 1);
+      else if (back || red) closeSettings();
+      return;
+    }
+    // The red button opens the settings.
+    if (red) { e.preventDefault(); if (!e.repeat) openSettings(); return; }
+    if (k === 13 && gearOn) { e.preventDefault(); if (!e.repeat) openSettings(); return; }
     if (k === 13) {
       e.preventDefault();
       if (e.repeat || holdTimer) return;
@@ -1252,8 +2562,8 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
       else holdTimer = setTimeout(pickUp, HOLD_MS);
       return;
     }
-    if (moving && (k === 461 || k === 27 || k === 8)) putDown();
-    else if (k === 461 || k === 27 || k === 8) { woke(); home(); }
+    if (moving && back) putDown();
+    else if (back) { woke(); home(); }
     else if (k >= 37 && k <= 40) step(k === 37 || k === 38 ? -1 : 1, k === 38 || k === 40 ? 'vertical' : 'horizontal');
     else return;
     e.preventDefault();
@@ -1264,7 +2574,15 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     holdTimer = 0;
     open();
   });
-  document.addEventListener('mousemove', function () { inFront(); woke(); });
+  var mouseX = -1, mouseY = -1;
+  document.addEventListener('mousemove', function (e) {
+    // Chromium can send a move with the pointer standing still, as things change under it.
+    if (e.clientX === mouseX && e.clientY === mouseY) return;
+    mouseX = e.clientX; mouseY = e.clientY;
+    inFront();
+    if (prefs.trail) stir(e.clientX, e.clientY);
+    woke();
+  });
   window.addEventListener('focus', inFront);
   // The bubbles are a vertical list, so the wheel always moves through them,
   // whichever way the owner set it for Glasshouse Home's rows.
@@ -1281,7 +2599,8 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
     if (wheelFrom && wheelFrom !== source && now - wheelAt < 1500) return;
     wheelFrom = source;
     wheelAt = now;
-    step(delta, 'vertical');
+    if (panelOpen) moveRow(delta);
+    else step(delta, 'vertical');
   }
   if (kit.onWheel) kit.onWheel(function (delta) { wheel('kit', delta); });
   window.addEventListener('onwheel' in document ? 'wheel' : 'mousewheel', function (e) {
@@ -1296,9 +2615,16 @@ body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif
   window.addEventListener('resize', function () { resize(); layout(true); });
   kit.onChanged(load);
   // Home brings back the page as it was left, on the app last used.
-  kit.onHome(function () { inFront(); woke(); });
-  kit.onCovered(function (covered) { hidden = covered; visibility(); });
+  kit.onHome(function () { inFront(); closeSettings(); woke(); });
+  kit.onCovered(function (covered) {
+    if (covered) coveredWhileAway = true;
+    hidden = covered;
+    visibility();
+  });
   document.addEventListener('visibilitychange', visibility);
+  // The browser freezing the page (Chromium 68 and later), as a TV going to
+  // standby can: the surface is put up first, so it is what shows on waking.
+  document.addEventListener('freeze', function () { if (prefs.dive && !hidden && !justOpened()) diveReady(); });
   resize();
   visibility();
 })(window.Glasshouse);
