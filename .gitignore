@@ -1,1 +1,7 @@
+# Built zips: attached to GitHub releases, not kept in the repository.
 dist/
+# Claude Code's project skill and settings.
+.claude/
+# Test screenshots and local tooling.
+tools/*.png
+node_modules/

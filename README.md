@@ -21,6 +21,16 @@ rises into view, with a hydrothermal vent glowing among tube worms.
 The Magic Remote's pointer stirs the water: it leaves a trail of glowing
 plankton.
 
+When the Magic Remote's battery runs low (20%, or Low on a remote that only
+reports High, Medium or Low), Abyss shows it in orange beside the weather, and
+a line at the bottom says so the first time. The **Remote battery bubble**
+switch turns this off. Abyss only hears about the battery when Glasshouse
+Home's own **Remote battery** setting is When low (the default) or Always;
+with it Off, there is no warning.
+
+Abyss speaks the TV's language where it has a translation (18 languages, the
+same as the dashboard's), and English otherwise.
+
 When the TV comes on, with or without Quick Start, the view starts at the
 surface (moonlit at night) and sinks to the hour's depth before the tabs and
 bubbles come in. Any key arrives at once.
@@ -35,14 +45,25 @@ bubbles come in. Any key arrives at once.
 - Opening something, its bubble rises away towards the surface.
 - Holding OK picks the bubble up: up and down move it, OK or Back puts it
   down. The order is kept on the TV.
+- While a bubble is picked up, left or right hides it, and it goes when you
+  put it down.
+- A tab with hidden bubbles ends with one more bubble, crossed-out eye,
+  saying how many are hidden. OK on it brings them out, faded and marked
+  Hidden, and OK on a hidden one shows it again. Once the last is shown, or
+  when you press Back, change tab, open the settings or something else, or
+  after 30 seconds without a key, the rest go away again. An app hidden on
+  the dashboard's Home tab stays hidden here too.
 - Back returns to the first bubble; Home comes back to the one last used.
 - The button at the end of the tab bar opens Launcher settings: press right
   past the last tab and OK, or point at it. The coloured buttons are left to
-  Glasshouse and whatever you map them to. There are switches for passing sea
-  life, rare visitors, the dive when the TV turns on, the sea floor, the
-  weather and the pointer's trail. They are kept on the TV, and are the same
-  ones the dashboard shows under Home → Home customisation → Launcher
-  settings: a change on either side shows on the other.
+  Glasshouse and whatever you map them to. Left and right switch between its
+  two tabs: **Scene** (passing sea life, rare visitors, the dive when the TV
+  turns on, the sea floor, the weather in the water, the pointer's trail and
+  the depth gauge) and **Status** (the weather bubble and the remote battery
+  bubble beside the date). Up to seven switches show at once; more scroll.
+  They are kept on the TV, and are the same ones the dashboard shows under
+  Home → Home customisation → Launcher settings: a change on either side
+  shows on the other.
 - The Magic Remote's pointer and wheel work too.
 
 ## Installing
@@ -69,8 +90,18 @@ changed under Home → Home customisation.
 
 - `index.html` is all of Abyss. It is written for webOS 9 and later, and kept
   to ES5 as Glasshouse's launcher guide asks (no `fetch`, `Map`, `Set`, CSS
-  grid, `gap` or custom properties): check it with Glasshouse's
-  `scripts/check-es5.py index.html`.
+  grid, `gap` or custom properties).
+- Its words are in two tables: `TEXT` (the tabs, zones, hints and messages,
+  in the order of `TEXT_KEYS`) and `WORDS` (the settings panel, matching each
+  setting's label and help in `launcher.json` without the final full stop). A
+  new setting goes in `SETTINGS`, `WORDS` and `launcher.json`.
+- `tools/check.js` checks `launcher.json`, that every language is in both
+  tables and in `launcher.json` with every entry, that `WORDS` matches
+  `launcher.json`, that the backgrounds are there, and ES5 with Glasshouse's
+  `scripts/check-es5.py` (from `../glasshouse`, or set `GLASSHOUSE`).
+  `tools/build.sh` runs it first and stops if anything is wrong. It then
+  packs a copy, prints the size and the sha256, and for a release warns about
+  uncommitted changes or an existing tag for the version.
 - `bg/` holds nine stages of the water, surface (0) to deep (8), rendered from
   `tools/background.glsl` by `tools/render-backgrounds.js` (needs
   playwright-core, ffmpeg and cjpeg).
@@ -79,6 +110,11 @@ changed under Home → Home customisation.
   `DAY=2026-12-24` set the weather and the date (for the moon), a key
   written `hold:Enter` is held for a second, `CHROME` names the Chromium to
   run, and `MEASURE='#tabs,#clock'` prints where those elements sit.
+  `LOCALE=lt` sets the language, `BATTERY=12` (or `high`, `mid`, `low`) the
+  remote's battery, and `STORE='{"hiddenBubbles":{"app":["app1"]}}'` sets what
+  Glasshouse keeps for the launcher at the start. It needs playwright-core
+  (`npm install playwright-core`, then
+  `npx playwright install chromium-headless-shell`, or `CHROME`).
 
 ## Publishing to Community launchers
 

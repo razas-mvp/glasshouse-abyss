@@ -3,8 +3,12 @@
 // A key written hold:Enter is held down for a second; move:x,y glides the
 // pointer, click:x,y clicks and wait:ms waits. Env: WEATHER (a
 // condition such as rainy), DAY (YYYY-MM-DD, default 2026-12-17), HASH,
-// KEYWAIT, FRAMES, FONTS, CHROME (a Chromium to run) and MEASURE (CSS
-// selectors, comma-separated: prints each one's box, left top right bottom middle).
+// KEYWAIT, FRAMES, FONTS, CHROME (a Chromium to run), MEASURE (CSS
+// selectors, comma-separated: prints each one's box, left top right bottom middle),
+// LOCALE (the TV's language, such as lt or pt-BR), BATTERY (the remote's
+// battery as Glasshouse sends it: a percentage such as 12, or high, mid or low)
+// and STORE (JSON: what Glasshouse keeps for the launcher at the start, such as
+// '{"hiddenBubbles":{"app":["app1"]}}').
 var http = require('http'), fs = require('fs'), path = require('path');
 var chromium = require('playwright-core').chromium;
 var ROOT = path.join(__dirname, '..');
@@ -23,12 +27,13 @@ var server = http.createServer(function (req, res) {
   });
 }).listen(0, async function () {
   var browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
-  var page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  var page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, locale: process.env.LOCALE || 'en-GB' });
   var errors = [];
   page.on('pageerror', function (e) { errors.push(e.message); });
   page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript(function (opts) {
     var hour = opts.hour, day = opts.day.split('-');
+    var b = opts.battery, battery = !b ? null : /^\d+$/.test(b) ? { level: +b, step: null, low: +b <= 20 } : { level: null, step: b, low: b === 'low' };
     var RealDate = Date, fixed = new RealDate(+day[0], day[1] - 1, +day[2], Math.floor(hour), Math.round(hour % 1 * 60)).getTime(), start = RealDate.now();
     window.Date = function (v) { return arguments.length ? new RealDate(v) : new RealDate(fixed + RealDate.now() - start); };
     Date.UTC = RealDate.UTC;
@@ -59,7 +64,7 @@ var server = http.createServer(function (req, res) {
       weather: function (cb) { cb(null, { condition: opts.weather, temp: 4.2, city: 'Vilnius' }); },
       // The heartbeat's readings every 5 s (1 s here); window.screenOff = true stands for the screen off.
       onBeat: function (fn) {
-        setInterval(function () { fn({ covered: false, saver: false, screenOff: !!window.screenOff, weather: { condition: opts.weather, temp: 4.2, city: 'Vilnius' }, info: [], board: null, news: [], remoteBattery: null }); }, 1000);
+        setInterval(function () { fn({ covered: false, saver: false, screenOff: !!window.screenOff, weather: { condition: opts.weather, temp: 4.2, city: 'Vilnius' }, info: [], board: null, news: [], remoteBattery: battery }); }, 1000);
       },
       iptv: {
         favourites: function (cb) { cb(null, [{ id: 'ip1', number: '101', title: 'Sky News', logo: tile('Sky News', '#c8102e'), playable: true },
@@ -68,7 +73,7 @@ var server = http.createServer(function (req, res) {
         guide: function (cb) { cb && cb(null); }
       },
       storage: (function () {
-        var kept = {};
+        var kept = JSON.parse(opts.store || '{}');
         return { get: function (k, cb) { cb(null, kept[k]); }, set: function (k, v, cb) { kept[k] = JSON.parse(JSON.stringify(v)); window.saved = kept; cb && cb(null); }, all: function (cb) { cb(null, kept); }, onChange: function () {} };
       })(),
       ha: {
@@ -76,7 +81,8 @@ var server = http.createServer(function (req, res) {
         act: function (id, action, value, cb) { window.opened.push('ha:' + id); cb(null); }
       }
     };
-  }, { hour: hour, day: process.env.DAY || '2026-12-17', weather: process.env.WEATHER || 'sunny' });
+  }, { hour: hour, day: process.env.DAY || '2026-12-17', weather: process.env.WEATHER || 'sunny', battery: process.env.BATTERY || '',
+    store: process.env.STORE || '' });
   await page.goto('http://127.0.0.1:' + server.address().port + '/home/launcher/' + (process.env.HASH ? '#' + process.env.HASH : ''));
   await page.evaluate(function () { return document.fonts.ready; });
   await page.waitForTimeout(+(process.env.WAIT || 2600));
