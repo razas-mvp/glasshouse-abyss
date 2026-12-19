@@ -1,10 +1,14 @@
 {
   "manifest": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "razas-mvp",
   "license": "MIT",
   "main": "index.html",
   "accent": "#6ff0ee",
+  "requires": {
+    "webos": 9,
+    "glasshouse": "0.181.0"
+  },
   "name": {
     "en": "Abyss"
   },

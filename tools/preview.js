@@ -3,7 +3,8 @@
 // A key written hold:Enter is held down for a second; move:x,y glides the
 // pointer, click:x,y clicks and wait:ms waits. Env: WEATHER (a
 // condition such as rainy), DAY (YYYY-MM-DD, default 2026-12-17), HASH,
-// KEYWAIT, FRAMES, FONTS.
+// KEYWAIT, FRAMES, FONTS, CHROME (a Chromium to run) and MEASURE (CSS
+// selectors, comma-separated: prints each one's box, left top right bottom middle).
 var http = require('http'), fs = require('fs'), path = require('path');
 var chromium = require('playwright-core').chromium;
 var ROOT = path.join(__dirname, '..');
@@ -54,7 +55,7 @@ var server = http.createServer(function (req, res) {
       channels: function (cb) { cb(null, [{ id: 'c1', number: '1', title: 'BBC One' }, { id: 'c2', number: '2', title: 'BBC Two' }]); },
       open: function (kind, id, cb) { window.opened.push(kind + ':' + id); cb(null); },
       isCovered: function () { return false; },
-      onCovered: function () {}, onHome: function () {}, onChanged: function () {},
+      onCovered: function () {}, onHome: function () {}, onChanged: function () {}, onWheel: function () {},
       weather: function (cb) { cb(null, { condition: opts.weather, temp: 4.2, city: 'Vilnius' }); },
       // The heartbeat's readings every 5 s (1 s here); window.screenOff = true stands for the screen off.
       onBeat: function (fn) {
@@ -93,6 +94,7 @@ var server = http.createServer(function (req, res) {
   var frames = +(process.env.FRAMES || 0);
   if (frames) for (var f = 1; f <= frames; f++) { await page.waitForTimeout(600); await page.screenshot({ path: out.replace(/\.png$/, '-' + f + '.png') }); }
   else await page.screenshot({ path: out });
+  if (process.env.MEASURE) console.log(await page.evaluate(function (sel) { return sel.split(",").map(function (s) { var n = document.querySelector(s); if (!n) return s + " none"; var r = n.getBoundingClientRect(); return s + " " + [r.left, r.top, r.right, r.bottom, (r.top + r.bottom) / 2].map(function (v) { return Math.round(v * 10) / 10; }).join(" "); }).join("\n"); }, process.env.MEASURE));
   console.log(JSON.stringify({ errors: errors, opened: await page.evaluate('window.opened'), name: await page.evaluate("document.getElementById('name').textContent"), saved: await page.evaluate('window.saved || null') }));
   await browser.close();
   server.close();

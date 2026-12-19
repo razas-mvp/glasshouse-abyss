@@ -36,23 +36,28 @@ bubbles come in. Any key arrives at once.
 - Holding OK picks the bubble up: up and down move it, OK or Back puts it
   down. The order is kept on the TV.
 - Back returns to the first bubble; Home comes back to the one last used.
-- The button at the end of the tab bar opens Customisation: press right past
-  the last tab and OK, or point at it. The red button opens it too, unless it
-  is mapped to something else in Glasshouse. There are switches for passing
-  sea life, rare visitors, the dive when the TV turns on, the sea floor, the
-  weather and the pointer's trail. They are kept on the TV, and can also be
-  changed on the dashboard under Home → Home customisation → Launcher
-  settings (Glasshouse 0.181 and later). Customisation is shown in the TV's
-  language: Arabic, Czech, English, Finnish, French, German, Hungarian,
-  Italian, Lithuanian, Polish, Portuguese (Portugal and Brazil), Russian,
-  Serbian, Spanish, Swedish, Turkish and Vietnamese.
+- The button at the end of the tab bar opens Launcher settings: press right
+  past the last tab and OK, or point at it. The coloured buttons are left to
+  Glasshouse and whatever you map them to. There are switches for passing sea
+  life, rare visitors, the dive when the TV turns on, the sea floor, the
+  weather and the pointer's trail. They are kept on the TV, and are the same
+  ones the dashboard shows under Home → Home customisation → Launcher
+  settings: a change on either side shows on the other.
 - The Magic Remote's pointer and wheel work too.
 
 ## Installing
 
-Use Glasshouse 0.181.0 or later. Abyss runs on older versions too, but
-without IPTV channels, the dashboard settings and the quicker dive and weather
-that 0.181 brings.
+Abyss needs:
+
+- **webOS 9 or later.** It is a heavy scene, drawn at full resolution, and
+  older TVs with slower processors could crash.
+- **Glasshouse 0.181.0 or later.** Abyss uses the whole launcher kit 5
+  (heartbeat, storage and its onChange, IPTV, Home Assistant and the wheel).
+  On an older Glasshouse it shows a line saying so.
+
+Both are declared under `requires` in `launcher.json`, so the community
+catalog does not offer Abyss to a TV that does not meet them. Glasshouse checks
+the webOS version, and from 0.182 the Glasshouse version too.
 
 Abyss is in Glasshouse's community catalog: on the dashboard's Home tab choose
 Custom, open Community launchers and install Abyss. To install your own build,
@@ -62,23 +67,25 @@ changed under Home → Home customisation.
 
 ## Working on it
 
-- `index.html` is all of Abyss. It is strict ES5 for Chromium 38
-  (webOS 3 and 4): check it with Glasshouse's
+- `index.html` is all of Abyss. It is written for webOS 9 and later, and kept
+  to ES5 as Glasshouse's launcher guide asks (no `fetch`, `Map`, `Set`, CSS
+  grid, `gap` or custom properties): check it with Glasshouse's
   `scripts/check-es5.py index.html`.
 - `bg/` holds nine stages of the water, surface (0) to deep (8), rendered from
   `tools/background.glsl` by `tools/render-backgrounds.js` (needs
   playwright-core, ffmpeg and cjpeg).
 - `tools/preview.js [hour] [out.png] [keys…]` serves Abyss with a
   stand-in `window.Glasshouse` and photographs it. `WEATHER=rainy` and
-  `DAY=2026-12-24` set the weather and the date (for the moon), and a key
-  written `hold:Enter` is held for a second.
+  `DAY=2026-12-24` set the weather and the date (for the moon), a key
+  written `hold:Enter` is held for a second, `CHROME` names the Chromium to
+  run, and `MEASURE='#tabs,#clock'` prints where those elements sit.
 
 ## Publishing to Community launchers
 
 Push this folder to a GitHub repository, tag a release with the zip from
 `tools/build.sh` attached, and open a pull request on
 rorygallagher2024/glasshouse-catalog adding it to `registry.json` with the
-printed sha256.
+printed sha256. Copy `launcher.json`'s `requires` into the entry as well.
 
 ## Licence
 
