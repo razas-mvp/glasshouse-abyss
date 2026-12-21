@@ -221,27 +221,27 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   // ---- The page's own words in the TV's language, English where there is no
   // translation. The settings panel's words are in WORDS, further down.
   var TEXT_KEYS = ['apps', 'inputs', 'live', 'home', 'sunlit', 'twilight', 'midnight', 'moveHide', 'moveShow', 'hidden',
-    'hiddenCount', 'showHidden', 'empty', 'waiting', 'cannotOpen', 'haSilent', 'needs', 'batteryLow', 'low', 'scene', 'status'];
+    'empty', 'waiting', 'cannotOpen', 'haSilent', 'needs', 'batteryLow', 'low', 'scene', 'status', 'arrange'];
   // TEXT>
   var TEXT = {
-    'en': ['Apps', 'Inputs', 'Live TV', 'Home', 'Sunlit zone', 'Twilight zone', 'Midnight zone', '▲ ▼ move · ◀ ▶ hide · OK place', '◀ ▶ keep · OK hides it', 'Hidden · OK shows it again', '%s hidden', 'OK shows them', 'No apps or inputs to show yet', 'Waiting for Glasshouse', 'Could not open %s', 'Home Assistant did not respond', 'Abyss needs Glasshouse 0.181.0 or later', 'Remote battery low', 'Low', 'Scene', 'Status'],
-    'ar': ['التطبيقات', 'المداخل', 'البث المباشر', 'المنزل', 'المنطقة المضيئة', 'منطقة الشفق', 'منطقة منتصف الليل', '▲ ▼ نقل · ◀ ▶ إخفاء · OK وضع', '◀ ▶ إبقاء · OK للإخفاء', 'مخفية · OK لإظهارها مجددًا', '%s مخفية', 'OK لإظهارها', 'لا توجد تطبيقات أو مداخل لعرضها بعد', 'في انتظار Glasshouse', 'تعذّر فتح %s', 'لم يستجب Home Assistant', 'يتطلب Abyss إصدار Glasshouse 0.181.0 أو أحدث', 'بطارية جهاز التحكم منخفضة', 'منخفضة', 'المشهد', 'الحالة'],
-    'cs': ['Aplikace', 'Vstupy', 'Živé vysílání', 'Domácnost', 'Prosvětlená zóna', 'Zóna soumraku', 'Půlnoční zóna', '▲ ▼ přesunout · ◀ ▶ skrýt · OK položit', '◀ ▶ ponechat · OK skryje', 'Skryto · OK ji znovu zobrazí', 'Skryté: %s', 'OK je zobrazí', 'Zatím nejsou žádné aplikace ani vstupy', 'Čekání na Glasshouse', 'Nelze otevřít %s', 'Home Assistant neodpověděl', 'Abyss vyžaduje Glasshouse 0.181.0 nebo novější', 'Slabá baterie ovladače', 'Slabá', 'Scéna', 'Stav'],
-    'de': ['Apps', 'Eingänge', 'Live-TV', 'Zuhause', 'Lichtzone', 'Dämmerungszone', 'Mitternachtszone', '▲ ▼ verschieben · ◀ ▶ ausblenden · OK ablegen', '◀ ▶ behalten · OK blendet aus', 'Ausgeblendet · OK blendet wieder ein', '%s ausgeblendet', 'OK zeigt sie', 'Noch keine Apps oder Eingänge', 'Warte auf Glasshouse', '%s ließ sich nicht öffnen', 'Home Assistant hat nicht geantwortet', 'Abyss braucht Glasshouse 0.181.0 oder neuer', 'Batterie der Fernbedienung schwach', 'Niedrig', 'Szene', 'Status'],
-    'es': ['Apps', 'Entradas', 'TV en directo', 'Hogar', 'Zona iluminada', 'Zona crepuscular', 'Zona de medianoche', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '◀ ▶ mantener · OK la oculta', 'Oculta · OK la vuelve a mostrar', 'Ocultas: %s', 'OK las muestra', 'Aún no hay apps ni entradas', 'Esperando a Glasshouse', 'No se pudo abrir %s', 'Home Assistant no respondió', 'Abyss necesita Glasshouse 0.181.0 o posterior', 'Batería del mando baja', 'Baja', 'Escena', 'Estado'],
-    'fi': ['Sovellukset', 'Tulot', 'Live TV', 'Koti', 'Valoisa vyöhyke', 'Hämärävyöhyke', 'Keskiyön vyöhyke', '▲ ▼ siirrä · ◀ ▶ piilota · OK laske', '◀ ▶ pidä · OK piilottaa', 'Piilotettu · OK näyttää sen taas', 'Piilotettu: %s', 'OK näyttää ne', 'Ei vielä sovelluksia tai tuloja', 'Odotetaan Glasshousea', 'Kohdetta %s ei voitu avata', 'Home Assistant ei vastannut', 'Abyss vaatii Glasshouse 0.181.0:n tai uudemman', 'Kaukosäätimen akku vähissä', 'Matala', 'Näkymä', 'Tila'],
-    'fr': ['Apps', 'Entrées', 'TV en direct', 'Maison', 'Zone éclairée', 'Zone crépusculaire', 'Zone de minuit', '▲ ▼ déplacer · ◀ ▶ masquer · OK poser', '◀ ▶ garder · OK la masque', 'Masquée · OK la réaffiche', 'Masquées : %s', 'OK les affiche', 'Aucune app ni entrée pour l’instant', 'En attente de Glasshouse', 'Impossible d’ouvrir %s', 'Home Assistant n’a pas répondu', 'Abyss nécessite Glasshouse 0.181.0 ou plus récent', 'Piles de la télécommande faibles', 'Faible', 'Scène', 'État'],
-    'hu': ['Alkalmazások', 'Bemenetek', 'Élő TV', 'Otthon', 'Napfényes zóna', 'Szürkületi zóna', 'Éjféli zóna', '▲ ▼ mozgatás · ◀ ▶ elrejtés · OK lerakás', '◀ ▶ megtartás · OK elrejti', 'Rejtett · OK újra megjeleníti', '%s rejtett', 'OK megjeleníti őket', 'Még nincsenek alkalmazások vagy bemenetek', 'Várakozás a Glasshouse-ra', 'Nem sikerült megnyitni: %s', 'A Home Assistant nem válaszolt', 'Az Abyss-hez Glasshouse 0.181.0 vagy újabb kell', 'Gyenge a távirányító eleme', 'Alacsony', 'Jelenet', 'Állapot'],
-    'it': ['App', 'Ingressi', 'TV in diretta', 'Casa', 'Zona illuminata', 'Zona crepuscolare', 'Zona di mezzanotte', '▲ ▼ sposta · ◀ ▶ nascondi · OK posa', '◀ ▶ tieni · OK la nasconde', 'Nascosta · OK la mostra di nuovo', 'Nascoste: %s', 'OK le mostra', 'Ancora nessuna app o ingresso', 'In attesa di Glasshouse', 'Impossibile aprire %s', 'Home Assistant non ha risposto', 'Abyss richiede Glasshouse 0.181.0 o successivo', 'Batteria del telecomando scarica', 'Bassa', 'Scena', 'Stato'],
-    'lt': ['Programos', 'Įvestys', 'Tiesioginė TV', 'Namai', 'Saulėtoji zona', 'Prieblandos zona', 'Vidurnakčio zona', '▲ ▼ perkelti · ◀ ▶ slėpti · OK padėti', '◀ ▶ palikti · OK paslepia', 'Paslėptas · OK vėl parodo', 'Paslėpta: %s', 'OK juos parodo', 'Programų ar įvesčių dar nėra', 'Laukiama Glasshouse', 'Nepavyko atidaryti: %s', 'Home Assistant neatsakė', 'Abyss reikia Glasshouse 0.181.0 ar naujesnės', 'Senka pulto baterija', 'Žemas', 'Scena', 'Būsena'],
-    'pl': ['Aplikacje', 'Wejścia', 'Telewizja na żywo', 'Dom', 'Strefa światła', 'Strefa zmierzchu', 'Strefa północy', '▲ ▼ przesuń · ◀ ▶ ukryj · OK odłóż', '◀ ▶ zostaw · OK ukrywa', 'Ukryta · OK pokazuje ją znowu', 'Ukryte: %s', 'OK je pokazuje', 'Brak jeszcze aplikacji i wejść', 'Czekam na Glasshouse', 'Nie udało się otworzyć: %s', 'Home Assistant nie odpowiedział', 'Abyss wymaga Glasshouse 0.181.0 lub nowszego', 'Słaba bateria pilota', 'Niski', 'Scena', 'Stan'],
-    'pt-br': ['Apps', 'Entradas', 'TV ao vivo', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '◀ ▶ manter · OK oculta', 'Oculta · OK mostra de novo', 'Ocultas: %s', 'OK mostra todas', 'Ainda não há apps nem entradas', 'Aguardando o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.181.0 ou mais recente', 'Bateria do controle fraca', 'Baixa', 'Cena', 'Status'],
-    'pt': ['Aplicações', 'Entradas', 'TV em direto', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK pousar', '◀ ▶ manter · OK oculta', 'Oculta · OK volta a mostrá-la', 'Ocultas: %s', 'OK mostra-as', 'Ainda não há aplicações nem entradas', 'A aguardar o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.181.0 ou posterior', 'Bateria do comando fraca', 'Baixa', 'Cena', 'Estado'],
-    'ru': ['Приложения', 'Входы', 'Телетрансляция', 'Дом', 'Освещённая зона', 'Сумеречная зона', 'Полуночная зона', '▲ ▼ двигать · ◀ ▶ скрыть · OK положить', '◀ ▶ оставить · OK скрывает', 'Скрыто · OK показывает снова', 'Скрыто: %s', 'OK показывает их', 'Пока нет приложений и входов', 'Ожидание Glasshouse', 'Не удалось открыть %s', 'Home Assistant не ответил', 'Для Abyss нужен Glasshouse 0.181.0 или новее', 'Батарея пульта разряжается', 'Низкий', 'Сцена', 'Состояние'],
-    'sr': ['Aplikacije', 'Ulazi', 'TV uživo', 'Dom', 'Osunčana zona', 'Zona sumraka', 'Ponoćna zona', '▲ ▼ pomeri · ◀ ▶ sakrij · OK spusti', '◀ ▶ zadrži · OK sakriva', 'Skriveno · OK ponovo prikazuje', 'Skriveno: %s', 'OK ih prikazuje', 'Još nema aplikacija ni ulaza', 'Čeka se Glasshouse', 'Nije moguće otvoriti %s', 'Home Assistant nije odgovorio', 'Abyss zahteva Glasshouse 0.181.0 ili noviji', 'Baterija daljinskog je slaba', 'Slaba', 'Scena', 'Stanje'],
-    'sv': ['Appar', 'Ingångar', 'Live-TV', 'Hemma', 'Solljuszonen', 'Skymningszonen', 'Midnattszonen', '▲ ▼ flytta · ◀ ▶ dölj · OK lägg ner', '◀ ▶ behåll · OK döljer', 'Dold · OK visar den igen', '%s dolda', 'OK visar dem', 'Inga appar eller ingångar ännu', 'Väntar på Glasshouse', 'Kunde inte öppna %s', 'Home Assistant svarade inte', 'Abyss kräver Glasshouse 0.181.0 eller senare', 'Fjärrkontrollens batteri är svagt', 'Lågt', 'Scen', 'Status'],
-    'tr': ['Uygulamalar', 'Girişler', 'Canlı TV', 'Ev', 'Güneşli bölge', 'Alacakaranlık bölgesi', 'Gece yarısı bölgesi', '▲ ▼ taşı · ◀ ▶ gizle · OK bırak', '◀ ▶ tut · OK gizler', 'Gizli · OK yeniden gösterir', '%s gizli', 'OK ile göster', 'Henüz uygulama veya giriş yok', 'Glasshouse bekleniyor', '%s açılamadı', 'Home Assistant yanıt vermedi', 'Abyss için Glasshouse 0.181.0 veya üstü gerekir', 'Kumanda pili zayıf', 'Düşük', 'Sahne', 'Durum'],
-    'vi': ['Ứng dụng', 'Đầu vào', 'TV trực tiếp', 'Nhà', 'Vùng nắng', 'Vùng chạng vạng', 'Vùng nửa đêm', '▲ ▼ di chuyển · ◀ ▶ ẩn · OK đặt', '◀ ▶ giữ lại · OK để ẩn', 'Đã ẩn · OK để hiện lại', 'Đã ẩn %s', 'OK để hiện', 'Chưa có ứng dụng hay đầu vào nào', 'Đang chờ Glasshouse', 'Không mở được %s', 'Home Assistant không phản hồi', 'Abyss cần Glasshouse 0.181.0 trở lên', 'Pin điều khiển yếu', 'Yếu', 'Cảnh', 'Trạng thái']
+    'en': ['Apps', 'Inputs', 'Live TV', 'Home', 'Sunlit zone', 'Twilight zone', 'Midnight zone', '▲ ▼ move · ◀ ▶ hide · OK place', '▲ ▼ move · ◀ ▶ show · OK place', 'Hidden · OK picks it up · Back when done', 'No apps or inputs to show yet', 'Waiting for Glasshouse', 'Could not open %s', 'Home Assistant did not respond', 'Abyss needs Glasshouse 0.184.0 or later', 'Remote battery low', 'Low', 'Scene', 'Status', 'OK picks it up · Back when done'],
+    'ar': ['التطبيقات', 'المداخل', 'البث المباشر', 'المنزل', 'المنطقة المضيئة', 'منطقة الشفق', 'منطقة منتصف الليل', '▲ ▼ نقل · ◀ ▶ إخفاء · OK وضع', '▲ ▼ نقل · ◀ ▶ إظهار · OK وضع', 'مخفية · OK لالتقاطها · رجوع للإنهاء', 'لا توجد تطبيقات أو مداخل لعرضها بعد', 'في انتظار Glasshouse', 'تعذّر فتح %s', 'لم يستجب Home Assistant', 'يتطلب Abyss إصدار Glasshouse 0.184.0 أو أحدث', 'بطارية جهاز التحكم منخفضة', 'منخفضة', 'المشهد', 'الحالة', 'OK لالتقاطها · رجوع للإنهاء'],
+    'cs': ['Aplikace', 'Vstupy', 'Živé vysílání', 'Domácnost', 'Prosvětlená zóna', 'Zóna soumraku', 'Půlnoční zóna', '▲ ▼ přesunout · ◀ ▶ skrýt · OK položit', '▲ ▼ přesunout · ◀ ▶ zobrazit · OK položit', 'Skryto · OK ji zvedne · Zpět pro dokončení', 'Zatím nejsou žádné aplikace ani vstupy', 'Čekání na Glasshouse', 'Nelze otevřít %s', 'Home Assistant neodpověděl', 'Abyss vyžaduje Glasshouse 0.184.0 nebo novější', 'Slabá baterie ovladače', 'Slabá', 'Scéna', 'Stav', 'OK ji zvedne · Zpět pro dokončení'],
+    'de': ['Apps', 'Eingänge', 'Live-TV', 'Zuhause', 'Lichtzone', 'Dämmerungszone', 'Mitternachtszone', '▲ ▼ verschieben · ◀ ▶ ausblenden · OK ablegen', '▲ ▼ verschieben · ◀ ▶ einblenden · OK ablegen', 'Ausgeblendet · OK nimmt sie auf · Zurück beendet', 'Noch keine Apps oder Eingänge', 'Warte auf Glasshouse', '%s ließ sich nicht öffnen', 'Home Assistant hat nicht geantwortet', 'Abyss braucht Glasshouse 0.184.0 oder neuer', 'Batterie der Fernbedienung schwach', 'Niedrig', 'Szene', 'Status', 'OK nimmt sie auf · Zurück beendet'],
+    'es': ['Apps', 'Entradas', 'TV en directo', 'Hogar', 'Zona iluminada', 'Zona crepuscular', 'Zona de medianoche', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '▲ ▼ mover · ◀ ▶ mostrar · OK soltar', 'Oculta · OK la toma · Atrás para terminar', 'Aún no hay apps ni entradas', 'Esperando a Glasshouse', 'No se pudo abrir %s', 'Home Assistant no respondió', 'Abyss necesita Glasshouse 0.184.0 o posterior', 'Batería del mando baja', 'Baja', 'Escena', 'Estado', 'OK la toma · Atrás para terminar'],
+    'fi': ['Sovellukset', 'Tulot', 'Live TV', 'Koti', 'Valoisa vyöhyke', 'Hämärävyöhyke', 'Keskiyön vyöhyke', '▲ ▼ siirrä · ◀ ▶ piilota · OK laske', '▲ ▼ siirrä · ◀ ▶ näytä · OK laske', 'Piilotettu · OK nostaa sen · Takaisin lopettaa', 'Ei vielä sovelluksia tai tuloja', 'Odotetaan Glasshousea', 'Kohdetta %s ei voitu avata', 'Home Assistant ei vastannut', 'Abyss vaatii Glasshouse 0.184.0:n tai uudemman', 'Kaukosäätimen akku vähissä', 'Matala', 'Näkymä', 'Tila', 'OK nostaa sen · Takaisin lopettaa'],
+    'fr': ['Apps', 'Entrées', 'TV en direct', 'Maison', 'Zone éclairée', 'Zone crépusculaire', 'Zone de minuit', '▲ ▼ déplacer · ◀ ▶ masquer · OK poser', '▲ ▼ déplacer · ◀ ▶ afficher · OK poser', 'Masquée · OK la prend · Retour pour terminer', 'Aucune app ni entrée pour l’instant', 'En attente de Glasshouse', 'Impossible d’ouvrir %s', 'Home Assistant n’a pas répondu', 'Abyss nécessite Glasshouse 0.184.0 ou plus récent', 'Piles de la télécommande faibles', 'Faible', 'Scène', 'État', 'OK la prend · Retour pour terminer'],
+    'hu': ['Alkalmazások', 'Bemenetek', 'Élő TV', 'Otthon', 'Napfényes zóna', 'Szürkületi zóna', 'Éjféli zóna', '▲ ▼ mozgatás · ◀ ▶ elrejtés · OK lerakás', '▲ ▼ mozgatás · ◀ ▶ megjelenítés · OK lerakás', 'Rejtett · OK felveszi · Vissza: kész', 'Még nincsenek alkalmazások vagy bemenetek', 'Várakozás a Glasshouse-ra', 'Nem sikerült megnyitni: %s', 'A Home Assistant nem válaszolt', 'Az Abyss-hez Glasshouse 0.184.0 vagy újabb kell', 'Gyenge a távirányító eleme', 'Alacsony', 'Jelenet', 'Állapot', 'OK felveszi · Vissza: kész'],
+    'it': ['App', 'Ingressi', 'TV in diretta', 'Casa', 'Zona illuminata', 'Zona crepuscolare', 'Zona di mezzanotte', '▲ ▼ sposta · ◀ ▶ nascondi · OK posa', '▲ ▼ sposta · ◀ ▶ mostra · OK posa', 'Nascosta · OK la prende · Indietro per finire', 'Ancora nessuna app o ingresso', 'In attesa di Glasshouse', 'Impossibile aprire %s', 'Home Assistant non ha risposto', 'Abyss richiede Glasshouse 0.184.0 o successivo', 'Batteria del telecomando scarica', 'Bassa', 'Scena', 'Stato', 'OK la prende · Indietro per finire'],
+    'lt': ['Programos', 'Įvestys', 'Tiesioginė TV', 'Namai', 'Saulėtoji zona', 'Prieblandos zona', 'Vidurnakčio zona', '▲ ▼ perkelti · ◀ ▶ slėpti · OK padėti', '▲ ▼ perkelti · ◀ ▶ rodyti · OK padėti', 'Paslėptas · OK paima · Atgal – baigti', 'Programų ar įvesčių dar nėra', 'Laukiama Glasshouse', 'Nepavyko atidaryti: %s', 'Home Assistant neatsakė', 'Abyss reikia Glasshouse 0.184.0 ar naujesnės', 'Senka pulto baterija', 'Žemas', 'Scena', 'Būsena', 'OK paima · Atgal – baigti'],
+    'pl': ['Aplikacje', 'Wejścia', 'Telewizja na żywo', 'Dom', 'Strefa światła', 'Strefa zmierzchu', 'Strefa północy', '▲ ▼ przesuń · ◀ ▶ ukryj · OK odłóż', '▲ ▼ przesuń · ◀ ▶ pokaż · OK odłóż', 'Ukryta · OK ją podnosi · Wstecz kończy', 'Brak jeszcze aplikacji i wejść', 'Czekam na Glasshouse', 'Nie udało się otworzyć: %s', 'Home Assistant nie odpowiedział', 'Abyss wymaga Glasshouse 0.184.0 lub nowszego', 'Słaba bateria pilota', 'Niski', 'Scena', 'Stan', 'OK ją podnosi · Wstecz kończy'],
+    'pt-br': ['Apps', 'Entradas', 'TV ao vivo', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '▲ ▼ mover · ◀ ▶ mostrar · OK soltar', 'Oculta · OK pega · Voltar para terminar', 'Ainda não há apps nem entradas', 'Aguardando o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.184.0 ou mais recente', 'Bateria do controle fraca', 'Baixa', 'Cena', 'Status', 'OK pega · Voltar para terminar'],
+    'pt': ['Aplicações', 'Entradas', 'TV em direto', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK pousar', '▲ ▼ mover · ◀ ▶ mostrar · OK pousar', 'Oculta · OK pega nela · Voltar para terminar', 'Ainda não há aplicações nem entradas', 'A aguardar o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.184.0 ou posterior', 'Bateria do comando fraca', 'Baixa', 'Cena', 'Estado', 'OK pega nela · Voltar para terminar'],
+    'ru': ['Приложения', 'Входы', 'Телетрансляция', 'Дом', 'Освещённая зона', 'Сумеречная зона', 'Полуночная зона', '▲ ▼ двигать · ◀ ▶ скрыть · OK положить', '▲ ▼ двигать · ◀ ▶ показать · OK положить', 'Скрыто · OK берёт · Назад — готово', 'Пока нет приложений и входов', 'Ожидание Glasshouse', 'Не удалось открыть %s', 'Home Assistant не ответил', 'Для Abyss нужен Glasshouse 0.184.0 или новее', 'Батарея пульта разряжается', 'Низкий', 'Сцена', 'Состояние', 'OK берёт · Назад — готово'],
+    'sr': ['Aplikacije', 'Ulazi', 'TV uživo', 'Dom', 'Osunčana zona', 'Zona sumraka', 'Ponoćna zona', '▲ ▼ pomeri · ◀ ▶ sakrij · OK spusti', '▲ ▼ pomeri · ◀ ▶ prikaži · OK spusti', 'Skriveno · OK podiže · Nazad za kraj', 'Još nema aplikacija ni ulaza', 'Čeka se Glasshouse', 'Nije moguće otvoriti %s', 'Home Assistant nije odgovorio', 'Abyss zahteva Glasshouse 0.184.0 ili noviji', 'Baterija daljinskog je slaba', 'Slaba', 'Scena', 'Stanje', 'OK podiže · Nazad za kraj'],
+    'sv': ['Appar', 'Ingångar', 'Live-TV', 'Hemma', 'Solljuszonen', 'Skymningszonen', 'Midnattszonen', '▲ ▼ flytta · ◀ ▶ dölj · OK lägg ner', '▲ ▼ flytta · ◀ ▶ visa · OK lägg ner', 'Dold · OK lyfter den · Tillbaka när du är klar', 'Inga appar eller ingångar ännu', 'Väntar på Glasshouse', 'Kunde inte öppna %s', 'Home Assistant svarade inte', 'Abyss kräver Glasshouse 0.184.0 eller senare', 'Fjärrkontrollens batteri är svagt', 'Lågt', 'Scen', 'Status', 'OK lyfter den · Tillbaka när du är klar'],
+    'tr': ['Uygulamalar', 'Girişler', 'Canlı TV', 'Ev', 'Güneşli bölge', 'Alacakaranlık bölgesi', 'Gece yarısı bölgesi', '▲ ▼ taşı · ◀ ▶ gizle · OK bırak', '▲ ▼ taşı · ◀ ▶ göster · OK bırak', 'Gizli · OK ile al · Geri ile bitir', 'Henüz uygulama veya giriş yok', 'Glasshouse bekleniyor', '%s açılamadı', 'Home Assistant yanıt vermedi', 'Abyss için Glasshouse 0.184.0 veya üstü gerekir', 'Kumanda pili zayıf', 'Düşük', 'Sahne', 'Durum', 'OK ile al · Geri ile bitir'],
+    'vi': ['Ứng dụng', 'Đầu vào', 'TV trực tiếp', 'Nhà', 'Vùng nắng', 'Vùng chạng vạng', 'Vùng nửa đêm', '▲ ▼ di chuyển · ◀ ▶ ẩn · OK đặt', '▲ ▼ di chuyển · ◀ ▶ hiện · OK đặt', 'Đã ẩn · OK để nhấc lên · Quay lại để xong', 'Chưa có ứng dụng hay đầu vào nào', 'Đang chờ Glasshouse', 'Không mở được %s', 'Home Assistant không phản hồi', 'Abyss cần Glasshouse 0.184.0 trở lên', 'Pin điều khiển yếu', 'Yếu', 'Cảnh', 'Trạng thái', 'OK để nhấc lên · Quay lại để xong']
   };
   // <TEXT
   function inLang(table, code) { return table[code] || table[code.split('-')[0]] || null; }
@@ -251,10 +251,11 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     var s = text[TEXT_KEYS.indexOf(key)] || TEXT.en[TEXT_KEYS.indexOf(key)];
     return value === undefined ? s : s.replace('%s', value);
   }
-  // Abyss is written for Glasshouse 0.181 and later (launcher kit 5: heartbeat,
-  // storage with onChange, IPTV, Home Assistant, the wheel), and uses all of it
-  // without checking piece by piece. Anything older gets a line saying so.
-  if (!kit || !(kit.version >= 5)) {
+  // Abyss is written for Glasshouse 0.184 and later (launcher kit 7: heartbeat,
+  // storage with onChange, IPTV, Home Assistant, the wheel, and the shared
+  // order and hiding of apps and inputs), and uses all of it without checking
+  // piece by piece. Anything older gets a line saying so.
+  if (!kit || !(kit.version >= 7)) {
     el('tabs').style.display = el('gauge').style.display = 'none';
     el('status').textContent = tr('needs');
     return;
@@ -278,8 +279,6 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     light: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z',
     power: 'M12 3v9 M6.3 6.3a8 8 0 1 0 11.4 0',
     settings: 'M4 7h9 M17 7h3 M15 4.5v5 M4 17h3 M11 17h9 M9 14.5v5',
-    // An eye struck through, for the bubble that brings hidden ones back.
-    hidden: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M4 4l16 16',
     sensor: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z',
     // The Magic Remote's outline, its wheel and two buttons, for the battery.
     remote: 'M9.5 2.5h5a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z M12 6.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z M10.5 13h.01 M13.5 13h.01 M10.5 16h.01 M13.5 16h.01'
@@ -1745,11 +1744,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     ctx.globalAlpha = 1;
   }
 
-  // Glasshouse's covered and screen-off describe the TV. In a desktop browser,
-  // opened at the TV's address to try a change, this page is in front on a
-  // screen that is on, whatever the TV is doing, so they are left aside there.
-  var onTv = 'PalmSystem' in window;
-  var pending = 0, lastFrame = 0, lastInput = Date.now(), hidden = onTv && kit.isCovered();
+  var pending = 0, lastFrame = 0, lastInput = Date.now(), hidden = kit.isCovered();
   var IDLE_MS = 180000;
   // screenDark: Glasshouse says the TV's screen is off (onBeat), so nothing is drawn.
   var screenDark = false, darkWas = false;
@@ -1995,7 +1990,6 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     f.textContent = '';
     f.className = 'face';
     f.style.background = '';
-    if (item.kind === 'more') { f.appendChild(glyph(GLYPHS.hidden)); return; }
     if (item.kind === 'channel' || item.kind === 'iptv' && !item.icon) { f.textContent = item.number || item.title.slice(0, 2).toUpperCase(); return; }
     if (item.kind === 'ha') {
       f.appendChild(glyph(item.domain === 'light' ? GLYPHS.light : item.domain === 'sensor' || item.domain === 'binary_sensor' || item.domain === 'climate' ? GLYPHS.sensor : GLYPHS.power));
@@ -2056,9 +2050,9 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     var name = el('name');
     name.style.top = (56.5 - lift) + 'vh';
     name.textContent = sel ? sel.title : '';
-    var hint = !!sel && (moving || sel.hid || sel.kind === 'more');
-    var note = !sel ? '' : moving ? tr(sel.hid ? 'moveShow' : 'moveHide') : sel.hid ? tr('hidden') :
-      sel.kind === 'more' ? tr('showHidden') : sel.kind === 'ha' ? sel.value : '';
+    var hint = !!sel && (moving || arranging);
+    var note = !sel ? '' : moving ? tr(sel.hid ? 'moveShow' : 'moveHide') : arranging ? tr(sel.hid ? 'hidden' : 'arrange') :
+      sel.kind === 'ha' ? sel.value : '';
     if (note) {
       var small = document.createElement('small');
       small.textContent = note;
@@ -2160,13 +2154,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     var item = current.items[current.index];
     if (!item) return;
     // The bubble at the end brings the hidden ones out; OK on one of them shows it again.
-    if (item.kind === 'more') { press(false); return reveal(); }
-    if (item.hid) {
-      toggleHidden();
-      // The last one shown again: nothing left to arrange.
-      for (var i = 0; i < current.items.length; i++) if (current.items[i].hid) return;
-      return endArranging();
-    }
+    // Arranging, OK picks the bubble up rather than opening it.
+    if (arranging) return pickUp();
     var rise = item.kind !== 'ha';
     press(rise);
     opening = true;
@@ -2205,32 +2194,31 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     if (node.index === current.index) open();
     else choose(node.index);
   }
-  // ---- The owner's own order. Holding OK picks up the selected bubble; up and
-  // down carry it through the list, and OK or Back puts it down. The order is
-  // kept by Glasshouse (storage), since the page's own storage can come back
-  // empty after the TV is switched fully off.
+  // ---- Arranging: holding OK on a bubble shows the whole list, the hidden
+  // ones faded in their places. There OK picks the selected bubble up: up and down carry it
+  // through the list, left and right hide it or show it again, and OK or Back
+  // puts it down. Back, another tab, the settings or 30 s without a key end
+  // arranging, and the hidden ones go. The order and what is hidden are kept
+  // by Glasshouse, since the page's own storage can come back empty after the
+  // TV is switched fully off.
   var HOLD_MS = 650, moving = false, holdTimer = 0, order = null;
-  // ---- Bubbles the owner hid: carrying one, left or right hides it, and it
-  // goes when put down. They are kept by Glasshouse (storage) as { kind: [id] }
-  // and left out, with one bubble at the end of the list saying how many there
-  // are. Only OK on that one starts arranging: until Back, another tab, the
-  // settings, something opening or 30 s without a key, the hidden ones show
-  // faded among the rest, and OK on one shows it again. Picking a bubble up
-  // leaves them hidden, so moving one is not mixed up with finding another.
-  // Apart from what Glasshouse itself hides (an app hidden on the dashboard's
-  // Home tab), which Abyss never shows.
   var tucked = null, arranging = false, arrangeTimer = 0, ARRANGE_MS = 30000;
+  // Apps and inputs are arranged and hidden in Glasshouse Home's shared layout
+  // (setOrder, setHidden), so the TV and the dashboard's Home tab always show
+  // the same. catalogue() gives that layout, and layoutOrder and layoutHidden
+  // hold Abyss's copy of it until the next catalogue() replaces it, so a change
+  // shows at once rather than at Glasshouse's next heartbeat. The other tabs
+  // keep their order and hiding in Abyss's own storage, as order and tucked
+  // ({ kind: [id] }).
+  var SHARED = { app: true, input: true }, layoutOrder = {}, layoutHidden = {};
+  function orders(kind) { return SHARED[kind] ? layoutOrder : order; }
+  function hides(kind) { return SHARED[kind] ? layoutHidden : tucked; }
   function arrange() {
     clearTimeout(arrangeTimer);
     arrangeTimer = setTimeout(function () { if (!moving) endArranging(); else arrange(); }, ARRANGE_MS);
     if (arranging) return;
     arranging = true;
     if (current) replace(current, current.all || []);
-  }
-  // From the bubble at the end: the hidden ones come out, the first of them selected.
-  function reveal() {
-    arrange();
-    for (var i = 0; i < current.items.length; i++) if (current.items[i].hid) return choose(i);
   }
   function endArranging() {
     clearTimeout(arrangeTimer);
@@ -2248,35 +2236,51 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       }
     }
     for (var i = 0; i < groups.length; i++) replace(groups[i], groups[i].all || []);
+    // With nothing hidden the lists stay as they were, and replace() draws
+    // nothing: the arranging hint under the name still has to go.
+    if (current) layout(false);
   }
-  function isTucked(kind, id) { var list = tucked && tucked[kind]; return !!list && list.indexOf(id) !== -1; }
+  function isTucked(kind, id) { var list = hides(kind) && hides(kind)[kind]; return !!list && list.indexOf(id) !== -1; }
   function toggleHidden() {
     var item = current && current.items[current.index], kind = current && current.kind;
     if (!item) return;
-    var list = tucked[kind] || (tucked[kind] = []), at = list.indexOf(item.id);
+    // The last bubble showing stays: with every one hidden the tab would go,
+    // and with it the way to arrange them again.
+    if (!item.hid) {
+      var others = 0;
+      for (var n = 0; n < current.items.length; n++) if (n !== current.index && !current.items[n].hid) others++;
+      if (!others) return;
+    }
+    var kept = hides(kind), list = kept[kind] || (kept[kind] = []), at = list.indexOf(item.id);
     if (at === -1) list.push(item.id); else list.splice(at, 1);
     item.hid = at === -1;
-    kit.storage.set('hiddenBubbles', tucked, function () {});
+    // Refused by Glasshouse: the lists are read again, so the bubble shows what it kept.
+    if (SHARED[kind]) kit.setHidden(kind, item.id, item.hid, function (err) { if (err) load(); });
+    else kit.storage.set('hiddenBubbles', tucked, function () {});
     var lift = LIFT[Math.min(current.index, 2)];
     puff(SLOTS[0][0] * 19.2, (SLOTS[0][1] - lift) * 10.8);
     woke();
-    // It stays, faded, until it is put down or arranging ends.
+    // It stays, faded, until arranging ends.
+    layout(false);
+  }
+  // OK held: arranging starts on the bubble held.
+  function held() {
+    holdTimer = 0;
+    if (!current || paused() || !current.items.length) return;
+    arrange();
+    woke();
     layout(false);
   }
   function pickUp() {
-    holdTimer = 0;
     if (!current || paused() || !current.items.length) return;
-    // Nothing to carry on the bubble at the end: holding it brings the hidden ones out.
-    if (current.items[current.index].kind === 'more') return reveal();
-    if (arranging) arrange();
+    arrange();
     moving = true;
     woke();
     layout(false);
   }
   function shift(delta) {
     var items = current.items, from = current.index, to = from + delta;
-    // The bubble for the hidden ones stays last.
-    if (to < 0 || to >= items.length || items[to].kind === 'more') return;
+    if (to < 0 || to >= items.length) return;
     var item = items[from];
     items[from] = items[to];
     items[to] = item;
@@ -2287,30 +2291,20 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     if (!moving) return;
     moving = false;
     if (!current) return layout(false);
-    var row = current, ids = [], shown = {}, at = row.index, gone = row.items[at] && row.items[at].hid;
-    for (var i = 0; i < row.items.length; i++) {
-      if (row.items[i].kind !== 'more') { ids.push(row.items[i].id); shown[row.items[i].id] = true; }
-    }
-    // Not arranging, the hidden ones are not in the list: they keep their
-    // places in the saved order, and the bubbles showing fill the rest.
-    if (!arranging) {
-      var full = ordered(row.kind, row.all || []), next = 0;
-      ids = full.map(function (item) { return shown[item.id] ? ids[next++] : item.id; });
-    }
-    order[row.kind] = ids;
-    kit.storage.set('order', order, function () {});
-    if (arranging || !gone) return layout(false);
-    // Hidden as it was carried: it goes now, and the selection stays where it was.
-    replace(row, row.all || []);
-    if (current !== row || !row.items.length) return;
-    at = clamp(at, 0, row.items.length - 1);
-    if (row.items[at].kind === 'more' && at > 0) at--;
-    row.index = at;
+    // Only carried while arranging, so the list holds the hidden ones too.
+    var row = current, ids = [];
+    for (var i = 0; i < row.items.length; i++) ids.push(row.items[i].id);
+    var before = ordered(row.kind, row.all || []).map(function (item) { return item.id; }).join('\n');
+    orders(row.kind)[row.kind] = ids;
+    // Only a real move goes to the shared layout: setOrder also switches the
+    // dashboard's row to Your order, which a bubble only hidden should not do.
+    if (SHARED[row.kind]) { if (ids.join('\n') !== before) kit.setOrder(row.kind, ids, function (err) { if (err) load(); }); }
+    else kit.storage.set('order', order, function () {});
     layout(false);
   }
   // The saved order first, in that order; anything new after it, as Glasshouse lists it.
   function ordered(kind, list) {
-    var saved = order && order[kind];
+    var kept = orders(kind), saved = kept && kept[kind];
     if (!saved || !saved.length) return list;
     var rank = {};
     for (var i = 0; i < saved.length; i++) rank[saved[i]] = i;
@@ -2324,10 +2318,16 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     function got() { if (--waiting === 0) cb(); }
     kit.storage.get('order', function (err, saved) {
       order = !err && saved && typeof saved === 'object' ? saved : {};
+      // Abyss 1.2 and earlier kept apps and inputs here too. The shared layout
+      // replaces that, and the old copy goes the next time the order is saved.
+      delete order.app;
+      delete order.input;
       got();
     });
     kit.storage.get('hiddenBubbles', function (err, saved) {
       tucked = !err && saved && typeof saved === 'object' ? saved : {};
+      delete tucked.app;
+      delete tucked.input;
       got();
     });
   }
@@ -2335,12 +2335,14 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     row.all = list;
     if (moving && row === current) return;
     list = ordered(row.kind, list);
-    var previous = row.items[row.index], items = [], index = 0, tuckedAway = 0;
+    var previous = row.items[row.index], items = [], index = 0;
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
-      if (item.hidden) continue;
+      // Anything else Glasshouse marks hidden is never shown: only the shared
+      // layout's apps and inputs can be shown again from here.
+      if (item.hidden && !SHARED[row.kind]) continue;
       item.hid = isTucked(row.kind, item.id);
-      if (item.hid && !arranging) { tuckedAway++; continue; }
+      if (item.hid && !arranging) continue;
       if (previous && previous.id === item.id) index = items.length;
       item.kind = item.iptv ? 'iptv' : row.kind;
       item.title = item.title || item.name || item.id;
@@ -2349,13 +2351,6 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       // Keep the same object when nothing changed, so its bubble keeps its loaded icon.
       items.push(old && row.kind !== 'ha' && old.id === item.id && old.title === item.title &&
         old.icon === item.icon && old.number === item.number && old.hid === item.hid ? old : item);
-    }
-    // Last in the list, the way back to what was hidden.
-    if (tuckedAway) {
-      var more = row.items[items.length], title = tr('hiddenCount', tuckedAway);
-      if (!more || more.kind !== 'more' || more.title !== title) more = { kind: 'more', id: '', title: title };
-      if (previous && previous.kind === 'more') index = items.length;
-      items.push(more);
     }
     if (items.length && items.length === row.items.length &&
         items.every(function (entry, n) { return entry === row.items[n]; })) return;
@@ -2389,12 +2384,22 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       if (paused()) { dirty = true; return; }
       if (err || !data) { message(tr('waiting')); dirty = true; return; }
       message('');
-      var apps = data.apps || [];
+      // The shared layout as Glasshouse has it now, in the order catalogue() lists.
+      // An input with nothing plugged in shows as hidden too where the Home tab
+      // leaves unused ones out, and stays so even when shown again here.
+      var apps = data.apps || [], inputs = data.inputs || [];
+      layoutOrder = {};
+      layoutHidden = { app: hiddenIds(apps), input: hiddenIds(inputs) };
       replace(groups[0], apps.filter(function (a) { return !a.folder; }).concat(apps.filter(function (a) { return a.folder; })));
-      replace(groups[1], data.inputs || []);
+      replace(groups[1], inputs);
       liveTv(token);
       refreshHome(token);
     });
+  }
+  function hiddenIds(list) {
+    var ids = [];
+    for (var i = 0; i < list.length; i++) if (list[i].hidden) ids.push(list[i].id);
+    return ids;
   }
   // Live TV: the tuner's channels, then the IPTV channels set up on the
   // dashboard: the starred ones, as on Glasshouse
@@ -2536,8 +2541,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   kit.onBeat(function (view) {
     showWeather(view.weather);
     showRemote(view.remoteBattery);
-    var dark = onTv && !!view.screenOff;
-    if (dive && !dive.shown && !paused() && !(onTv && view.covered) && !dark) { dive.shown = true; armDive(); }
+    var dark = !!view.screenOff;
+    if (dive && !dive.shown && !paused() && !view.covered && !dark) { dive.shown = true; armDive(); }
     if (dark === screenDark) return;
     screenDark = dark;
     if (dark) darkWas = true;
@@ -2815,8 +2820,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     inFront();
     // A key during the dive: arrive at once.
     endDive(true);
-    // Back is 461 on the remote; Escape and Backspace stand in for it in a desktop browser.
-    var k = e.keyCode, back = k === 461 || k === 27 || k === 8;
+    // Back is 461 on the remote.
+    var k = e.keyCode, back = k === 461;
     if (panelOpen) {
       e.preventDefault();
       woke();
@@ -2833,9 +2838,11 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       e.preventDefault();
       if (e.repeat || holdTimer) return;
       woke();
-      // A tap opens on release; holding picks the bubble up instead.
+      // A tap opens on release; holding starts arranging instead. Arranging,
+      // OK picks the bubble up at once, and puts it down again.
       if (moving) putDown();
-      else holdTimer = setTimeout(pickUp, HOLD_MS);
+      else if (arranging) open();
+      else holdTimer = setTimeout(held, HOLD_MS);
       return;
     }
     if (arranging) arrange();
@@ -2895,8 +2902,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   // Home brings back the page as it was left, on the app last used.
   kit.onHome(function () { inFront(); closeSettings(); woke(); });
   kit.onCovered(function (covered) {
-    if (onTv && covered) coveredWhileAway = true;
-    hidden = onTv && covered;
+    if (covered) coveredWhileAway = true;
+    hidden = covered;
     visibility();
   });
   document.addEventListener('visibilitychange', visibility);

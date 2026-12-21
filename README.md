@@ -43,16 +43,15 @@ bubbles come in. Any key arrives at once.
   column sinking away and the new one rising in its place.
 - OK opens the app, input or channel, or switches a Home Assistant device.
 - Opening something, its bubble rises away towards the surface.
-- Holding OK picks the bubble up: up and down move it, OK or Back puts it
-  down. The order is kept on the TV.
-- While a bubble is picked up, left or right hides it, and it goes when you
-  put it down.
-- A tab with hidden bubbles ends with one more bubble, crossed-out eye,
-  saying how many are hidden. OK on it brings them out, faded and marked
-  Hidden, and OK on a hidden one shows it again. Once the last is shown, or
-  when you press Back, change tab, open the settings or something else, or
-  after 30 seconds without a key, the rest go away again. An app hidden on
-  the dashboard's Home tab stays hidden here too.
+- Holding OK on a bubble starts arranging: the whole list shows, with the
+  hidden bubbles faded in their places. There, OK picks the selected bubble
+  up: up and down move it, left or right hides it or shows it again, and OK
+  or Back puts it down. Back, changing tab, opening the settings or 30
+  seconds without a key end arranging, and the hidden bubbles go.
+- The last bubble showing in a tab cannot be hidden, so the tab never
+  disappears.
+- Apps and inputs share their order and hiding with the dashboard's Home tab:
+  moving or hiding one on the TV changes it there, and the other way round.
 - Back returns to the first bubble; Home comes back to the one last used.
 - The button at the end of the tab bar opens Launcher settings: press right
   past the last tab and OK, or point at it. The coloured buttons are left to
@@ -72,9 +71,10 @@ Abyss needs:
 
 - **webOS 9 or later.** It is a heavy scene, drawn at full resolution, and
   older TVs with slower processors could crash.
-- **Glasshouse 0.181.0 or later.** Abyss uses the whole launcher kit 5
-  (heartbeat, storage and its onChange, IPTV, Home Assistant and the wheel).
-  On an older Glasshouse it shows a line saying so.
+- **Glasshouse 0.184.0 or later.** Abyss uses the whole launcher kit 7
+  (heartbeat, storage and its onChange, IPTV, Home Assistant, the wheel, and
+  the shared order and hiding of apps and inputs). On an older Glasshouse it
+  shows a line saying so.
 
 Both are declared under `requires` in `launcher.json`, so the community
 catalog does not offer Abyss to a TV that does not meet them. Glasshouse checks
@@ -108,11 +108,13 @@ changed under Home → Home customisation.
 - `tools/preview.js [hour] [out.png] [keys…]` serves Abyss with a
   stand-in `window.Glasshouse` and photographs it. `WEATHER=rainy` and
   `DAY=2026-12-24` set the weather and the date (for the moon), a key
-  written `hold:Enter` is held for a second, `CHROME` names the Chromium to
-  run, and `MEASURE='#tabs,#clock'` prints where those elements sit.
+  written `hold:Enter` is held for a second, `Back` is the remote's Back key,
+  `CHROME` names the Chromium to run, and `MEASURE='#tabs,#clock'` prints where those elements sit.
   `LOCALE=lt` sets the language, `BATTERY=12` (or `high`, `mid`, `low`) the
-  remote's battery, and `STORE='{"hiddenBubbles":{"app":["app1"]}}'` sets what
-  Glasshouse keeps for the launcher at the start. It needs playwright-core
+  remote's battery, `STORE='{"hiddenBubbles":{"channel":["c1"]}}'` sets what
+  Glasshouse keeps for the launcher at the start, and
+  `LAYOUT='{"hidden":{"app":["app1"]}}'` Glasshouse Home's shared layout of
+  apps and inputs (`hidden` and `order`, by `app` and `input`). It needs playwright-core
   (`npm install playwright-core`, then
   `npx playwright install chromium-headless-shell`, or `CHROME`).
 

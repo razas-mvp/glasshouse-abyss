@@ -83,7 +83,6 @@ if (manifest) {
       if (t.length !== TEXT_KEYS.length) return fail('TEXT ' + l + ': ' + t.length + ' entries, expected ' + TEXT_KEYS.length);
       t.forEach(function (s, i) { if (!String(s).trim()) fail('TEXT ' + l + ' ' + TEXT_KEYS[i] + ' is empty'); });
       if (t[TEXT_KEYS.indexOf('cannotOpen')].indexOf('%s') === -1) fail('TEXT ' + l + ' cannotOpen has no %s for the name');
-      if (t[TEXT_KEYS.indexOf('hiddenCount')].indexOf('%s') === -1) fail('TEXT ' + l + ' hiddenCount has no %s for the number');
     });
   }
 }
