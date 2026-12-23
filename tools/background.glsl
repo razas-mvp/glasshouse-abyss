@@ -2,6 +2,8 @@
 // midnight zone. There is no sea floor: the view sinks through open water, the
 // light from above fading as it goes, and every term changes smoothly with depth.
 uniform float uDepth;
+// How far the view has gone down past the surface's own picture, in screens.
+uniform float uDown;
 float bokeh(vec2 P, float cell, float r, float seed, float density, out vec3 tint){
   vec2 g=P/cell, id=floor(g), f=fract(g)-.5; float acc=0.; tint=vec3(0);
   for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
@@ -28,7 +30,7 @@ vec3 scene(vec2 P){
   vec3 top=mix(mix(shallowTop,midTop,a),deepTop,b);
   vec3 bot=mix(mix(shallowBot,midBot,a),deepBot,b);
   // Light comes from above: the gradient is steep near the surface and flattens with depth.
-  float gy=pow(uv.y,mix(1.1,2.2,D));
+  float gy=pow(max(uv.y,0.),mix(1.1,2.2,D));
   vec3 col=mix(bot,top,gy);
   // A soft glow where the sun sits overhead, shrinking and dimming as the view sinks.
   vec2 sunAt=vec2(.6,1.08+.25*D);
@@ -89,7 +91,7 @@ vec3 scene(vec2 P){
 }
 // Four samples a pixel smooth the edges of the rays and specks without softening them.
 void main(){
-  vec2 P=gl_FragCoord.xy;
+  vec2 P=gl_FragCoord.xy-vec2(0.,uDown*R.y);
   vec3 c=scene(P+vec2(-.25,-.25))+scene(P+vec2(.25,-.25))+scene(P+vec2(-.25,.25))+scene(P+vec2(.25,.25));
   fragColor=vec4(grade(c*.25,P/R),1);
 }

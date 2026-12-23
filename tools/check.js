@@ -26,7 +26,10 @@ if (manifest) {
     var where = 'launcher.json setting ' + (s.key || '#' + i);
     if (!s.key || keys[s.key]) fail(where + ': no key, or a key used twice');
     keys[s.key] = true;
-    if (s.type !== 'toggle' || typeof s.default !== 'boolean') fail(where + ': expected a toggle with a true or false default');
+    if (s.type === 'select') {
+      var values = (s.options || []).map(function (o) { return o.value; });
+      if (values.length < 2 || values.indexOf(s.default) === -1) fail(where + ': expected a select with two or more options and one of them as its default');
+    } else if (s.type !== 'toggle' || typeof s.default !== 'boolean') fail(where + ': expected a toggle with a true or false default, or a select');
     ['label', 'help'].forEach(function (field) {
       var have = Object.keys(s[field] || {});
       if (!langs.length) langs = have;
@@ -63,6 +66,18 @@ if (manifest) {
     if (!row || row[0] !== s.key) return;
     if (row[1] !== s.label.en) fail(s.key + ': English label differs: index.html "' + row[1] + '", launcher.json "' + s.label.en + '"');
     if (row[2] !== bare(s.help.en)) fail(s.key + ': English help differs: index.html "' + row[2] + '", launcher.json "' + s.help.en + '"');
+    // A select's choices: the same values in the same order, each labelled in
+    // launcher.json with its TEXT message in every language.
+    var options = row[4] || [];
+    if (s.type === 'select' ? options.map(function (o) { return o[0]; }).join() !== s.options.map(function (o) { return o.value; }).join() : options.length)
+      return fail(s.key + ': choices in index.html SETTINGS differ from launcher.json');
+    if (TEXT) options.forEach(function (o, n) {
+      var at = TEXT_KEYS.indexOf(o[1]);
+      if (at === -1) return fail(s.key + ': choice ' + o[0] + ' names ' + o[1] + ', which is not in TEXT_KEYS');
+      Object.keys(TEXT).forEach(function (l) {
+        if (s.options[n].label[l] !== TEXT[l][at]) fail(s.key + ': choice ' + o[0] + ' in ' + l + ' is "' + s.options[n].label[l] + '" in launcher.json, "' + TEXT[l][at] + '" in TEXT');
+      });
+    });
   });
   if (WORDS) {
     var others = langs.filter(function (l) { return l !== 'en'; });
@@ -89,6 +104,7 @@ if (manifest) {
 
 // ---- The water's nine pictures, and nothing referenced that is not there.
 for (var b = 0; b <= 8; b++) if (!fs.existsSync(path.join(ROOT, 'bg', b + '.jpg'))) fail('bg/' + b + '.jpg is missing');
+if (!fs.existsSync(path.join(ROOT, 'bg', 'surface.jpg'))) fail('bg/surface.jpg is missing');
 
 // ---- ES5, as Glasshouse's launcher guide asks.
 var gh = process.env.GLASSHOUSE || path.join(ROOT, '..', 'glasshouse');

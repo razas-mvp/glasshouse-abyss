@@ -33,7 +33,7 @@ same as the dashboard's), and English otherwise.
 
 When the TV comes on, with or without Quick Start, the view starts at the
 surface (moonlit at night) and sinks to the hour's depth before the tabs and
-bubbles come in. Any key arrives at once.
+bubbles come in. An arrow, OK or Back arrives at once.
 
 ![Abyss on an LG C2 in the afternoon, 468 m down in the twilight zone](preview.png)
 
@@ -56,10 +56,15 @@ bubbles come in. Any key arrives at once.
 - The button at the end of the tab bar opens Launcher settings: press right
   past the last tab and OK, or point at it. The coloured buttons are left to
   Glasshouse and whatever you map them to. Left and right switch between its
-  two tabs: **Scene** (passing sea life, rare visitors, the dive when the TV
-  turns on, the sea floor, the weather in the water, the pointer's trail and
-  the depth gauge) and **Status** (the weather bubble and the remote battery
-  bubble beside the date). Up to seven switches show at once; more scroll.
+  two tabs: **Scene** (the depth, passing sea life, rare visitors, the dive
+  when the TV turns on, the sea floor, the weather in the water, the
+  pointer's trail and the depth gauge) and **Status** (the clock, the weather
+  bubble and the remote battery bubble beside the date). OK flips a switch;
+  on **Depth** and **Clock** it moves on to the next choice. Depth follows the
+  clock, or stays in the sunlit, twilight or midnight zone or on the sea
+  floor all day. Clock is Automatic (12 or 24 hours, as the TV's language
+  writes the time), 12-hour or 24-hour. Up to seven rows show at once; more
+  scroll.
   They are kept on the TV, and are the same ones the dashboard shows under
   Home → Home customisation → Launcher settings: a change on either side
   shows on the other.
@@ -104,7 +109,8 @@ changed under Home → Home customisation.
   uncommitted changes or an existing tag for the version.
 - `bg/` holds nine stages of the water, surface (0) to deep (8), rendered from
   `tools/background.glsl` by `tools/render-backgrounds.js` (needs
-  playwright-core, ffmpeg and cjpeg).
+  playwright-core, ffmpeg and cjpeg), and `surface.jpg`, the
+  surface that the dive starts from.
 - `tools/preview.js [hour] [out.png] [keys…]` serves Abyss with a
   stand-in `window.Glasshouse` and photographs it. `WEATHER=rainy` and
   `DAY=2026-12-24` set the weather and the date (for the moon), a key
