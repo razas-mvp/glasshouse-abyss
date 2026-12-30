@@ -1,8 +1,7 @@
 // Renders the depth stages of the background to bg/0.jpg ... bg/8.jpg, evenly
 // spaced from just under the surface (0) to the midnight zone (8).
 // The first two, which show the surface, are 12.5 and 20 hundredths of a screen
-// further down than bg/surface.jpg, the picture the dive starts from: the dive slides
-// that one up by as much (SINKS in index.html). Names as arguments render only those.
+// down from it (DOWN). Names as arguments render only those.
 // Needs playwright-core and a Chromium it can launch (npx playwright install chromium,
 // or CHROME), and ffmpeg and cjpeg to encode: full-colour JPEG (no chroma subsampling)
 // keeps the dark gradients free of blocks.
@@ -24,7 +23,6 @@ const STAGES = 9, DOWN = [.125, .2], only = process.argv.slice(2);
     execSync('ffmpeg -loglevel error -y -i "' + tmp + '" -f image2pipe -vcodec ppm - | cjpeg -quality 90 -sample 1x1 -optimize > "' + out + '"');
     console.log('bg/' + name + '.jpg', fs.statSync(out).size);
   }
-  await render('surface', 0, 0);
   for (let i = 0; i < STAGES; i++) await render(String(i), i / (STAGES - 1), DOWN[i] || 0);
   fs.unlinkSync(tmp);
   await b.close();

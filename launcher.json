@@ -1,6 +1,6 @@
 {
   "manifest": 1,
-  "version": "1.2.2",
+  "version": "1.3.0",
   "author": "razas-mvp",
   "license": "MIT",
   "main": "index.html",
@@ -13,7 +13,7 @@
     "en": "Abyss"
   },
   "description": {
-    "en": "Apps and inputs as bubbles in the deep sea. The water follows the clock: near the sunlit surface at noon, down into the midnight zone at midnight, with glowing jellyfish, the weather overhead and moonlight at night."
+    "en": "Apps and inputs as bubbles in the deep sea. The water follows the clock: near the sunlit surface at noon, down into the midnight zone at midnight, with glowing jellyfish, passing sea life and moonlight at night."
   },
   "settings": [
     {
@@ -151,29 +151,6 @@
             "tr": "Gece yarısı bölgesi",
             "vi": "Vùng nửa đêm"
           }
-        },
-        {
-          "value": "floor",
-          "label": {
-            "en": "Sea floor",
-            "ar": "قاع البحر",
-            "cs": "Mořské dno",
-            "de": "Meeresboden",
-            "es": "Fondo marino",
-            "fi": "Merenpohja",
-            "fr": "Fond marin",
-            "hu": "Tengerfenék",
-            "it": "Fondale marino",
-            "lt": "Jūros dugnas",
-            "pl": "Dno morskie",
-            "pt-br": "Fundo do mar",
-            "pt": "Fundo do mar",
-            "ru": "Морское дно",
-            "sr": "Morsko dno",
-            "sv": "Havsbotten",
-            "tr": "Deniz tabanı",
-            "vi": "Đáy biển"
-          }
         }
       ],
       "default": "clock"
@@ -265,141 +242,6 @@
         "sv": "Manta, delfiner, val och sifonofor.",
         "tr": "Manta vatozu, yunuslar, balina ve sifonofor.",
         "vi": "Cá đuối manta, cá heo, cá voi và sứa ống."
-      },
-      "default": true
-    },
-    {
-      "key": "dive",
-      "type": "toggle",
-      "label": {
-        "en": "Dive when the TV turns on",
-        "ar": "الغوص عند تشغيل التلفزيون",
-        "cs": "Ponor po zapnutí televize",
-        "de": "Abtauchen beim Einschalten",
-        "es": "Inmersión al encender la TV",
-        "fi": "Sukellus, kun TV käynnistyy",
-        "fr": "Plongée à l’allumage",
-        "hu": "Merülés a TV bekapcsolásakor",
-        "it": "Immersione all’accensione della TV",
-        "lt": "Nėrimas įjungus televizorių",
-        "pl": "Nurkowanie po włączeniu telewizora",
-        "pt-br": "Mergulho ao ligar a TV",
-        "pt": "Mergulho ao ligar o televisor",
-        "ru": "Погружение при включении телевизора",
-        "sr": "Zaron kada se TV uključi",
-        "sv": "Dyk när tv:n slås på",
-        "tr": "TV açılınca dalış",
-        "vi": "Lặn khi bật TV"
-      },
-      "help": {
-        "en": "Start at the surface and sink to the hour’s depth.",
-        "ar": "يبدأ من السطح ويهبط إلى عمق الساعة.",
-        "cs": "Začne u hladiny a klesne do hloubky podle hodiny.",
-        "de": "Beginnt an der Oberfläche und sinkt auf die Tiefe der Stunde.",
-        "es": "Empieza en la superficie y baja a la profundidad de la hora.",
-        "fi": "Alkaa pinnalta ja vajoaa tunnin syvyyteen.",
-        "fr": "Part de la surface et descend à la profondeur de l’heure.",
-        "hu": "A felszínről indul, és az órának megfelelő mélységig süllyed.",
-        "it": "Parte dalla superficie e scende alla profondità dell’ora.",
-        "lt": "Prasideda paviršiuje ir leidžiasi į valandos gylį.",
-        "pl": "Zaczyna przy powierzchni i opada na głębokość danej godziny.",
-        "pt-br": "Começa na superfície e desce até a profundidade da hora.",
-        "pt": "Começa à superfície e desce à profundidade da hora.",
-        "ru": "Начинается у поверхности и опускается на глубину текущего часа.",
-        "sr": "Počinje na površini i tone do dubine koja odgovara satu.",
-        "sv": "Börjar vid ytan och sjunker till timmens djup.",
-        "tr": "Yüzeyde başlar ve saatin derinliğine iner.",
-        "vi": "Bắt đầu ở mặt nước và chìm xuống độ sâu theo giờ."
-      },
-      "default": true
-    },
-    {
-      "key": "floor",
-      "type": "toggle",
-      "label": {
-        "en": "Sea floor",
-        "ar": "قاع البحر",
-        "cs": "Mořské dno",
-        "de": "Meeresboden",
-        "es": "Fondo marino",
-        "fi": "Merenpohja",
-        "fr": "Fond marin",
-        "hu": "Tengerfenék",
-        "it": "Fondale marino",
-        "lt": "Jūros dugnas",
-        "pl": "Dno morskie",
-        "pt-br": "Fundo do mar",
-        "pt": "Fundo do mar",
-        "ru": "Морское дно",
-        "sr": "Morsko dno",
-        "sv": "Havsbotten",
-        "tr": "Deniz tabanı",
-        "vi": "Đáy biển"
-      },
-      "help": {
-        "en": "Rises into view around midnight.",
-        "ar": "يظهر قرابة منتصف الليل.",
-        "cs": "Objeví se kolem půlnoci.",
-        "de": "Taucht gegen Mitternacht auf.",
-        "es": "Aparece hacia la medianoche.",
-        "fi": "Nousee näkyviin keskiyön tienoilla.",
-        "fr": "Apparaît vers minuit.",
-        "hu": "Éjfél körül tűnik fel.",
-        "it": "Compare verso mezzanotte.",
-        "lt": "Iškyla apie vidurnaktį.",
-        "pl": "Pojawia się około północy.",
-        "pt-br": "Aparece por volta da meia-noite.",
-        "pt": "Surge por volta da meia-noite.",
-        "ru": "Появляется около полуночи.",
-        "sr": "Pojavljuje se oko ponoći.",
-        "sv": "Kommer fram runt midnatt.",
-        "tr": "Gece yarısına doğru görünür.",
-        "vi": "Hiện ra vào khoảng nửa đêm."
-      },
-      "default": true
-    },
-    {
-      "key": "weather",
-      "type": "toggle",
-      "label": {
-        "en": "Weather above",
-        "ar": "الطقس في الأعلى",
-        "cs": "Počasí nad hladinou",
-        "de": "Wetter über Wasser",
-        "es": "Tiempo en la superficie",
-        "fi": "Sää pinnalla",
-        "fr": "Météo en surface",
-        "hu": "Időjárás a felszínen",
-        "it": "Meteo in superficie",
-        "lt": "Orai viršuje",
-        "pl": "Pogoda nad wodą",
-        "pt-br": "Clima na superfície",
-        "pt": "Tempo à superfície",
-        "ru": "Погода над водой",
-        "sr": "Vreme iznad",
-        "sv": "Väder ovanför",
-        "tr": "Yukarıdaki hava durumu",
-        "vi": "Thời tiết phía trên"
-      },
-      "help": {
-        "en": "Cloud, rain and lightning near the surface.",
-        "ar": "غيوم ومطر وبرق قرب السطح.",
-        "cs": "Mraky, déšť a blesky u hladiny.",
-        "de": "Wolken, Regen und Blitze nahe der Oberfläche.",
-        "es": "Nubes, lluvia y relámpagos cerca de la superficie.",
-        "fi": "Pilviä, sadetta ja salamoita lähellä pintaa.",
-        "fr": "Nuages, pluie et éclairs près de la surface.",
-        "hu": "Felhők, eső és villámok a felszín közelében.",
-        "it": "Nuvole, pioggia e fulmini vicino alla superficie.",
-        "lt": "Debesys, lietus ir žaibai prie paviršiaus.",
-        "pl": "Chmury, deszcz i błyskawice przy powierzchni.",
-        "pt-br": "Nuvens, chuva e raios perto da superfície.",
-        "pt": "Nuvens, chuva e relâmpagos junto à superfície.",
-        "ru": "Облака, дождь и молнии у поверхности.",
-        "sr": "Oblaci, kiša i munje blizu površine.",
-        "sv": "Moln, regn och blixtar nära ytan.",
-        "tr": "Yüzeye yakın bulut, yağmur ve şimşek.",
-        "vi": "Mây, mưa và sấm chớp gần mặt nước."
       },
       "default": true
     },

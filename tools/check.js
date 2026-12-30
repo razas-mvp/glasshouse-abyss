@@ -104,7 +104,6 @@ if (manifest) {
 
 // ---- The water's nine pictures, and nothing referenced that is not there.
 for (var b = 0; b <= 8; b++) if (!fs.existsSync(path.join(ROOT, 'bg', b + '.jpg'))) fail('bg/' + b + '.jpg is missing');
-if (!fs.existsSync(path.join(ROOT, 'bg', 'surface.jpg'))) fail('bg/surface.jpg is missing');
 
 // ---- ES5, as Glasshouse's launcher guide asks.
 var gh = process.env.GLASSHOUSE || path.join(ROOT, '..', 'glasshouse');

@@ -2,7 +2,7 @@
 // midnight zone. There is no sea floor: the view sinks through open water, the
 // light from above fading as it goes, and every term changes smoothly with depth.
 uniform float uDepth;
-// How far the view has gone down past the surface's own picture, in screens.
+// How far the view has gone down from just under the surface, in screens.
 uniform float uDown;
 float bokeh(vec2 P, float cell, float r, float seed, float density, out vec3 tint){
   vec2 g=P/cell, id=floor(g), f=fract(g)-.5; float acc=0.; tint=vec3(0);

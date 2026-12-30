@@ -11,28 +11,11 @@
 html,body{width:100%;height:100%}
 body{overflow:hidden;background:#01060c;color:#fff;font-family:Outfit,sans-serif;-webkit-user-select:none}
 .bg{position:absolute;left:0;top:0;width:100%;height:100%;background:center/cover no-repeat;opacity:0;-webkit-transition:opacity 2s;transition:opacity 2s}
-/* The cloud's tint, painted into the water picture it lies on (cloud()). */
-.bg i{display:none;position:absolute;left:0;top:0;width:100%;height:100%;background:0 0/100% 100% no-repeat}
+/* The moon's wide glow, painted into the water picture it lies on (moonBack()):
+   1300 of 1920 across, its middle just above the top edge, so only its lower part is on the screen. */
+.bg b{display:none;position:absolute;left:2.604%;top:0;width:67.708%;height:57.407%;background:0 100%/100% 209.677% no-repeat}
 #sea{position:absolute;left:0;top:0;width:100%;height:100%}
 .shade{text-shadow:0 .1vh .4vh rgba(0,22,34,.55),0 0 1.8vh rgba(0,22,34,.5)}
-
-/* Waking: the view starts at the surface and sinks to the hour's depth. The
-   picture of the surface runs on into open water below it, in the colours of
-   its own bottom row, and fades out softly, so no edge shows as it slides up.
-   The fade is on the inner box: painted once, and only moved during the dive. */
-#surface{position:absolute;left:0;top:0;width:100%;height:160vh;display:none;pointer-events:none}
-#surface div{position:absolute;left:0;top:0;width:100%;height:100%;
- background:linear-gradient(90deg,#041925 6%,#052433 19%,#083347 31%,#0a3b52 44%,#0a3b51 56%,#093a4f 69%,#09394e 81%,#09374b 94%);
- -webkit-mask-image:linear-gradient(180deg,#000 62.5%,rgba(0,0,0,.84) 71.9%,rgba(0,0,0,.5) 81.2%,rgba(0,0,0,.16) 90.6%,rgba(0,0,0,0) 100%)}
-#surface i{position:absolute;left:0;top:0;width:100%;height:62.5%;background:center/cover no-repeat;
- -webkit-mask-image:linear-gradient(180deg,#000 70%,rgba(0,0,0,.84) 77.5%,rgba(0,0,0,.5) 85%,rgba(0,0,0,.16) 92.5%,rgba(0,0,0,0) 100%)}
-#surface b{position:absolute;left:0;top:0;width:100%;height:100%;background:#01080f}
-/* The tabs, clock and bubbles wait until the view has arrived. */
-#clock{-webkit-transition:opacity .6s;transition:opacity .6s}
-body.diving #tabs,body.diving #clock,body.diving #bubbles,body.diving #name{opacity:0}
-/* Their own layers while diving, so moving them repaints nothing. */
-body.diving #surface{will-change:transform,opacity}
-
 
 #tabs{position:absolute;left:6vw;top:10.75vh;padding:.65vh;border-radius:4.1vh;white-space:nowrap;
  background:linear-gradient(180deg,rgba(170,240,255,.13),rgba(120,210,240,.05));
@@ -182,8 +165,8 @@ body.diving #surface{will-change:transform,opacity}
 #settings[dir=rtl] .row.pick{padding:.85vh 1.6vh}
 #settings[dir=rtl] .value{right:auto;left:1.8vh}
 /* The two tabs, centred, as in the bar at the top, and the rows below them.
-   The list is always seven rows tall, so the panel keeps one size whichever
-   tab is open; past seven the list scrolls with a thin bar of its own. */
+   The list is always five rows tall, so the panel keeps one size whichever
+   tab is open; past five the list scrolls with a thin bar of its own. */
 /* A bar of its own, outlined like the tab bar at the top, so it reads as tabs. */
 #ptabs{display:table;margin:0 auto 1.4vh;padding:.5vh;border-radius:3.5vh;white-space:nowrap;
  background:linear-gradient(180deg,rgba(170,240,255,.13),rgba(120,210,240,.05));
@@ -192,7 +175,7 @@ body.diving #surface{will-change:transform,opacity}
  padding:1vh 2.8vh;border-radius:3vh;margin:0}
 #ptabs button:hover,#ptabs button.on{color:#fff}
 /* The bar is drawn here rather than left to the browser, which may hide its own. */
-#rows{position:relative;overflow:hidden;height:57vh}
+#rows{position:relative;overflow:hidden;height:40.7vh}
 #rbar{position:absolute;right:1.3vh;width:.7vh;border-radius:.35vh;background:rgba(150,200,210,.12);display:none}
 #rbar i{position:absolute;left:0;width:100%;border-radius:.35vh;background:rgba(170,240,255,.5);
  -webkit-transition:top .2s;transition:top .2s}
@@ -206,10 +189,9 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
 <style id="accent"></style>
 </head>
 <body>
-<div class="bg" id="bgA"><i></i></div>
-<div class="bg" id="bgB"><i></i></div>
+<div class="bg" id="bgA"><b></b></div>
+<div class="bg" id="bgB"><b></b></div>
 <canvas id="sea"></canvas>
-<div id="surface"><div><i></i><b></b></div></div>
 <nav id="tabs"></nav>
 <div id="bubbles"></div>
 <div id="name" class="shade" dir="auto"></div>
@@ -231,27 +213,27 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   // translation. The settings panel's words are in WORDS, further down.
   var TEXT_KEYS = ['apps', 'inputs', 'live', 'home', 'sunlit', 'twilight', 'midnight', 'moveHide', 'moveShow', 'hidden',
     'empty', 'waiting', 'cannotOpen', 'haSilent', 'needs', 'batteryLow', 'low', 'scene', 'status', 'arrange',
-    'depthClock', 'depthFloor', 'clockAuto', 'clock12', 'clock24'];
+    'depthClock', 'clockAuto', 'clock12', 'clock24'];
   // TEXT>
   var TEXT = {
-    'en': ['Apps', 'Inputs', 'Live TV', 'Home', 'Sunlit zone', 'Twilight zone', 'Midnight zone', '▲ ▼ move · ◀ ▶ hide · OK place', '▲ ▼ move · ◀ ▶ show · OK place', 'Hidden · OK picks it up · Back when done', 'No apps or inputs to show yet', 'Waiting for Glasshouse', 'Could not open %s', 'Home Assistant did not respond', 'Abyss needs Glasshouse 0.184.0 or later', 'Remote battery low', 'Low', 'Scene', 'Status', 'OK picks it up · Back when done', 'Follow the clock', 'Sea floor', 'Automatic', '12-hour', '24-hour'],
-    'ar': ['التطبيقات', 'المداخل', 'البث المباشر', 'المنزل', 'المنطقة المضيئة', 'منطقة الشفق', 'منطقة منتصف الليل', '▲ ▼ نقل · ◀ ▶ إخفاء · OK وضع', '▲ ▼ نقل · ◀ ▶ إظهار · OK وضع', 'مخفية · OK لالتقاطها · رجوع للإنهاء', 'لا توجد تطبيقات أو مداخل لعرضها بعد', 'في انتظار Glasshouse', 'تعذّر فتح %s', 'لم يستجب Home Assistant', 'يتطلب Abyss إصدار Glasshouse 0.184.0 أو أحدث', 'بطارية جهاز التحكم منخفضة', 'منخفضة', 'المشهد', 'الحالة', 'OK لالتقاطها · رجوع للإنهاء', 'اتباع الساعة', 'قاع البحر', 'تلقائي', '12 ساعة', '24 ساعة'],
-    'cs': ['Aplikace', 'Vstupy', 'Živé vysílání', 'Domácnost', 'Prosvětlená zóna', 'Zóna soumraku', 'Půlnoční zóna', '▲ ▼ přesunout · ◀ ▶ skrýt · OK položit', '▲ ▼ přesunout · ◀ ▶ zobrazit · OK položit', 'Skryto · OK ji zvedne · Zpět pro dokončení', 'Zatím nejsou žádné aplikace ani vstupy', 'Čekání na Glasshouse', 'Nelze otevřít %s', 'Home Assistant neodpověděl', 'Abyss vyžaduje Glasshouse 0.184.0 nebo novější', 'Slabá baterie ovladače', 'Slabá', 'Scéna', 'Stav', 'OK ji zvedne · Zpět pro dokončení', 'Podle hodin', 'Mořské dno', 'Automaticky', '12hodinové', '24hodinové'],
-    'de': ['Apps', 'Eingänge', 'Live-TV', 'Zuhause', 'Lichtzone', 'Dämmerungszone', 'Mitternachtszone', '▲ ▼ verschieben · ◀ ▶ ausblenden · OK ablegen', '▲ ▼ verschieben · ◀ ▶ einblenden · OK ablegen', 'Ausgeblendet · OK nimmt sie auf · Zurück beendet', 'Noch keine Apps oder Eingänge', 'Warte auf Glasshouse', '%s ließ sich nicht öffnen', 'Home Assistant hat nicht geantwortet', 'Abyss braucht Glasshouse 0.184.0 oder neuer', 'Batterie der Fernbedienung schwach', 'Niedrig', 'Szene', 'Status', 'OK nimmt sie auf · Zurück beendet', 'Der Uhr folgen', 'Meeresboden', 'Automatisch', '12 Stunden', '24 Stunden'],
-    'es': ['Apps', 'Entradas', 'TV en directo', 'Hogar', 'Zona iluminada', 'Zona crepuscular', 'Zona de medianoche', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '▲ ▼ mover · ◀ ▶ mostrar · OK soltar', 'Oculta · OK la toma · Atrás para terminar', 'Aún no hay apps ni entradas', 'Esperando a Glasshouse', 'No se pudo abrir %s', 'Home Assistant no respondió', 'Abyss necesita Glasshouse 0.184.0 o posterior', 'Batería del mando baja', 'Baja', 'Escena', 'Estado', 'OK la toma · Atrás para terminar', 'Seguir el reloj', 'Fondo marino', 'Automático', '12 horas', '24 horas'],
-    'fi': ['Sovellukset', 'Tulot', 'Live TV', 'Koti', 'Valoisa vyöhyke', 'Hämärävyöhyke', 'Keskiyön vyöhyke', '▲ ▼ siirrä · ◀ ▶ piilota · OK laske', '▲ ▼ siirrä · ◀ ▶ näytä · OK laske', 'Piilotettu · OK nostaa sen · Takaisin lopettaa', 'Ei vielä sovelluksia tai tuloja', 'Odotetaan Glasshousea', 'Kohdetta %s ei voitu avata', 'Home Assistant ei vastannut', 'Abyss vaatii Glasshouse 0.184.0:n tai uudemman', 'Kaukosäätimen akku vähissä', 'Matala', 'Näkymä', 'Tila', 'OK nostaa sen · Takaisin lopettaa', 'Seuraa kelloa', 'Merenpohja', 'Automaattinen', '12 tuntia', '24 tuntia'],
-    'fr': ['Apps', 'Entrées', 'TV en direct', 'Maison', 'Zone éclairée', 'Zone crépusculaire', 'Zone de minuit', '▲ ▼ déplacer · ◀ ▶ masquer · OK poser', '▲ ▼ déplacer · ◀ ▶ afficher · OK poser', 'Masquée · OK la prend · Retour pour terminer', 'Aucune app ni entrée pour l’instant', 'En attente de Glasshouse', 'Impossible d’ouvrir %s', 'Home Assistant n’a pas répondu', 'Abyss nécessite Glasshouse 0.184.0 ou plus récent', 'Piles de la télécommande faibles', 'Faible', 'Scène', 'État', 'OK la prend · Retour pour terminer', 'Suivre l’horloge', 'Fond marin', 'Automatique', '12 heures', '24 heures'],
-    'hu': ['Alkalmazások', 'Bemenetek', 'Élő TV', 'Otthon', 'Napfényes zóna', 'Szürkületi zóna', 'Éjféli zóna', '▲ ▼ mozgatás · ◀ ▶ elrejtés · OK lerakás', '▲ ▼ mozgatás · ◀ ▶ megjelenítés · OK lerakás', 'Rejtett · OK felveszi · Vissza: kész', 'Még nincsenek alkalmazások vagy bemenetek', 'Várakozás a Glasshouse-ra', 'Nem sikerült megnyitni: %s', 'A Home Assistant nem válaszolt', 'Az Abyss-hez Glasshouse 0.184.0 vagy újabb kell', 'Gyenge a távirányító eleme', 'Alacsony', 'Jelenet', 'Állapot', 'OK felveszi · Vissza: kész', 'Az órát követi', 'Tengerfenék', 'Automatikus', '12 órás', '24 órás'],
-    'it': ['App', 'Ingressi', 'TV in diretta', 'Casa', 'Zona illuminata', 'Zona crepuscolare', 'Zona di mezzanotte', '▲ ▼ sposta · ◀ ▶ nascondi · OK posa', '▲ ▼ sposta · ◀ ▶ mostra · OK posa', 'Nascosta · OK la prende · Indietro per finire', 'Ancora nessuna app o ingresso', 'In attesa di Glasshouse', 'Impossibile aprire %s', 'Home Assistant non ha risposto', 'Abyss richiede Glasshouse 0.184.0 o successivo', 'Batteria del telecomando scarica', 'Bassa', 'Scena', 'Stato', 'OK la prende · Indietro per finire', 'Segue l’orologio', 'Fondale marino', 'Automatico', '12 ore', '24 ore'],
-    'lt': ['Programos', 'Įvestys', 'Tiesioginė TV', 'Namai', 'Saulėtoji zona', 'Prieblandos zona', 'Vidurnakčio zona', '▲ ▼ perkelti · ◀ ▶ slėpti · OK padėti', '▲ ▼ perkelti · ◀ ▶ rodyti · OK padėti', 'Paslėptas · OK paima · Atgal – baigti', 'Programų ar įvesčių dar nėra', 'Laukiama Glasshouse', 'Nepavyko atidaryti: %s', 'Home Assistant neatsakė', 'Abyss reikia Glasshouse 0.184.0 ar naujesnės', 'Senka pulto baterija', 'Žemas', 'Scena', 'Būsena', 'OK paima · Atgal – baigti', 'Pagal laikrodį', 'Jūros dugnas', 'Automatinis', '12 valandų', '24 valandos'],
-    'pl': ['Aplikacje', 'Wejścia', 'Telewizja na żywo', 'Dom', 'Strefa światła', 'Strefa zmierzchu', 'Strefa północy', '▲ ▼ przesuń · ◀ ▶ ukryj · OK odłóż', '▲ ▼ przesuń · ◀ ▶ pokaż · OK odłóż', 'Ukryta · OK ją podnosi · Wstecz kończy', 'Brak jeszcze aplikacji i wejść', 'Czekam na Glasshouse', 'Nie udało się otworzyć: %s', 'Home Assistant nie odpowiedział', 'Abyss wymaga Glasshouse 0.184.0 lub nowszego', 'Słaba bateria pilota', 'Niski', 'Scena', 'Stan', 'OK ją podnosi · Wstecz kończy', 'Według zegara', 'Dno morskie', 'Automatycznie', '12-godzinny', '24-godzinny'],
-    'pt-br': ['Apps', 'Entradas', 'TV ao vivo', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '▲ ▼ mover · ◀ ▶ mostrar · OK soltar', 'Oculta · OK pega · Voltar para terminar', 'Ainda não há apps nem entradas', 'Aguardando o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.184.0 ou mais recente', 'Bateria do controle fraca', 'Baixa', 'Cena', 'Status', 'OK pega · Voltar para terminar', 'Seguir o relógio', 'Fundo do mar', 'Automático', '12 horas', '24 horas'],
-    'pt': ['Aplicações', 'Entradas', 'TV em direto', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK pousar', '▲ ▼ mover · ◀ ▶ mostrar · OK pousar', 'Oculta · OK pega nela · Voltar para terminar', 'Ainda não há aplicações nem entradas', 'A aguardar o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.184.0 ou posterior', 'Bateria do comando fraca', 'Baixa', 'Cena', 'Estado', 'OK pega nela · Voltar para terminar', 'Seguir o relógio', 'Fundo do mar', 'Automático', '12 horas', '24 horas'],
-    'ru': ['Приложения', 'Входы', 'Телетрансляция', 'Дом', 'Освещённая зона', 'Сумеречная зона', 'Полуночная зона', '▲ ▼ двигать · ◀ ▶ скрыть · OK положить', '▲ ▼ двигать · ◀ ▶ показать · OK положить', 'Скрыто · OK берёт · Назад — готово', 'Пока нет приложений и входов', 'Ожидание Glasshouse', 'Не удалось открыть %s', 'Home Assistant не ответил', 'Для Abyss нужен Glasshouse 0.184.0 или новее', 'Батарея пульта разряжается', 'Низкий', 'Сцена', 'Состояние', 'OK берёт · Назад — готово', 'По часам', 'Морское дно', 'Автоматически', '12-часовой', '24-часовой'],
-    'sr': ['Aplikacije', 'Ulazi', 'TV uživo', 'Dom', 'Osunčana zona', 'Zona sumraka', 'Ponoćna zona', '▲ ▼ pomeri · ◀ ▶ sakrij · OK spusti', '▲ ▼ pomeri · ◀ ▶ prikaži · OK spusti', 'Skriveno · OK podiže · Nazad za kraj', 'Još nema aplikacija ni ulaza', 'Čeka se Glasshouse', 'Nije moguće otvoriti %s', 'Home Assistant nije odgovorio', 'Abyss zahteva Glasshouse 0.184.0 ili noviji', 'Baterija daljinskog je slaba', 'Slaba', 'Scena', 'Stanje', 'OK podiže · Nazad za kraj', 'Prati sat', 'Morsko dno', 'Automatski', '12 sati', '24 sata'],
-    'sv': ['Appar', 'Ingångar', 'Live-TV', 'Hemma', 'Solljuszonen', 'Skymningszonen', 'Midnattszonen', '▲ ▼ flytta · ◀ ▶ dölj · OK lägg ner', '▲ ▼ flytta · ◀ ▶ visa · OK lägg ner', 'Dold · OK lyfter den · Tillbaka när du är klar', 'Inga appar eller ingångar ännu', 'Väntar på Glasshouse', 'Kunde inte öppna %s', 'Home Assistant svarade inte', 'Abyss kräver Glasshouse 0.184.0 eller senare', 'Fjärrkontrollens batteri är svagt', 'Lågt', 'Scen', 'Status', 'OK lyfter den · Tillbaka när du är klar', 'Följ klockan', 'Havsbotten', 'Automatiskt', '12 timmar', '24 timmar'],
-    'tr': ['Uygulamalar', 'Girişler', 'Canlı TV', 'Ev', 'Güneşli bölge', 'Alacakaranlık bölgesi', 'Gece yarısı bölgesi', '▲ ▼ taşı · ◀ ▶ gizle · OK bırak', '▲ ▼ taşı · ◀ ▶ göster · OK bırak', 'Gizli · OK ile al · Geri ile bitir', 'Henüz uygulama veya giriş yok', 'Glasshouse bekleniyor', '%s açılamadı', 'Home Assistant yanıt vermedi', 'Abyss için Glasshouse 0.184.0 veya üstü gerekir', 'Kumanda pili zayıf', 'Düşük', 'Sahne', 'Durum', 'OK ile al · Geri ile bitir', 'Saati izle', 'Deniz tabanı', 'Otomatik', '12 saat', '24 saat'],
-    'vi': ['Ứng dụng', 'Đầu vào', 'TV trực tiếp', 'Nhà', 'Vùng nắng', 'Vùng chạng vạng', 'Vùng nửa đêm', '▲ ▼ di chuyển · ◀ ▶ ẩn · OK đặt', '▲ ▼ di chuyển · ◀ ▶ hiện · OK đặt', 'Đã ẩn · OK để nhấc lên · Quay lại để xong', 'Chưa có ứng dụng hay đầu vào nào', 'Đang chờ Glasshouse', 'Không mở được %s', 'Home Assistant không phản hồi', 'Abyss cần Glasshouse 0.184.0 trở lên', 'Pin điều khiển yếu', 'Yếu', 'Cảnh', 'Trạng thái', 'OK để nhấc lên · Quay lại để xong', 'Theo đồng hồ', 'Đáy biển', 'Tự động', '12 giờ', '24 giờ']
+    'en': ['Apps', 'Inputs', 'Live TV', 'Home', 'Sunlit zone', 'Twilight zone', 'Midnight zone', '▲ ▼ move · ◀ ▶ hide · OK place', '▲ ▼ move · ◀ ▶ show · OK place', 'Hidden · OK picks it up · Back when done', 'No apps or inputs to show yet', 'Waiting for Glasshouse', 'Could not open %s', 'Home Assistant did not respond', 'Abyss needs Glasshouse 0.184.0 or later', 'Remote battery low', 'Low', 'Scene', 'Status', 'OK picks it up · Back when done', 'Follow the clock', 'Automatic', '12-hour', '24-hour'],
+    'ar': ['التطبيقات', 'المداخل', 'البث المباشر', 'المنزل', 'المنطقة المضيئة', 'منطقة الشفق', 'منطقة منتصف الليل', '▲ ▼ نقل · ◀ ▶ إخفاء · OK وضع', '▲ ▼ نقل · ◀ ▶ إظهار · OK وضع', 'مخفية · OK لالتقاطها · رجوع للإنهاء', 'لا توجد تطبيقات أو مداخل لعرضها بعد', 'في انتظار Glasshouse', 'تعذّر فتح %s', 'لم يستجب Home Assistant', 'يتطلب Abyss إصدار Glasshouse 0.184.0 أو أحدث', 'بطارية جهاز التحكم منخفضة', 'منخفضة', 'المشهد', 'الحالة', 'OK لالتقاطها · رجوع للإنهاء', 'اتباع الساعة', 'تلقائي', '12 ساعة', '24 ساعة'],
+    'cs': ['Aplikace', 'Vstupy', 'Živé vysílání', 'Domácnost', 'Prosvětlená zóna', 'Zóna soumraku', 'Půlnoční zóna', '▲ ▼ přesunout · ◀ ▶ skrýt · OK položit', '▲ ▼ přesunout · ◀ ▶ zobrazit · OK položit', 'Skryto · OK ji zvedne · Zpět pro dokončení', 'Zatím nejsou žádné aplikace ani vstupy', 'Čekání na Glasshouse', 'Nelze otevřít %s', 'Home Assistant neodpověděl', 'Abyss vyžaduje Glasshouse 0.184.0 nebo novější', 'Slabá baterie ovladače', 'Slabá', 'Scéna', 'Stav', 'OK ji zvedne · Zpět pro dokončení', 'Podle hodin', 'Automaticky', '12hodinové', '24hodinové'],
+    'de': ['Apps', 'Eingänge', 'Live-TV', 'Zuhause', 'Lichtzone', 'Dämmerungszone', 'Mitternachtszone', '▲ ▼ verschieben · ◀ ▶ ausblenden · OK ablegen', '▲ ▼ verschieben · ◀ ▶ einblenden · OK ablegen', 'Ausgeblendet · OK nimmt sie auf · Zurück beendet', 'Noch keine Apps oder Eingänge', 'Warte auf Glasshouse', '%s ließ sich nicht öffnen', 'Home Assistant hat nicht geantwortet', 'Abyss braucht Glasshouse 0.184.0 oder neuer', 'Batterie der Fernbedienung schwach', 'Niedrig', 'Szene', 'Status', 'OK nimmt sie auf · Zurück beendet', 'Der Uhr folgen', 'Automatisch', '12 Stunden', '24 Stunden'],
+    'es': ['Apps', 'Entradas', 'TV en directo', 'Hogar', 'Zona iluminada', 'Zona crepuscular', 'Zona de medianoche', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '▲ ▼ mover · ◀ ▶ mostrar · OK soltar', 'Oculta · OK la toma · Atrás para terminar', 'Aún no hay apps ni entradas', 'Esperando a Glasshouse', 'No se pudo abrir %s', 'Home Assistant no respondió', 'Abyss necesita Glasshouse 0.184.0 o posterior', 'Batería del mando baja', 'Baja', 'Escena', 'Estado', 'OK la toma · Atrás para terminar', 'Seguir el reloj', 'Automático', '12 horas', '24 horas'],
+    'fi': ['Sovellukset', 'Tulot', 'Live TV', 'Koti', 'Valoisa vyöhyke', 'Hämärävyöhyke', 'Keskiyön vyöhyke', '▲ ▼ siirrä · ◀ ▶ piilota · OK laske', '▲ ▼ siirrä · ◀ ▶ näytä · OK laske', 'Piilotettu · OK nostaa sen · Takaisin lopettaa', 'Ei vielä sovelluksia tai tuloja', 'Odotetaan Glasshousea', 'Kohdetta %s ei voitu avata', 'Home Assistant ei vastannut', 'Abyss vaatii Glasshouse 0.184.0:n tai uudemman', 'Kaukosäätimen akku vähissä', 'Matala', 'Näkymä', 'Tila', 'OK nostaa sen · Takaisin lopettaa', 'Seuraa kelloa', 'Automaattinen', '12 tuntia', '24 tuntia'],
+    'fr': ['Apps', 'Entrées', 'TV en direct', 'Maison', 'Zone éclairée', 'Zone crépusculaire', 'Zone de minuit', '▲ ▼ déplacer · ◀ ▶ masquer · OK poser', '▲ ▼ déplacer · ◀ ▶ afficher · OK poser', 'Masquée · OK la prend · Retour pour terminer', 'Aucune app ni entrée pour l’instant', 'En attente de Glasshouse', 'Impossible d’ouvrir %s', 'Home Assistant n’a pas répondu', 'Abyss nécessite Glasshouse 0.184.0 ou plus récent', 'Piles de la télécommande faibles', 'Faible', 'Scène', 'État', 'OK la prend · Retour pour terminer', 'Suivre l’horloge', 'Automatique', '12 heures', '24 heures'],
+    'hu': ['Alkalmazások', 'Bemenetek', 'Élő TV', 'Otthon', 'Napfényes zóna', 'Szürkületi zóna', 'Éjféli zóna', '▲ ▼ mozgatás · ◀ ▶ elrejtés · OK lerakás', '▲ ▼ mozgatás · ◀ ▶ megjelenítés · OK lerakás', 'Rejtett · OK felveszi · Vissza: kész', 'Még nincsenek alkalmazások vagy bemenetek', 'Várakozás a Glasshouse-ra', 'Nem sikerült megnyitni: %s', 'A Home Assistant nem válaszolt', 'Az Abyss-hez Glasshouse 0.184.0 vagy újabb kell', 'Gyenge a távirányító eleme', 'Alacsony', 'Jelenet', 'Állapot', 'OK felveszi · Vissza: kész', 'Az órát követi', 'Automatikus', '12 órás', '24 órás'],
+    'it': ['App', 'Ingressi', 'TV in diretta', 'Casa', 'Zona illuminata', 'Zona crepuscolare', 'Zona di mezzanotte', '▲ ▼ sposta · ◀ ▶ nascondi · OK posa', '▲ ▼ sposta · ◀ ▶ mostra · OK posa', 'Nascosta · OK la prende · Indietro per finire', 'Ancora nessuna app o ingresso', 'In attesa di Glasshouse', 'Impossibile aprire %s', 'Home Assistant non ha risposto', 'Abyss richiede Glasshouse 0.184.0 o successivo', 'Batteria del telecomando scarica', 'Bassa', 'Scena', 'Stato', 'OK la prende · Indietro per finire', 'Segue l’orologio', 'Automatico', '12 ore', '24 ore'],
+    'lt': ['Programos', 'Įvestys', 'Tiesioginė TV', 'Namai', 'Saulėtoji zona', 'Prieblandos zona', 'Vidurnakčio zona', '▲ ▼ perkelti · ◀ ▶ slėpti · OK padėti', '▲ ▼ perkelti · ◀ ▶ rodyti · OK padėti', 'Paslėptas · OK paima · Atgal – baigti', 'Programų ar įvesčių dar nėra', 'Laukiama Glasshouse', 'Nepavyko atidaryti: %s', 'Home Assistant neatsakė', 'Abyss reikia Glasshouse 0.184.0 ar naujesnės', 'Senka pulto baterija', 'Žemas', 'Scena', 'Būsena', 'OK paima · Atgal – baigti', 'Pagal laikrodį', 'Automatinis', '12 valandų', '24 valandos'],
+    'pl': ['Aplikacje', 'Wejścia', 'Telewizja na żywo', 'Dom', 'Strefa światła', 'Strefa zmierzchu', 'Strefa północy', '▲ ▼ przesuń · ◀ ▶ ukryj · OK odłóż', '▲ ▼ przesuń · ◀ ▶ pokaż · OK odłóż', 'Ukryta · OK ją podnosi · Wstecz kończy', 'Brak jeszcze aplikacji i wejść', 'Czekam na Glasshouse', 'Nie udało się otworzyć: %s', 'Home Assistant nie odpowiedział', 'Abyss wymaga Glasshouse 0.184.0 lub nowszego', 'Słaba bateria pilota', 'Niski', 'Scena', 'Stan', 'OK ją podnosi · Wstecz kończy', 'Według zegara', 'Automatycznie', '12-godzinny', '24-godzinny'],
+    'pt-br': ['Apps', 'Entradas', 'TV ao vivo', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK soltar', '▲ ▼ mover · ◀ ▶ mostrar · OK soltar', 'Oculta · OK pega · Voltar para terminar', 'Ainda não há apps nem entradas', 'Aguardando o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.184.0 ou mais recente', 'Bateria do controle fraca', 'Baixa', 'Cena', 'Status', 'OK pega · Voltar para terminar', 'Seguir o relógio', 'Automático', '12 horas', '24 horas'],
+    'pt': ['Aplicações', 'Entradas', 'TV em direto', 'Casa', 'Zona iluminada', 'Zona crepuscular', 'Zona da meia-noite', '▲ ▼ mover · ◀ ▶ ocultar · OK pousar', '▲ ▼ mover · ◀ ▶ mostrar · OK pousar', 'Oculta · OK pega nela · Voltar para terminar', 'Ainda não há aplicações nem entradas', 'A aguardar o Glasshouse', 'Não foi possível abrir %s', 'O Home Assistant não respondeu', 'O Abyss precisa do Glasshouse 0.184.0 ou posterior', 'Bateria do comando fraca', 'Baixa', 'Cena', 'Estado', 'OK pega nela · Voltar para terminar', 'Seguir o relógio', 'Automático', '12 horas', '24 horas'],
+    'ru': ['Приложения', 'Входы', 'Телетрансляция', 'Дом', 'Освещённая зона', 'Сумеречная зона', 'Полуночная зона', '▲ ▼ двигать · ◀ ▶ скрыть · OK положить', '▲ ▼ двигать · ◀ ▶ показать · OK положить', 'Скрыто · OK берёт · Назад — готово', 'Пока нет приложений и входов', 'Ожидание Glasshouse', 'Не удалось открыть %s', 'Home Assistant не ответил', 'Для Abyss нужен Glasshouse 0.184.0 или новее', 'Батарея пульта разряжается', 'Низкий', 'Сцена', 'Состояние', 'OK берёт · Назад — готово', 'По часам', 'Автоматически', '12-часовой', '24-часовой'],
+    'sr': ['Aplikacije', 'Ulazi', 'TV uživo', 'Dom', 'Osunčana zona', 'Zona sumraka', 'Ponoćna zona', '▲ ▼ pomeri · ◀ ▶ sakrij · OK spusti', '▲ ▼ pomeri · ◀ ▶ prikaži · OK spusti', 'Skriveno · OK podiže · Nazad za kraj', 'Još nema aplikacija ni ulaza', 'Čeka se Glasshouse', 'Nije moguće otvoriti %s', 'Home Assistant nije odgovorio', 'Abyss zahteva Glasshouse 0.184.0 ili noviji', 'Baterija daljinskog je slaba', 'Slaba', 'Scena', 'Stanje', 'OK podiže · Nazad za kraj', 'Prati sat', 'Automatski', '12 sati', '24 sata'],
+    'sv': ['Appar', 'Ingångar', 'Live-TV', 'Hemma', 'Solljuszonen', 'Skymningszonen', 'Midnattszonen', '▲ ▼ flytta · ◀ ▶ dölj · OK lägg ner', '▲ ▼ flytta · ◀ ▶ visa · OK lägg ner', 'Dold · OK lyfter den · Tillbaka när du är klar', 'Inga appar eller ingångar ännu', 'Väntar på Glasshouse', 'Kunde inte öppna %s', 'Home Assistant svarade inte', 'Abyss kräver Glasshouse 0.184.0 eller senare', 'Fjärrkontrollens batteri är svagt', 'Lågt', 'Scen', 'Status', 'OK lyfter den · Tillbaka när du är klar', 'Följ klockan', 'Automatiskt', '12 timmar', '24 timmar'],
+    'tr': ['Uygulamalar', 'Girişler', 'Canlı TV', 'Ev', 'Güneşli bölge', 'Alacakaranlık bölgesi', 'Gece yarısı bölgesi', '▲ ▼ taşı · ◀ ▶ gizle · OK bırak', '▲ ▼ taşı · ◀ ▶ göster · OK bırak', 'Gizli · OK ile al · Geri ile bitir', 'Henüz uygulama veya giriş yok', 'Glasshouse bekleniyor', '%s açılamadı', 'Home Assistant yanıt vermedi', 'Abyss için Glasshouse 0.184.0 veya üstü gerekir', 'Kumanda pili zayıf', 'Düşük', 'Sahne', 'Durum', 'OK ile al · Geri ile bitir', 'Saati izle', 'Otomatik', '12 saat', '24 saat'],
+    'vi': ['Ứng dụng', 'Đầu vào', 'TV trực tiếp', 'Nhà', 'Vùng nắng', 'Vùng chạng vạng', 'Vùng nửa đêm', '▲ ▼ di chuyển · ◀ ▶ ẩn · OK đặt', '▲ ▼ di chuyển · ◀ ▶ hiện · OK đặt', 'Đã ẩn · OK để nhấc lên · Quay lại để xong', 'Chưa có ứng dụng hay đầu vào nào', 'Đang chờ Glasshouse', 'Không mở được %s', 'Home Assistant không phản hồi', 'Abyss cần Glasshouse 0.184.0 trở lên', 'Pin điều khiển yếu', 'Yếu', 'Cảnh', 'Trạng thái', 'OK để nhấc lên · Quay lại để xong', 'Theo đồng hồ', 'Tự động', '12 giờ', '24 giờ']
   };
   // <TEXT
   function inLang(table, code) { return table[code] || table[code.split('-')[0]] || null; }
@@ -406,8 +388,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   function metresAt(d) { return SHALLOWEST + (DEEPEST - SHALLOWEST) * d; }
   function gaugeAt(metres) { return (metres - SHALLOWEST) / (DEEPEST - SHALLOWEST); }
   // Or one depth all day, chosen in Launcher settings: the middle of the
-  // twilight and midnight zones, or the bottom, where the sea floor shows.
-  var FIXED = { sunlit: 0, twilight: gaugeAt(600), midnight: gaugeAt(1200), floor: 1 };
+  // twilight or the midnight zone.
+  var FIXED = { sunlit: 0, twilight: gaugeAt(600), midnight: gaugeAt(1200) };
   function fixed() { return FIXED.hasOwnProperty(prefs.depth) ? FIXED[prefs.depth] : -1; }
   function sceneDepth(hour) { return fixed() < 0 ? depthAt(hour) : fixed(); }
   // Nine pictures of the water, evenly spaced from the surface (0) to the deep (8).
@@ -477,9 +459,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     glareTo = 1 - smooth(.15, .6, depth);
     seaTime = now;
     moonGlow = moonAt(now, hour);
-    skyLook();
-    // While diving, the dive moves the reading down to this depth.
-    if (!dive) readout(depth);
+    moonBack();
+    readout(depth);
     jellyLook();
   }
   // The depth, the zone and the gauge's arrow.
@@ -541,20 +522,12 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     var c = owner[name];
     keep(c, function (b) { if (owner[name] === c) owner[name] = b; else b.close(); });
   }
-  // Grey cloud over the surface, which dulls the light in the water, and the
-  // glare darkening the water behind the clock and gauge in bright, shallow
-  // water. Painted once, small, and stretched: as layers of their own,
-  // full-screen CSS gradients, the browser painted them again every time the
-  // page came back in front, and on a C2 that was most of the stutter after
-  // leaving an app. The cloud is part of the water pictures under the canvas,
-  // so it costs nothing while the weather stays the same; the glare lies over
-  // the jellyfish, so it is drawn in each frame. Their opacities ease towards
-  // skyTo and glareTo, over 4 s and 2 s.
-  var SKY = sprite(4, 270, function (c) {
-    var g = c.createLinearGradient(0, 0, 0, 270);
-    g.addColorStop(0, 'rgba(52,66,74,.62)'); g.addColorStop(.45, 'rgba(34,48,56,.4)'); g.addColorStop(1, 'rgba(14,26,34,.18)');
-    c.fillStyle = g; c.fillRect(0, 0, 4, 270);
-  });
+  // The glare darkening the water behind the clock and gauge in bright, shallow
+  // water. Painted once, small, and stretched: as a layer of its own, a
+  // full-screen CSS gradient, the browser painted it again every time the page
+  // came back in front, which on a C2 was part of the stutter after leaving an
+  // app. It lies over the jellyfish, so it is drawn in each frame. Its opacity
+  // eases towards glareTo, over 2 s.
   // Two soft ellipses, radial gradients stretched from a circle, over the right 62%.
   var GLARE = sprite(298, 270, function (c) {
     function ellipse(x, y, rx, ry, a) {
@@ -570,24 +543,9 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   // Where the glare is not empty, in its own pixels: a wide strip along the top
   // and the right side under it, about half of the picture. Only they are drawn.
   var GLARE_PARTS = [[86, 0, 212, 109], [184, 109, 114, 161]];
-  // The cloud's tint over both water pictures. Each change paints them again, so
-  // it goes in steps too small to see, and at once behind the surface before a dive.
-  var tints = [el('bgA').firstChild, el('bgB').firstChild], tintShown = 0;
-  tints.forEach(function (node) { node.style.backgroundImage = 'url(' + SKY.toDataURL() + ')'; });
-  function cloud() {
-    var a = Math.round(skyNow * 50) / 50;
-    if (a === tintShown) return;
-    tintShown = a;
-    tints.forEach(function (node) { node.style.opacity = a; node.style.display = a ? 'block' : 'none'; });
-  }
-  // seaDrop: how far down the dive holds the jellyfish, animals and sea floor
-  // (vh). They move inside the canvas, which stays put: moved itself, its top
-  // edge cut the moonlight off in a line that climbed the screen.
-  var skyTo = 0, skyNow = 0, glareTo = 0, glareNow = 0, seaDrop = 0;
+  var glareTo = 0, glareNow = 0;
   function ease(now, to, perSecond, dt) { return now < to ? Math.min(to, now + perSecond * dt) : Math.max(to, now - perSecond * dt); }
   function overlays(dt) {
-    skyNow = dive && !dive.on ? skyTo : ease(skyNow, skyTo, .25, dt);
-    cloud();
     glareNow = ease(glareNow, glareTo, .5, dt);
     if (glareNow > .005) {
       ctx.globalCompositeOperation = 'source-over';
@@ -655,8 +613,6 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     canvas.width = Math.round(1920 * scale);
     canvas.height = Math.round(1080 * scale);
     canvas.style.width = '100%'; canvas.style.height = '100%';
-    lightningFill = null;
-    floorArt = null;
     sprites();
     requestDraw();
   }
@@ -667,8 +623,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     var k = j.s * scale, pulse = Math.sin(beat + j.phase) * (1 - .45 * travel);
     var lenK = 1 - .22 * travel, spread = 1 + .4 * travel;
     var x = (j.x + Math.sin(t * .07 + j.phase) * 14) * scale;
-    // The far jellyfish rise clear of the sea floor while it is in view.
-    var y = (j.y + Math.sin(t * .1 + j.phase) * 22 - pulse * 6 + travel * 26 - floorUp * (j.s < .5 ? 190 : 40)) * scale;
+    var y = (j.y + Math.sin(t * .1 + j.phase) * 22 - pulse * 6 + travel * 26) * scale;
     // The halo is painted at full light, and dimmed by lit here.
     ctx.globalAlpha = j.alpha * lit;
     ctx.drawImage(j.halo, x - j.halo.width / 2, y - j.halo.height / 2);
@@ -747,9 +702,13 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       y: lane + (rnd() - .5) * 40, lane: lane, tilt: 0, vel: k[4], phase: rnd() * 6.28, members: [], trail: [], length: 0
     };
     v.big = { squid: 1.5, angler: 1.25, whale: 2.6, manta: 2.4 }[v.kind] || 1;
-    // How far above the sea floor it keeps: half its height, and more for those that trail.
-    v.clear = { school: 90, turtle: 110, squid: 70, angler: 80, whale: 150, manta: 130, dolphins: 110, siphonophore: 140 }[v.kind] || 90;
-    v.y = Math.min(v.y, seabed(v.x) - v.clear);
+    // How far it shows ahead of the point it is steered by, and how far behind:
+    // inView() goes by these.
+    v.reach = { school: 40, turtle: 90, squid: 170, angler: 115, whale: 340, manta: 260, dolphins: 120, siphonophore: 60 }[v.kind];
+    v.behind = v.kind === 'school' ? 350 : tail;
+    // The slow ones move a pixel or two between frames at 30 a second, too
+    // little to see as steps; the fast and the very large get every frame.
+    v.gap = v.kind === 'turtle' || v.kind === 'squid' || v.kind === 'angler' ? 30 : 0;
     var school = v.kind === 'school', count = school ? 46 : 0;
     for (var m = 0; m < count; m++) {
       // Distance behind the leader along its path, and to the side of it: a
@@ -774,6 +733,12 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     for (var s = steps; s >= 0; s--) v.trail.push({ x: v.x - dir * s * 2.5, y: v.y, tilt: 0, d: (steps - s) * 2.5 });
     v.length = steps * 2.5;
   }
+  // Whether any of it is on the screen. It starts and ends well outside, and
+  // out there it only swims on: nothing is drawn, at the scene's own frame rate.
+  function inView(v) {
+    var head = v.dir > 0 ? v.x : 1920 - v.x;
+    return head > -v.reach && head - v.behind < 1920 + v.reach;
+  }
   // Swims along a course that wanders gently up and down but keeps to the water
   // in view, turning smoothly rather than snapping.
   function steer(v, t, dt, speed, wander) {
@@ -783,9 +748,6 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     v.tilt += (want - v.tilt) * Math.min(1, dt * .6);
     v.x += v.dir * Math.cos(v.tilt) * speed * dt;
     v.y += Math.sin(v.tilt) * speed * dt;
-    // Never down into the sea floor: lifted clear of it, and heading up while it is near.
-    var lowest = seabed(v.x) - (v.clear || 80);
-    if (v.y > lowest) { v.y += (lowest - v.y) * Math.min(1, dt * 2.5); v.tilt += (-.2 - v.tilt) * Math.min(1, dt * 2); }
   }
   // Records the leader's path, so members can follow it in single file and the
   // school bends through a turn the way a real one does.
@@ -1287,7 +1249,9 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       record(v, v.speed * dt);
     }
     var x = v.x, y = v.y;
-    if (v.kind === 'school') {
+    if (!inView(v)) {
+      // Nothing to draw yet, or any more.
+    } else if (v.kind === 'school') {
       ctx.globalAlpha = .85;
       for (i = 0; i < v.members.length; i++) {
         m = v.members[i];
@@ -1330,94 +1294,9 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     }
     ctx.globalAlpha = 1;
   }
-  // ---- The weather above, as seen from below: Glasshouse's condition dulls
-  // the light under cloud, sends cloud shadows across it, rings the surface with
-  // raindrops and flashes with lightning. Only near the surface; deeper down
-  // the sea is the same whatever the weather.
-  // condition: overcast (0-1), cloud shadows, raindrops a second, lightning
-  var WEATHER = {
-    partlycloudy: [.12, 1, 0, 0], windy: [.08, 1, 0, 0], 'windy-variant': [.3, 1, 0, 0],
-    cloudy: [.6, 0, 0, 0], fog: [.75, 0, 0, 0], snowy: [.7, 0, 0, 0], exceptional: [.6, 0, 0, 0],
-    rainy: [.65, 0, 7, 0], 'snowy-rainy': [.7, 0, 5, 0], hail: [.75, 0, 10, 0], pouring: [.85, 0, 20, 0],
-    lightning: [.7, 0, 0, 1], 'lightning-rainy': [.8, 0, 12, 1]
-  };
-  var weatherNow = '', sky = [0, 0, 0, 0], ripples = [], rainDue = 0, flash = 0, nextFlash = 0;
-  function setWeather(condition) {
-    weatherNow = condition;
-    sky = prefs.weather && WEATHER[condition] || [0, 0, 0, 0];
-    if (seaTime) moonGlow = moonAt(seaTime, seaTime.getHours() + seaTime.getMinutes() / 60);
-    skyLook();
-  }
-  function skyLook() {
-    skyTo = sky[0] * (1 - smooth(.1, .55, depth));
-  }
-  var SHADOW = sprite(256, 256, function (c) {
-    var g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
-    g.addColorStop(0, 'rgba(4,18,26,.55)'); g.addColorStop(.6, 'rgba(4,18,26,.3)'); g.addColorStop(1, 'rgba(4,18,26,0)');
-    c.fillStyle = g; c.fillRect(0, 0, 256, 256);
-  });
-  function weatherScene(t, dt, now) {
-    var near = 1 - smooth(.03, .3, depth);
-    if (near <= 0) { ripples.length = 0; return; }
-    // Shadows of clouds drifting over, a few soft dark patches crossing slowly.
-    if (sky[1]) {
-      ctx.globalCompositeOperation = 'source-over';
-      for (var c = 0; c < 3; c++) {
-        var cx = ((t * 18 + c * 760) % 2600 - 340) * scale, cy = (180 + c * 140 + Math.sin(t * .05 + c) * 60) * scale;
-        var cr = (520 + c * 120) * scale;
-        ctx.globalAlpha = near * (.5 + .3 * Math.sin(t * .07 + c * 2));
-        ctx.drawImage(SHADOW, cx - cr, cy - cr * .6, cr * 2, cr * 1.2);
-      }
-    }
-    // Rings where raindrops hit the surface, each with a bead of air pushed down.
-    if (sky[2]) {
-      rainDue += sky[2] * dt;
-      while (rainDue >= 1) {
-        rainDue--;
-        ripples.push({ x: rnd() * 1920, y: 18 + rnd() * rnd() * 80, life: 0, span: .9 + rnd() * .6, r: 18 + rnd() * 34, sink: 40 + rnd() * 120 });
-      }
-    }
-    if (ripples.length) {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = 'rgba(215,245,255,1)';
-      for (var i = ripples.length - 1; i >= 0; i--) {
-        var rp = ripples[i];
-        rp.life += dt;
-        if (rp.life > rp.span) { ripples.splice(i, 1); continue; }
-        var age = rp.life / rp.span, depthK = 1 - rp.y / 240;
-        ctx.globalAlpha = near * .5 * (1 - age) * depthK;
-        ctx.lineWidth = 2.2 * scale * (1 - age * .6);
-        var ring = rp.r * (.2 + age) * scale;
-        ctx.beginPath(); ctx.ellipse(rp.x * scale, rp.y * scale, ring, ring * .26, 0, 0, 2 * Math.PI); ctx.stroke();
-        var bead = 5 * scale;
-        ctx.globalAlpha = near * .7 * (1 - age);
-        ctx.drawImage(speck, rp.x * scale - bead / 2, (rp.y + rp.sink * Math.sqrt(age)) * scale - bead / 2, bead, bead);
-      }
-    }
-    // Lightning: the surface lights up white, flickers once and fades.
-    if (sky[3]) {
-      if (!nextFlash) nextFlash = now + 6000 + rnd() * 14000;
-      if (now >= nextFlash) { flash = 1; nextFlash = now + 9000 + rnd() * 22000; }
-      if (flash > 0) {
-        var level = flash * (flash > .6 && flash < .75 ? .35 : 1);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = near * .45 * level;
-        ctx.fillStyle = lightningFill || (lightningFill = (function () {
-          var g = ctx.createLinearGradient(0, 0, 0, canvas.height * .8);
-          g.addColorStop(0, 'rgba(225,240,255,1)'); g.addColorStop(1, 'rgba(225,240,255,0)');
-          return g;
-        })());
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        flash -= dt * 2.6;
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-  var lightningFill = null;
-
   // ---- The moon: on a night with the moon up, its light comes down through the
   // surface as a pale shimmer and faint shafts, brightest at full moon and in the
-  // shallower hours either side of midnight's depths, gone under cloud.
+  // shallower hours either side of midnight's depths.
   var moonGlow = 0;
   // Its phase, from a known new moon (6 January 2000, 18:14 UTC) and the
   // synodic month: 0 at new moon, 1 at full.
@@ -1427,7 +1306,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   }
   function moonAt(now, hour) {
     var dark = hour >= 12 ? smooth(17, 18.5, hour) : 1 - smooth(5.5, 7, hour);
-    return moonLight(now.getTime()) * dark * (1 - smooth(.6, .92, depth)) * (1 - .85 * sky[0]);
+    return moonLight(now.getTime()) * dark * (1 - smooth(.6, .92, depth));
   }
   var MOON = sprite(128, 128, function (c) {
     var g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -1443,14 +1322,21 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = fade; c.fillRect(0, 0, 64, 512);
   });
+  // The wide glow around it never moves, so it is part of the water pictures:
+  // painted again only when the moonlight changes, once a minute at most, rather than over a third of the screen in every frame.
+  var halos = [el('bgA').lastChild, el('bgB').lastChild], haloShown = 0;
+  halos.forEach(function (node) { node.style.backgroundImage = 'url(' + MOON.toDataURL() + ')'; });
+  function moonBack() {
+    var a = moonGlow < .02 ? 0 : Math.round(moonGlow * 220) / 1000;
+    if (a === haloShown) return;
+    haloShown = a;
+    halos.forEach(function (node) { node.style.opacity = a; node.style.display = a ? 'block' : 'none'; });
+  }
   function moonScene(t) {
     if (moonGlow < .02) return;
     // Left of the big jellyfish, clear of the clock.
     var mx = 700 * scale, my = -30 * scale, i;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = moonGlow * .22;
-    var halo = 1300 * scale;
-    ctx.drawImage(MOON, mx - halo / 2, my - halo / 2, halo, halo);
     // Shafts fanning down from it, swaying as the surface moves.
     for (i = 0; i < 5; i++) {
       var ang = (i - 2) * .16 + Math.sin(t * .23 + i * 1.9) * .04;
@@ -1467,345 +1353,6 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     }
     ctx.globalAlpha = 1;
   }
-
-  // ---- The sea floor in the deepest hour: around midnight, at the bottom of
-  // the dive, the seabed rises into view along the bottom of the screen in
-  // three ridges, far to near. A hydrothermal vent's black chimney stands on
-  // the middle one, glowing at its mouth, hot water shimmering up from it;
-  // giant tube worms crowd its foot, pale crabs pick about among them, and
-  // glass sponges and sea pens stand further off. It sinks away again as the
-  // night goes on, and nothing swims down into it. In design pixels; the
-  // floor's picture is FLOOR_H tall, drawn with its top at floorTop.
-  var FLOOR_H = 440, floorArt = null, floorTop = null, floorUp = 0, plume = [], plumeDue = 0;
-  // Each ridge's line: a base height down the picture and three waves.
-  var RIDGES = [
-    [205, 18, .0036, .4, 9, .0091, 2.2, 4, .021, 1],
-    [248, 14, .0029, 2.9, 7, .0077, .7, 3, .019, 3],
-    [296, 10, .0043, 5.1, 5, .012, 1.6, 2.5, .031, .2]
-  ];
-  function ridgeY(n, x) {
-    var r = RIDGES[n];
-    return r[0] + r[1] * Math.sin(x * r[2] + r[3]) + r[4] * Math.sin(x * r[5] + r[6]) + r[7] * Math.sin(x * r[8] + r[9]);
-  }
-  var VENT = { x: 640, top: 0 }, SMALL_VENT = 742, SMALL_TOP = [742, 0];
-  // How low an animal may swim at x, in screen design pixels: above the
-  // highest ridge there, and well clear of the chimneys.
-  function seabed(x) {
-    if (floorTop === null) return 1e4;
-    var y = Math.min(ridgeY(0, x), ridgeY(1, x));
-    if (Math.abs(x - VENT.x) < 90) y = Math.min(y, VENT.top - 40);
-    if (Math.abs(x - SMALL_VENT) < 60) y = Math.min(y, ridgeY(1, SMALL_VENT) - 110);
-    return floorTop + y;
-  }
-  // A seeded random of its own, so the floor looks the same every night.
-  var floorSeed = 7;
-  function frnd() { floorSeed = (floorSeed * 16807) % 2147483647; return (floorSeed - 1) / 2147483646; }
-  function paintFloor() {
-    floorSeed = 7;
-    floorArt = sprite(1920 * scale, FLOOR_H * scale, function (c) {
-      c.scale(scale, scale);
-      function ridge(n) {
-        c.beginPath(); c.moveTo(0, ridgeY(n, 0));
-        for (var x = 8; x <= 1928; x += 8) c.lineTo(x, ridgeY(n, x));
-        c.lineTo(1928, FLOOR_H); c.lineTo(0, FLOOR_H); c.closePath();
-      }
-      // Grit and pebbles over a ridge, lit faintly from above.
-      function grit(n, count, light) {
-        c.save(); ridge(n); c.clip();
-        for (var i = 0; i < count; i++) {
-          var x = frnd() * 1920, y = ridgeY(n, x) + 4 + Math.pow(frnd(), 1.6) * 150, r = .6 + frnd() * 1.8;
-          c.fillStyle = frnd() < .6 ? 'rgba(150,190,200,' + (light * (.4 + frnd() * .6)).toFixed(3) + ')' : 'rgba(0,0,0,.35)';
-          c.fillRect(x, y, r * 1.6, r);
-        }
-        c.restore();
-      }
-      // A rough boulder, lit along its top.
-      function rock(x, y, w, h, fill) {
-        var n = 9, pts = [];
-        for (var i = 0; i <= n; i++) {
-          var a = Math.PI + Math.PI * i / n, j = .75 + frnd() * .35;
-          pts.push([x + Math.cos(a) * w * j, y + Math.sin(a) * h * j]);
-        }
-        c.beginPath(); c.moveTo(x - w, y + 2);
-        for (i = 0; i <= n; i++) c.lineTo(pts[i][0], pts[i][1]);
-        c.lineTo(x + w, y + 2); c.closePath();
-        c.fillStyle = fill; c.fill();
-        c.strokeStyle = 'rgba(130,175,185,.16)'; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(pts[1][0], pts[1][1]);
-        for (i = 2; i < n; i++) c.lineTo(pts[i][0], pts[i][1]);
-        c.stroke();
-      }
-      function layer(n, top, bottom, rim) {
-        var g = c.createLinearGradient(0, RIDGES[n][0] - 30, 0, FLOOR_H);
-        g.addColorStop(0, top); g.addColorStop(1, bottom);
-        c.fillStyle = g; ridge(n); c.fill();
-        // Light catches the crest unevenly: brighter on the rises, warm near
-        // the vent, fading away to nothing in places, never one even line.
-        c.lineWidth = 1.6; c.lineCap = 'round';
-        for (var x = 0; x < 1920; x += 24) {
-          var crest = .5 + .5 * Math.sin(x * .0061 + n * 2.1) * Math.sin(x * .0023 + n), near = Math.max(0, 1 - Math.abs(x - VENT.x) / 340);
-          var alpha = rim * (.15 + .85 * crest * crest) + near * .12;
-          c.strokeStyle = 'rgba(' + Math.round(135 + 120 * near) + ',' + Math.round(180 - 40 * near) + ',' + Math.round(195 - 110 * near) + ',' + alpha.toFixed(3) + ')';
-          c.beginPath(); c.moveTo(x, ridgeY(n, x));
-          for (var sx = x + 8; sx <= x + 24; sx += 8) c.lineTo(sx, ridgeY(n, sx));
-          c.stroke();
-        }
-      }
-      // A faint haze lying along the foot of a ridge, where the next one rises
-      // in front of it, so each stands out from the one behind.
-      function haze(n) {
-        c.save(); ridge(n); c.clip();
-        var g = c.createLinearGradient(0, RIDGES[n][0] - 10, 0, RIDGES[n][0] + 70);
-        g.addColorStop(0, 'rgba(60,100,115,0)'); g.addColorStop(.6, 'rgba(60,100,115,.16)'); g.addColorStop(1, 'rgba(60,100,115,.05)');
-        c.fillStyle = g; c.fillRect(0, 0, 1920, FLOOR_H);
-        c.restore();
-      }
-      // Ripples in the sediment, swept by the slow current.
-      function ripples(n, count) {
-        c.save(); ridge(n); c.clip();
-        c.strokeStyle = 'rgba(140,180,192,.06)'; c.lineWidth = 1;
-        for (var i = 0; i < count; i++) {
-          var x = frnd() * 1920, y = ridgeY(n, x) + 14 + frnd() * 110, w = 40 + frnd() * 90;
-          c.beginPath(); c.moveTo(x, y);
-          for (var sx = 8; sx <= w; sx += 8) c.lineTo(x + sx, y + Math.sin(sx * .12) * 1.5);
-          c.stroke();
-        }
-        c.restore();
-      }
-      // White and yellow mats of bacteria that live on the vent's chemicals.
-      function mats(n, x0, x1) {
-        for (var i = 0; i < 14; i++) {
-          var x = x0 + frnd() * (x1 - x0), y = ridgeY(n, x) + 3 + frnd() * 8, w = 14 + frnd() * 30;
-          var g = c.createRadialGradient(x, y, 0, x, y, w);
-          g.addColorStop(0, frnd() < .5 ? 'rgba(235,230,195,.26)' : 'rgba(240,215,140,.22)'); g.addColorStop(1, 'rgba(235,225,180,0)');
-          c.fillStyle = g;
-          c.save(); c.translate(x, y); c.scale(1, .3); c.translate(-x, -y);
-          c.beginPath(); c.arc(x, y, w, 0, 7); c.fill(); c.restore();
-        }
-      }
-      // A sea cucumber lying on the mud: a soft pinkish slug with a few warty points.
-      function cucumber(x, y, len, dir) {
-        c.fillStyle = 'rgba(170,110,115,.4)'; c.strokeStyle = 'rgba(230,170,170,.25)'; c.lineWidth = 1;
-        c.beginPath(); c.moveTo(x - len / 2, y);
-        c.bezierCurveTo(x - len / 2, y - 9, x + len / 2, y - 11, x + len / 2, y - 2);
-        c.quadraticCurveTo(x + len / 2 + 2, y + 1, x + len / 2 - 3, y + 1); c.lineTo(x - len / 2, y + 1); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = 'rgba(230,170,170,.35)';
-        for (var i = 1; i < 6; i++) { c.beginPath(); c.arc(x - len / 2 + len * i / 6, y - 7 - (i % 2) * 2, 1.2, 0, 7); c.fill(); }
-      }
-      // A brittle star: a small disc with five thin, curling arms.
-      function brittleStar(x, y, r) {
-        c.strokeStyle = 'rgba(210,180,160,.32)'; c.lineWidth = 1.4; c.lineCap = 'round';
-        for (var i = 0; i < 5; i++) {
-          var a = i * 1.257 + frnd() * .3, bend = (frnd() - .5) * 1.2;
-          c.beginPath(); c.moveTo(x, y);
-          c.quadraticCurveTo(x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .22, x + Math.cos(a + bend) * r, y + Math.sin(a + bend) * r * .35);
-          c.stroke();
-        }
-        c.fillStyle = 'rgba(210,180,160,.4)'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill();
-      }
-      // A black smoker's chimney: a leaning stack of mineral tiers with ledges,
-      // streaked, hot and glowing only at its mouth and in a few cracks.
-      function chimney(cx, base, h, w0, w1, seed) {
-        var tiers = 8, left = [], right = [], lean = 0, i, ledges = [];
-        for (i = 0; i <= tiers; i++) {
-          var f = i / tiers, w = w0 + (w1 - w0) * f + (frnd() - .5) * 6;
-          lean += (frnd() - .45) * 5;
-          var y = base - h * f;
-          left.push([cx + lean - w / 2, y]); right.push([cx + lean + w / 2, y]);
-          if (i > 1 && i < tiers - 1 && frnd() < .45) ledges.push([cx + lean, y, w, frnd() < .5 ? -1 : 1]);
-        }
-        c.fillStyle = '#080b0d';
-        c.beginPath(); c.moveTo(left[0][0] - 10, base + 4);
-        for (i = 0; i <= tiers; i++) c.lineTo(left[i][0], left[i][1]);
-        for (i = tiers; i >= 0; i--) c.lineTo(right[i][0], right[i][1]);
-        c.lineTo(right[0][0] + 10, base + 4); c.closePath(); c.fill();
-        // Ledges of mineral sticking out.
-        ledges.forEach(function (l) {
-          var ex = l[0] + l[3] * (l[2] / 2 + 12);
-          c.beginPath(); c.moveTo(l[0], l[1] - 5); c.lineTo(ex, l[1] - 2); c.lineTo(ex - l[3] * 4, l[1] + 4); c.lineTo(l[0], l[1] + 5); c.closePath(); c.fill();
-        });
-        // Streaks down it.
-        c.strokeStyle = 'rgba(90,110,115,.18)'; c.lineWidth = 1;
-        for (i = 0; i < 7; i++) {
-          var sx = (frnd() - .5) * .7;
-          c.beginPath();
-          for (var j = 0; j <= tiers; j++) {
-            var px = left[j][0] + (right[j][0] - left[j][0]) * (.5 + sx);
-            if (j) c.lineTo(px, left[j][1]); else c.moveTo(px, left[j][1]);
-          }
-          c.stroke();
-        }
-        return [left[tiers][0] / 2 + right[tiers][0] / 2, base - h];
-      }
-      // Far ridge, hazy, with sponges and sea pens on it.
-      layer(0, '#152c35', '#081217', .24);
-      grit(0, 260, .08);
-      haze(0);
-      // Middle ridge, with the chimneys and some boulders.
-      layer(1, '#0d1b21', '#03080a', .26);
-      grit(1, 380, .1);
-      ripples(1, 30);
-      mats(1, 520, 840);
-      rock(1360, ridgeY(1, 1360) + 3, 52, 24, '#0d191e'); rock(150, ridgeY(1, 150) + 3, 40, 18, '#0d191e');
-      var top = chimney(VENT.x, ridgeY(1, VENT.x) + 4, 190, 74, 24);
-      VENT.x = top[0]; VENT.top = top[1];
-      var small = chimney(SMALL_VENT, ridgeY(1, SMALL_VENT) + 4, 96, 46, 20);
-      SMALL_TOP[0] = small[0]; SMALL_TOP[1] = small[1];
-      // Glowing cracks where hot water seeps out at the chimney's foot.
-      c.strokeStyle = 'rgba(255,140,60,.45)'; c.lineWidth = 1.4; c.lineCap = 'round';
-      for (var k = 0; k < 6; k++) {
-        var fx = VENT.x - 40 + frnd() * 80, fy = ridgeY(1, fx) + 2 + frnd() * 5;
-        c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + (frnd() - .5) * 18, fy + 2 + frnd() * 4); c.lineTo(fx + (frnd() - .5) * 26, fy + 5 + frnd() * 4); c.stroke();
-      }
-      haze(1);
-      // Near ridge, darkest, with pebbles and a boulder.
-      layer(2, '#071014', '#010304', .3);
-      grit(2, 520, .12);
-      ripples(2, 46);
-      rock(1040, ridgeY(2, 1040) + 4, 64, 30, '#081013'); rock(1720, ridgeY(2, 1720) + 4, 44, 20, '#081013');
-      cucumber(1230, ridgeY(2, 1230) + 16, 38); cucumber(420, ridgeY(2, 420) + 22, 30); cucumber(1560, ridgeY(2, 1560) + 12, 26);
-      brittleStar(880, ridgeY(2, 880) + 20, 16); brittleStar(1390, ridgeY(2, 1390) + 26, 13); brittleStar(300, ridgeY(2, 300) + 14, 12);
-      // The vent's warmth lights what is near it.
-      c.globalCompositeOperation = 'source-atop';
-      var warm = c.createRadialGradient(VENT.x, ridgeY(1, VENT.x) + 10, 10, VENT.x, ridgeY(1, VENT.x) + 20, 260);
-      warm.addColorStop(0, 'rgba(255,130,60,.16)'); warm.addColorStop(1, 'rgba(255,110,60,0)');
-      c.fillStyle = warm; c.fillRect(0, 0, 1920, FLOOR_H);
-      var mouth = c.createRadialGradient(VENT.x, VENT.top, 2, VENT.x, VENT.top + 12, 34);
-      mouth.addColorStop(0, 'rgba(255,170,90,.6)'); mouth.addColorStop(1, 'rgba(255,120,60,0)');
-      c.fillStyle = mouth; c.fillRect(0, 0, 1920, FLOOR_H);
-      c.globalCompositeOperation = 'source-over';
-    });
-  }
-  var WARM = sprite(32, 32, function (c) {
-    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, 'rgba(255,220,160,1)'); g.addColorStop(.3, 'rgba(255,140,70,.55)'); g.addColorStop(1, 'rgba(255,90,40,0)');
-    c.fillStyle = g; c.fillRect(0, 0, 32, 32);
-  });
-  var HAZE = sprite(32, 32, function (c) {
-    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, 'rgba(170,185,195,1)'); g.addColorStop(1, 'rgba(150,170,185,0)');
-    c.fillStyle = g; c.fillRect(0, 0, 32, 32);
-  });
-  // Giant tube worms in three clumps at the chimneys' feet: x, height, lean.
-  var WORMS = [];
-  [[586, 13], [700, 9], [770, 7]].forEach(function (clump) {
-    for (var i = 0; i < clump[1]; i++) {
-      var x = clump[0] + (i - clump[1] / 2) * 6 + rnd() * 4;
-      WORMS.push({ x: x, h: 22 + rnd() * 40 * (1 - Math.abs(i - clump[1] / 2) / clump[1]), lean: (x - clump[0]) * .35, off: rnd() * 6.28 });
-    }
-  });
-  WORMS.sort(function (a, b) { return b.h - a.h; });
-  // Sea anemones on the middle ridge, away from the vent: x, size, colour.
-  var ANEMONES = [[1110, 1, '235,190,200'], [1168, .7, '240,215,190'], [1430, .9, '235,190,200'], [1495, .6, '240,215,190'], [372, .75, '240,215,190']];
-  var CRABS = [{ x: 560, span: 50, off: 0 }, { x: 812, span: 34, off: 2.4 }, { x: 900, span: 60, off: 4.1 }];
-  function seaFloor(t, dt) {
-    var up = prefs.floor ? smooth(.88, .98, depth) : 0;
-    floorUp = up;
-    if (up <= 0) { plume.length = 0; floorTop = null; return; }
-    if (!floorArt) {
-      paintFloor();
-      var art = floorArt;
-      keep(art, function (b) { if (floorArt === art) floorArt = b; else b.close(); });
-    }
-    // Rising from below as the dive nears its deepest.
-    var top = floorTop = 1080 - FLOOR_H + 20 + (1 - up) * 320, i, base, x;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = Math.min(1, up * 1.4);
-    ctx.drawImage(floorArt, 0, top * scale);
-    // Tube worms: white tubes, outlined dark, with blood-red plumes swaying in
-    // the warm current; nearest the vent, the brightest.
-    ctx.lineCap = 'round';
-    for (i = 0; i < WORMS.length; i++) {
-      var wm = WORMS[i];
-      base = top + ridgeY(1, wm.x) + 3;
-      var sway = Math.sin(t * .9 + wm.off) * 3, tx = wm.x + wm.lean * .25 + sway, ty = base - wm.h;
-      var near = 1 - Math.min(1, Math.abs(wm.x - VENT.x) / 260);
-      ctx.strokeStyle = 'rgba(8,10,10,.9)'; ctx.lineWidth = 6 * scale;
-      ctx.beginPath(); ctx.moveTo(wm.x * scale, base * scale); ctx.quadraticCurveTo((wm.x + wm.lean * .1) * scale, (base - wm.h * .5) * scale, tx * scale, ty * scale); ctx.stroke();
-      ctx.strokeStyle = 'rgba(' + Math.round(170 + 60 * near) + ',' + Math.round(165 + 50 * near) + ',' + Math.round(150 + 30 * near) + ',.85)'; ctx.lineWidth = 3.6 * scale;
-      ctx.stroke();
-      // The plume: a red tuft of filaments.
-      ctx.strokeStyle = 'rgba(' + Math.round(170 + 60 * near) + ',30,50,.95)'; ctx.lineWidth = 1.6 * scale;
-      ctx.beginPath();
-      for (var f = -2; f <= 2; f++) {
-        var fa = -Math.PI / 2 + f * .32 + sway * .05, fl = 7 + (2 - Math.abs(f)) * 2;
-        ctx.moveTo(tx * scale, ty * scale); ctx.lineTo((tx + Math.cos(fa) * fl) * scale, (ty + Math.sin(fa) * fl) * scale);
-      }
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,90,110,' + (.4 + .4 * near).toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(tx * scale, (ty - 4) * scale, 3.2 * scale, 0, 7); ctx.fill();
-    }
-    // Sea anemones: a short column and a crown of tentacles waving slowly.
-    ctx.lineCap = 'round';
-    for (i = 0; i < ANEMONES.length; i++) {
-      var an = ANEMONES[i], ak = an[1], ax = an[0], ay = top + ridgeY(1, ax) + 3, colour = 'rgba(' + an[2] + ',';
-      ctx.fillStyle = colour + '.32)';
-      ctx.beginPath(); ctx.moveTo((ax - 7 * ak) * scale, ay * scale); ctx.lineTo((ax - 5 * ak) * scale, (ay - 12 * ak) * scale);
-      ctx.lineTo((ax + 5 * ak) * scale, (ay - 12 * ak) * scale); ctx.lineTo((ax + 7 * ak) * scale, ay * scale); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = colour + '.42)'; ctx.lineWidth = 1.7 * scale * ak;
-      ctx.beginPath();
-      for (var tn = 0; tn < 13; tn++) {
-        var spread = (tn - 6) / 6, wave = Math.sin(t * .7 + i * 1.3 + tn * .5) * 4 * ak;
-        var bx2 = ax + spread * 5 * ak, by2 = ay - 12 * ak;
-        ctx.moveTo(bx2 * scale, by2 * scale);
-        ctx.quadraticCurveTo((bx2 + spread * 10 * ak + wave * .5) * scale, (by2 - 10 * ak) * scale, (bx2 + spread * 17 * ak + wave) * scale, (by2 - 14 * ak + Math.abs(spread) * 8 * ak) * scale);
-      }
-      ctx.stroke();
-    }
-    // Pale vent crabs picking their way to and fro.
-    ctx.fillStyle = 'rgba(225,225,215,.75)'; ctx.strokeStyle = 'rgba(225,225,215,.6)'; ctx.lineWidth = scale;
-    for (i = 0; i < CRABS.length; i++) {
-      var cr = CRABS[i], walk = Math.sin(t * .18 + cr.off);
-      x = cr.x + walk * cr.span; base = top + ridgeY(1, x) + 1;
-      var step = Math.sin(t * 9 + cr.off) * 1.2;
-      ctx.beginPath();
-      for (var l = -2; l <= 2; l++) if (l) { ctx.moveTo((x + l * 2) * scale, (base - 3) * scale); ctx.lineTo((x + l * 4 + (l % 2 ? step : -step)) * scale, base * scale); }
-      ctx.stroke();
-      ctx.save(); ctx.translate(x * scale, (base - 4) * scale); ctx.scale(1, .55);
-      ctx.beginPath(); ctx.arc(0, 0, 4.5 * scale, 0, 7); ctx.restore(); ctx.fill();
-    }
-    // The vent's mouth, flickering, and hot water rising from it: lit warm at
-    // first, then a grey shimmer spreading and fading as it climbs.
-    ctx.globalCompositeOperation = 'lighter';
-    var flicker = .78 + .22 * Math.sin(t * 3.1) * Math.sin(t * 1.7);
-    ctx.globalAlpha = up * .65 * flicker;
-    ctx.drawImage(WARM, (VENT.x - 34) * scale, (top + VENT.top - 26) * scale, 68 * scale, 52 * scale);
-    ctx.globalAlpha = up * .35 * flicker;
-    ctx.drawImage(WARM, (SMALL_TOP[0] - 18) * scale, (top + SMALL_TOP[1] - 14) * scale, 36 * scale, 28 * scale);
-    plumeDue += dt * 12;
-    while (plumeDue >= 1) {
-      plumeDue--;
-      // One in four from the small chimney, gentler and shorter-lived.
-      var minor = rnd() < .25;
-      plume.push({ x: (minor ? SMALL_TOP[0] : VENT.x) + (rnd() - .5) * 8, y: minor ? SMALL_TOP[1] : VENT.top, vx: (rnd() - .5) * 8,
-        vy: (minor ? 22 : 40) + rnd() * 26, life: 0, span: (minor ? 2.5 : 4) + rnd() * 3, off: rnd() * 6.28, minor: minor });
-    }
-    for (i = plume.length - 1; i >= 0; i--) {
-      var pl = plume[i];
-      pl.life += dt;
-      if (pl.life > pl.span) { plume.splice(i, 1); continue; }
-      var age = pl.life / pl.span;
-      pl.x += (pl.vx + Math.sin(t * .8 + pl.off + age * 4) * 10 * age) * dt; pl.y -= pl.vy * (1 - age * .5) * dt;
-      var r = (6 + age * (pl.minor ? 40 : 70)) * scale, fadeIn = Math.min(1, age * 12);
-      ctx.globalAlpha = up * fadeIn * (age < .2 ? .22 * (1 - age * 5) : 0);
-      if (ctx.globalAlpha > .003) ctx.drawImage(WARM, pl.x * scale - r, (top + pl.y) * scale - r, r * 2, r * 2);
-      ctx.globalAlpha = up * fadeIn * .07 * (1 - age);
-      ctx.drawImage(HAZE, pl.x * scale - r, (top + pl.y) * scale - r, r * 2, r * 2);
-    }
-    // Specks of living light on the seabed, glowing and fading slowly.
-    for (i = 0; i < GLINTS.length; i++) {
-      var gl = GLINTS[i], on = Math.pow(Math.max(0, Math.sin(t * gl[3] + gl[2])), 4);
-      if (on < .02) continue;
-      ctx.globalAlpha = up * on * .7;
-      var gr = (4 + on * 4) * scale, gy = top + ridgeY(gl[1], gl[0]) + 6 + gl[1] * 4;
-      ctx.drawImage(GLOW, gl[0] * scale - gr, gy * scale - gr, gr * 2, gr * 2);
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-  }
-  // x, ridge, phase, speed.
-  var GLINTS = [];
-  for (var gi = 0; gi < 18; gi++) GLINTS.push([60 + rnd() * 1800, gi % 3 ? 2 : 1, rnd() * 6.28, .25 + rnd() * .5]);
 
   // Small bubbles that rise from a pressed bubble, in design pixels.
   var puffs = [];
@@ -1881,9 +1428,13 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   // drifting jellyfish, and about 15 once nobody has touched the remote for a few
   // minutes. It never stops while in front: it is a living scene, and the TV's
   // screen saver or an app covering it is what pauses it.
-  // While an animal crosses or the view dives, every frame, idle or not, so a
-  // large one glides rather than steps.
-  function frameGap() { return visitor || dive ? 0 : Date.now() - lastInput >= IDLE_MS ? 64 : 30; }
+  // While a large or fast animal is on the screen, every frame, idle or not, so
+  // it glides rather than steps; for a slow one, 30 a
+  // second, idle or not (its gap, from spawn()).
+  function frameGap() {
+    var gap = Date.now() - lastInput >= IDLE_MS ? 64 : 30;
+    return visitor && inView(visitor) ? Math.min(gap, visitor.gap) : gap;
+  }
   // The screen's next refresh is asked for only when a frame is nearly due, a
   // timer sleeping through the ones between: asking at each of them woke the
   // page 60 times a second to skip half. The timer ends 6 ms early, so that it
@@ -1907,28 +1458,21 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     lastFrame = now;
     var t = now / 1000;
     var wall = Date.now();
-    if (slept()) wakeDive();
+    if (slept()) woken();
     mark();
-    // Never left waiting at the surface: a few seconds shown, it goes down anyway.
-    if (dive && !dive.on && steady() - dive.since > 6000) { dive.pic = dive.shown = true; armDive(); }
-    var rush = dive ? diving(dt) : 0;
     beat += dt * (1.1 - .4 * travel);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (relight && wall - shownAt > 1500) paintJelly(jellies[--relight]);
     moonScene(t);
-    weatherScene(t, dt, now);
-    ctx.setTransform(1, 0, 0, 1, 0, seaDrop * canvas.height / 100);
-    seaFloor(t, dt);
     visitors(now, t, dt);
     ctx.globalCompositeOperation = 'lighter';
     for (var i = jellies.length - 1; i >= 0; i--) drawJelly(jellies[i], t);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     // Marine snow sinks slowly on its own; as the view sinks it streams upward past
     // it, and downward as it rises, nearer specks faster.
-    var flow = 10 - 52 * travel - 1400 * rush;
+    var flow = 10 - 52 * travel;
     for (var s = 0; s < snow.length; s++) {
       var f = snow[s], size = f.r * 2 * scale;
       f.y += flow * (.3 + 1.2 * f.z) * dt;
@@ -1947,96 +1491,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     requestDraw();
   }
 
-  // ---- Waking: the view starts at the surface, in the sun or the moonlight,
-  // and sinks to the hour's depth before the tabs and bubbles come in: only when
-  // the TV comes on, not coming back from an app or the screen saver.
-  var DIVE_MS = 1800, SURFACE_MS = 250, dive = null;
-  // The surface's picture, loaded when the page opens (it is small as a file,
-  // and decoded only while shown), so the surface goes up at once when the
-  // TV goes to standby.
-  var surfacePic = new Image();
-  surfacePic.src = 'bg/surface.jpg';
-  el('surface').firstChild.firstChild.style.backgroundImage = 'url(bg/surface.jpg)';
-  function startDive() {
-    if (dive) return;
-    // pic: the surface's picture is ready; shown: Glasshouse has said the page
-    // is in front with the screen on (onBeat).
-    // on: under way, for so many ms, below zero while still held at the surface.
-    var d = dive = { on: false, ms: 0, pic: false, shown: false, since: steady() };
-    document.body.classList.add('diving');
-    atSurface();
-    // The page can be running again well before the picture is on the
-    // screen: on webOS 11 it starts afresh at every power-on, while the TV is
-    // still starting up. So the view stays at the surface until Glasshouse's
-    // next heartbeat says it is in front with the screen on, and a moment more.
-    function picReady() { if (dive === d && !d.pic) { d.pic = true; armDive(); } }
-    // Decoded before it is shown, so the first frames of the dive do not wait on it.
-    function decoded() { surfacePic.decode().then(picReady, picReady); }
-    if (surfacePic.complete) decoded();
-    else { surfacePic.onload = decoded; surfacePic.onerror = picReady; }
-    setTimeout(picReady, 1000);
-    // A heartbeat that never comes does not hold it for ever.
-    setTimeout(function () { if (dive === d && !d.shown) { d.shown = true; armDive(); } }, 4000);
-  }
-  // Everything as it is at the start of the dive: at the surface, the scene
-  // below the screen, the reading at the top of the gauge.
-  function atSurface() {
-    var box = el('surface');
-    // Darker at night: the same water, under the moon.
-    var now = new Date(), to = sceneDepth(now.getHours() + now.getMinutes() / 60);
-    box.firstChild.lastChild.style.opacity = .78 * smooth(.45, .95, to);
-    transform(box, 'none');
-    seaDrop = 55;
-    box.style.opacity = 1;
-    box.style.display = 'block';
-    readout(0);
-  }
-  // The screen going off: the surface is put up now, so it is what the
-  // screen shows when the TV comes on again, not the deep water it was
-  // left in, and the dive is ready to go once the page is back in front.
-  function diveReady() {
-    if (!dive) startDive();
-    dive.on = false;
-    dive.shown = false;
-    atSurface();
-    // Styled now, so the surface can still reach the screen in the moment
-    // before the TV stops drawing the page.
-    document.body.offsetWidth;
-  }
-  function armDive() {
-    if (!dive || dive.on || !dive.pic || !dive.shown || paused()) return;
-    dive.on = true;
-    dive.ms = -SURFACE_MS;
-    requestDraw();
-  }
-  // How far the surface slides up the screen (vh) on the way down to a depth. In
-  // shallow water less, so that it stops where the water there has it: the first
-  // two pictures of it are 12.5 and 20 vh further down than the surface's own
-  // (tools/render-backgrounds.js). From about 375 m it goes out of view.
-  var SINKS = [12.5, 20, 60];
-  function sinks(d) {
-    var i = Math.min(1, Math.floor(d * 8));
-    return SINKS[i] + (SINKS[i + 1] - SINKS[i]) * Math.min(1, d * 8 - i);
-  }
-  // Moves everything along the dive; returns how fast it is sinking, 0 to 1. It
-  // goes by the frames drawn, not the time of day: just after a wake the TV can
-  // draw nothing for a second or two, or set its clock, and the dive would be
-  // over before any of it was seen.
-  function diving(dt) {
-    if (!dive.on) return 0;
-    dive.ms += Math.min(dt, .05) * 1000;
-    if (dive.ms <= 0) return 0;
-    var p = dive.ms / DIVE_MS;
-    if (p >= 1) { endDive(true); return 0; }
-    var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    var box = el('surface');
-    // The surface goes up and away; the water below rises into view.
-    transform(box, 'translate3d(0,' + (-sinks(depth) * e) + 'vh,0)');
-    seaDrop = 55 * (1 - e);
-    box.style.opacity = 1 - smooth(.3, .95, p);
-    readout(depth * e);
-    return Math.sin(p * Math.PI);
-  }
+  // ---- Waking: when the TV comes on, not when coming back from an app or the
+  // screen saver, the page starts again at the first bubble of the first tab.
   // What counts as the TV coming on, and nothing else does: the page opening
   // afresh, as at a cold start; Glasshouse's heartbeat saying the screen was
   // off (onBeat); or the TV having slept, found by comparing two clocks. The
@@ -2068,11 +1524,11 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   }
   function slept() { return napped() || stoodStill(); }
   function napped() { return !!wallAt && Date.now() - wallAt - ((perf ? perf.now() : Date.now()) - monoAt) > SLEEP_MS; }
-  // A wake is kept until its dive has been seen through: right after a wake
-  // Glasshouse can put the last input, or a blank window that gives the remote
-  // its focus back, in front for a few seconds before the page, and a dive
-  // they cut short is started again when the page is back, for 20 seconds. Later
-  // than that, or once something is opened from here, it is a return from an app.
+  // A wake is kept for a while: right after one Glasshouse can put the last
+  // input, or a blank window that gives the remote its focus back, in front for
+  // a few seconds before the page, which starts at the first bubble all the same
+  // when it is back, for 20 seconds. Later than that, or once a key is pressed
+  // or something is opened from here, it is a return from an app.
   var WAKE_KEEP_MS = 20000, wakeAt = 0;
   // The TV coming on: back to the first bubble of the first tab, as after a fresh start.
   function wakeSeen() {
@@ -2080,26 +1536,14 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     home();
   }
   function wakePending() { return !!wakeAt && steady() - wakeAt < WAKE_KEEP_MS; }
-  function wakeDive() {
+  // Found while the page is in front: the time and the depth are from before the
+  // TV slept, so they are brought up to date at once.
+  function woken() {
     mark();
     wakeSeen();
-    if (dive || paused() || !prefs.dive) return;
+    if (paused()) return;
     clearTimeout(clockTimer);
     clock();
-    startDive();
-  }
-  // seen: the dive ran to the end or a key skipped it; otherwise it was cut
-  // short (something came over the page) and the wake still waits for one.
-  function endDive(seen) {
-    if (!dive) return;
-    dive = null;
-    if (seen) wakeAt = 0;
-    var box = el('surface');
-    box.style.display = 'none';
-    seaDrop = 0;
-    readout(depth);
-    document.body.classList.remove('diving');
-    if (current) column('lift');
   }
 
   // ---- Apps, inputs, channels and Home Assistant, as bubbles.
@@ -2646,13 +2090,11 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     var now = new Date();
     showTime(now);
     say(el('date'), dateText(now));
-    if (weatherIcon) showWeather(lastWeather, true);
+    if (weatherIcon) showWeather(lastWeather);
     sea(now);
     clockTimer = setTimeout(clock, 60000 - now.getTime() % 60000);
   }
   function refresh() {
-    // Not during the descent: new lists and icons decoding would make it stutter.
-    if (dive && dive.on) { refreshTimer = setTimeout(refresh, 1000); return; }
     if (dirty) load();
     else if (current === groups[3]) refreshHome(generation);
     refreshTimer = setTimeout(refresh, 60000);
@@ -2693,7 +2135,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     if (name === 'partly' && night) name = 'cloud';
     return name;
   }
-  function showWeather(weather, force) {
+  function showWeather(weather) {
     lastWeather = weather;
     var temp = weather && weather.temp != null ? Math.round(weather.temp) + '\u00b0' : '';
     var icon = temp ? skyIcon(weather.condition) : '';
@@ -2706,11 +2148,11 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     box.className = temp ? '' : 'none';
     if (icon) box.appendChild(glyph(SKY_ICONS[icon]));
     box.appendChild(document.createElement('b')).textContent = temp;
-    if (!force) setWeather(weather && weather.condition);
   }
   // Glasshouse's heartbeat, every 5 s, which it sends anyway to keep the page
   // in Home's place: the weather comes with it, and whether the screen is on.
-  // The screen going off stops the drawing; coming back on, the view dives.
+  // The screen going off stops the drawing; coming back on
+  // counts as a wake.
   // The Magic Remote's battery, only once it is low (20%, or Low on a remote
   // that gives only High, Medium or Low) and with the Remote battery warning
   // switch on: orange beside the weather, with a line at the bottom the first
@@ -2739,8 +2181,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     showWeather(view.weather);
     showRemote(view.remoteBattery);
     var dark = !!view.screenOff;
-    if (!paused() && !dark && slept()) wakeDive();
-    if (dive && !dive.shown && !paused() && !view.covered && !dark) { dive.shown = true; armDive(); }
+    if (!paused() && !dark && slept()) woken();
     // Behind an app the TV can go off and on again unseen. The time it came on is
     // kept, so that going Home much later is not taken for it.
     if (paused()) {
@@ -2748,16 +2189,11 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       if (!dark && !wakePending() && Date.now() - pausedAt > 1500) heard = true;
       mark();
       byUs = false;
-      // Still running a while after it was hidden: an app is in front, not
-      // standby, and the surface put up for a wake comes down.
-      if (dive && !dark && !screenDark && !wakePending() && Date.now() - pausedAt > STILL_MS) endDive(true);
     }
     if (dark === screenDark) return;
     screenDark = dark;
     if (dark) darkWas = true;
     visibility();
-    // Already hidden when the screen went off: the surface goes up now.
-    if (dark && prefs.dive && !dive) diveReady();
   });
   var running = null, shown = false;
   function visibility() {
@@ -2775,12 +2211,6 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
       heard = false;
       byUs = pausedAt - openedAt < 15000;
       vanished = document.hidden && !hidden;
-      // The screen off, or the page hidden by something not opened from here:
-      // the TV going to standby hides it at once, before Glasshouse's next
-      // heartbeat can say so, and what is drawn now is what the screen shows
-      // first when the TV comes on again.
-      if (prefs.dive && (screenDark || vanished && !byUs)) diveReady();
-      else endDive();
       opening = false; message('');
       clearTimeout(holdTimer); holdTimer = 0;
       closeSettings();
@@ -2803,22 +2233,10 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     lastInput = Date.now();
     clearTimeout(riseTimer);
     if (current) layout(false);
-    var wasDark = darkWas;
     if (first || darkWas || slept()) wakeSeen();
     else if (wakePending()) home();
     darkWas = byUs = vanished = false;
     openedAt = pausedAt = 0;
-    if (prefs.dive && wakePending()) startDive();
-    // Back from the screen off: Glasshouse has just said the screen is on.
-    if (dive && !first) {
-      dive.since = steady();
-      // Back from the screen off: Glasshouse has just said the screen is on.
-      // Shown again after being hidden: the screen is on, give it a moment.
-      dive.shown = wasDark;
-      if (!wasDark) setTimeout(function () { if (dive && !dive.shown) { dive.shown = true; armDive(); } }, 500);
-      armDive();
-    }
-    if (dive && !wakePending()) endDive(true);
     mark();
     // Coming back from an app or the screen saver, the TV is still busy bringing
     // the page forward: the jellyfish start straight away, and the slower work
@@ -2826,8 +2244,8 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     // the lists, so the first frames are not fighting it. onChanged has already
     // marked the lists for reloading if they changed meanwhile.
     requestDraw();
-    // Waking with a dive, the new depth is needed at once, and the surface hides the new picture.
-    clockTimer = setTimeout(clock, current && !dive ? 700 : 0);
+    // After a wake the time and the depth can be hours old: at once then.
+    clockTimer = setTimeout(clock, current && !wakePending() ? 700 : 0);
     refreshTimer = setTimeout(refresh, current ? 1500 : 0);
   }
 
@@ -2835,12 +2253,9 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   // switches for what the scene shows, kept by Glasshouse (storage) and, to
   // have them at once when the page opens, in the page's own storage too.
   var SETTINGS = [
-    ['depth', 'Depth', 'Follow the clock, or stay at one depth', 0, [['clock', 'depthClock'], ['sunlit', 'sunlit'], ['twilight', 'twilight'], ['midnight', 'midnight'], ['floor', 'depthFloor']]],
+    ['depth', 'Depth', 'Follow the clock, or stay at one depth', 0, [['clock', 'depthClock'], ['sunlit', 'sunlit'], ['twilight', 'twilight'], ['midnight', 'midnight']]],
     ['life', 'Passing sea life', 'Sardines, turtles, squid and anglerfish', 0],
     ['rare', 'Rare visitors', 'Manta ray, dolphins, whale and siphonophore', 0],
-    ['dive', 'Dive when the TV turns on', 'Start at the surface and sink to the hour\u2019s depth', 0],
-    ['floor', 'Sea floor', 'Rises into view around midnight', 0],
-    ['weather', 'Weather above', 'Cloud, rain and lightning near the surface', 0],
     ['trail', 'Pointer trail', 'Glowing plankton behind the Magic Remote\u2019s pointer', 0],
     ['gauge', 'Depth gauge', 'The scale on the right with the metres and the ocean zone', 0],
     ['clock', 'Clock', 'Automatic follows the TV\u2019s language', 1, [['auto', 'clockAuto'], ['12', 'clock12'], ['24', 'clock24']]],
@@ -2855,29 +2270,29 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
   // a help line for each setting in the order above.
   // WORDS>
   var WORDS = {
-    'ar': ["إعدادات المشغّل", "◀ ▶ علامات التبويب · ▲ ▼ اختيار · OK للتبديل · رجوع للإغلاق", "العمق", "اتباع الساعة أو البقاء على عمق واحد", "كائنات بحرية عابرة", "سردين وسلاحف وحبار وأسماك صياد", "زوار نادرون", "راي مانتا ودلافين وحوت وسيفونوفورا", "الغوص عند تشغيل التلفزيون", "يبدأ من السطح ويهبط إلى عمق الساعة", "قاع البحر", "يظهر قرابة منتصف الليل", "الطقس في الأعلى", "غيوم ومطر وبرق قرب السطح", "أثر المؤشر", "عوالق مضيئة تتبع مؤشر Magic Remote", "مقياس العمق", "المقياس على اليمين مع الأمتار والمنطقة البحرية", "الساعة", "الوضع التلقائي يتبع لغة التلفزيون", "فقاعة الطقس", "درجة الحرارة وحالة السماء بجانب التاريخ", "فقاعة بطارية جهاز التحكم", "بطارية Magic Remote بجانب الطقس عندما تنخفض"],
-    'cs': ["Nastavení spouštěče", "◀ ▶ Karty · ▲ ▼ Vybrat · OK přepíná · Zpět zavírá", "Hloubka", "Podle hodin, nebo stále v jedné hloubce", "Proplouvající mořský život", "Sardinky, želvy, olihně a ďásové", "Vzácní návštěvníci", "Manta, delfíni, velryba a trubýš", "Ponor po zapnutí televize", "Začne u hladiny a klesne do hloubky podle hodiny", "Mořské dno", "Objeví se kolem půlnoci", "Počasí nad hladinou", "Mraky, déšť a blesky u hladiny", "Stopa ukazatele", "Zářící plankton za ukazatelem ovladače Magic Remote", "Hloubkoměr", "Stupnice vpravo s metry a mořskou zónou", "Hodiny", "Automaticky podle jazyka televize", "Bublina počasí", "Teplota a obloha vedle data", "Bublina baterie ovladače", "Baterie ovladače Magic Remote vedle počasí, když dochází"],
-    'de': ["Launcher-Einstellungen", "◀ ▶ Reiter · ▲ ▼ Auswählen · OK schaltet um · Zurück schließt", "Tiefe", "Der Uhr folgen oder immer in einer Tiefe bleiben", "Vorbeiziehendes Meeresleben", "Sardinen, Schildkröten, Kalmare und Anglerfische", "Seltene Besucher", "Mantarochen, Delfine, Wal und Staatsqualle", "Abtauchen beim Einschalten", "Beginnt an der Oberfläche und sinkt auf die Tiefe der Stunde", "Meeresboden", "Taucht gegen Mitternacht auf", "Wetter über Wasser", "Wolken, Regen und Blitze nahe der Oberfläche", "Zeigerspur", "Leuchtendes Plankton hinter dem Zeiger der Magic Remote", "Tiefenmesser", "Die Skala rechts mit Metern und Meereszone", "Uhr", "Automatisch richtet sich nach der Sprache des Fernsehers", "Wetterblase", "Temperatur und Himmel neben dem Datum", "Batterieblase der Fernbedienung", "Die Batterie der Magic Remote neben dem Wetter, wenn sie schwach wird"],
-    'es': ["Ajustes del lanzador", "◀ ▶ Pestañas · ▲ ▼ Elegir · OK cambia · Atrás cierra", "Profundidad", "Seguir el reloj o quedarse a una profundidad", "Vida marina de paso", "Sardinas, tortugas, calamares y peces abisales", "Visitantes raros", "Mantarraya, delfines, ballena y sifonóforo", "Inmersión al encender la TV", "Empieza en la superficie y baja a la profundidad de la hora", "Fondo marino", "Aparece hacia la medianoche", "Tiempo en la superficie", "Nubes, lluvia y relámpagos cerca de la superficie", "Estela del puntero", "Plancton luminoso tras el puntero del Magic Remote", "Medidor de profundidad", "La escala de la derecha con los metros y la zona oceánica", "Reloj", "Automático sigue el idioma del televisor", "Burbuja del tiempo", "Temperatura y cielo junto a la fecha", "Burbuja de batería del mando", "La batería del Magic Remote junto al tiempo cuando se agota"],
-    'fi': ["Käynnistimen asetukset", "◀ ▶ Välilehdet · ▲ ▼ Valitse · OK vaihtaa · Takaisin sulkee", "Syvyys", "Seuraa kelloa tai pysyy yhdessä syvyydessä", "Ohi uiva meren elämä", "Sardiineja, kilpikonnia, kalmareita ja onkikaloja", "Harvinaiset vierailijat", "Manta, delfiinejä, valas ja sifonofori", "Sukellus, kun TV käynnistyy", "Alkaa pinnalta ja vajoaa tunnin syvyyteen", "Merenpohja", "Nousee näkyviin keskiyön tienoilla", "Sää pinnalla", "Pilviä, sadetta ja salamoita lähellä pintaa", "Osoittimen vana", "Hehkuvaa planktonia Magic Remoten osoittimen perässä", "Syvyysmittari", "Oikean reunan asteikko metreineen ja merivyöhykkeineen", "Kello", "Automaattinen seuraa television kieltä", "Sääkupla", "Lämpötila ja taivas päivämäärän vieressä", "Kaukosäätimen akkukupla", "Magic Remoten akku sään vieressä, kun se on vähissä"],
-    'fr': ["Réglages du lanceur", "◀ ▶ Onglets · ▲ ▼ Choisir · OK bascule · Retour ferme", "Profondeur", "Suivre l’horloge ou rester à une profondeur", "Vie marine de passage", "Sardines, tortues, calmars et poissons-pêcheurs", "Visiteurs rares", "Raie manta, dauphins, baleine et siphonophore", "Plongée à l’allumage", "Part de la surface et descend à la profondeur de l’heure", "Fond marin", "Apparaît vers minuit", "Météo en surface", "Nuages, pluie et éclairs près de la surface", "Traînée du pointeur", "Plancton lumineux derrière le pointeur de la Magic Remote", "Jauge de profondeur", "L’échelle à droite avec les mètres et la zone océanique", "Horloge", "Automatique suit la langue du téléviseur", "Bulle météo", "Température et ciel à côté de la date", "Bulle des piles de la télécommande", "Les piles de la Magic Remote à côté de la météo quand elles faiblissent"],
-    'hu': ["Indító beállításai", "◀ ▶ Lapok · ▲ ▼ Választás · OK vált · Vissza bezár", "Mélység", "Az órát követi, vagy egy mélységben marad", "Arra úszó tengeri élet", "Szardíniák, teknősök, tintahalak és horgászhalak", "Ritka látogatók", "Manta, delfinek, bálna és szifonofóra", "Merülés a TV bekapcsolásakor", "A felszínről indul, és az órának megfelelő mélységig süllyed", "Tengerfenék", "Éjfél körül tűnik fel", "Időjárás a felszínen", "Felhők, eső és villámok a felszín közelében", "Mutató nyoma", "Világító plankton a Magic Remote mutatója mögött", "Mélységmérő", "A jobb oldali skála a méterekkel és a tengeri zónával", "Óra", "Az automatikus a TV nyelvét követi", "Időjárás-buborék", "Hőmérséklet és égbolt a dátum mellett", "Távirányító elem buborék", "A Magic Remote eleme az időjárás mellett, ha gyengül"],
-    'it': ["Impostazioni del launcher", "◀ ▶ Schede · ▲ ▼ Scegli · OK cambia · Indietro chiude", "Profondità", "Segue l’orologio o resta a una profondità", "Vita marina di passaggio", "Sardine, tartarughe, calamari e pesci abissali", "Visitatori rari", "Manta, delfini, balena e sifonoforo", "Immersione all’accensione della TV", "Parte dalla superficie e scende alla profondità dell’ora", "Fondale marino", "Compare verso mezzanotte", "Meteo in superficie", "Nuvole, pioggia e fulmini vicino alla superficie", "Scia del puntatore", "Plancton luminoso dietro il puntatore del Magic Remote", "Indicatore di profondità", "La scala a destra con i metri e la zona oceanica", "Orologio", "Automatico segue la lingua del televisore", "Bolla meteo", "Temperatura e cielo accanto alla data", "Bolla batteria del telecomando", "La batteria del Magic Remote accanto al meteo quando si scarica"],
-    'lt': ["Paleidiklio nustatymai", "◀ ▶ Skirtukai · ▲ ▼ Pasirinkti · OK perjungia · Atgal uždaro", "Gylis", "Pagal laikrodį arba visada viename gylyje", "Praplaukiantys jūros gyvūnai", "Sardinės, vėžliai, kalmarai ir žibintuvai", "Reti svečiai", "Manta, delfinai, banginis ir sifonoforas", "Nėrimas įjungus televizorių", "Prasideda paviršiuje ir leidžiasi į valandos gylį", "Jūros dugnas", "Iškyla apie vidurnaktį", "Orai viršuje", "Debesys, lietus ir žaibai prie paviršiaus", "Žymeklio pėdsakas", "Švytintis planktonas paskui Magic Remote žymeklį", "Gylio matuoklis", "Skalė dešinėje su metrais ir vandenyno zona", "Laikrodis", "Automatinis – pagal televizoriaus kalbą", "Orų burbulas", "Temperatūra ir dangus šalia datos", "Pulto baterijos burbulas", "Magic Remote baterija šalia orų, kai ji senka"],
-    'pl': ["Ustawienia launchera", "◀ ▶ Karty · ▲ ▼ Wybierz · OK przełącza · Wstecz zamyka", "Głębokość", "Według zegara albo stale na jednej głębokości", "Przepływające życie morskie", "Sardynki, żółwie, kałamarnice i matronice", "Rzadcy goście", "Manta, delfiny, wieloryb i rurkopław", "Nurkowanie po włączeniu telewizora", "Zaczyna przy powierzchni i opada na głębokość danej godziny", "Dno morskie", "Pojawia się około północy", "Pogoda nad wodą", "Chmury, deszcz i błyskawice przy powierzchni", "Ślad wskaźnika", "Świecący plankton za wskaźnikiem pilota Magic Remote", "Głębokościomierz", "Skala po prawej z metrami i strefą oceanu", "Zegar", "Automatycznie według języka telewizora", "Bańka pogody", "Temperatura i niebo obok daty", "Bańka baterii pilota", "Bateria pilota Magic Remote obok pogody, gdy się wyczerpuje"],
-    'pt-br': ["Configurações do iniciador", "◀ ▶ Abas · ▲ ▼ Escolher · OK alterna · Voltar fecha", "Profundidade", "Seguir o relógio ou ficar em uma profundidade", "Vida marinha de passagem", "Sardinhas, tartarugas, lulas e peixes-diabo", "Visitantes raros", "Arraia-manta, golfinhos, baleia e sifonóforo", "Mergulho ao ligar a TV", "Começa na superfície e desce até a profundidade da hora", "Fundo do mar", "Aparece por volta da meia-noite", "Clima na superfície", "Nuvens, chuva e raios perto da superfície", "Rastro do ponteiro", "Plâncton brilhante atrás do ponteiro do Magic Remote", "Medidor de profundidade", "A escala à direita com os metros e a zona oceânica", "Relógio", "Automático segue o idioma da TV", "Bolha do clima", "Temperatura e céu ao lado da data", "Bolha de bateria do controle", "A bateria do Magic Remote ao lado do clima quando estiver fraca"],
-    'pt': ["Definições do iniciador", "◀ ▶ Separadores · ▲ ▼ Escolher · OK alterna · Voltar fecha", "Profundidade", "Seguir o relógio ou ficar numa profundidade", "Vida marinha de passagem", "Sardinhas, tartarugas, lulas e peixes-diabo", "Visitantes raros", "Raia-manta, golfinhos, baleia e sifonóforo", "Mergulho ao ligar o televisor", "Começa à superfície e desce à profundidade da hora", "Fundo do mar", "Surge por volta da meia-noite", "Tempo à superfície", "Nuvens, chuva e relâmpagos junto à superfície", "Rasto do ponteiro", "Plâncton luminoso atrás do ponteiro do Magic Remote", "Medidor de profundidade", "A escala à direita com os metros e a zona oceânica", "Relógio", "Automático segue o idioma do televisor", "Bolha do tempo", "Temperatura e céu ao lado da data", "Bolha de bateria do comando", "A bateria do Magic Remote junto ao tempo quando estiver fraca"],
-    'ru': ["Настройки лаунчера", "◀ ▶ Вкладки · ▲ ▼ Выбор · OK переключает · Назад закрывает", "Глубина", "По часам или всегда на одной глубине", "Проплывающие обитатели моря", "Сардины, черепахи, кальмары и удильщики", "Редкие гости", "Скат манта, дельфины, кит и сифонофора", "Погружение при включении телевизора", "Начинается у поверхности и опускается на глубину текущего часа", "Морское дно", "Появляется около полуночи", "Погода над водой", "Облака, дождь и молнии у поверхности", "След указателя", "Светящийся планктон за указателем пульта Magic Remote", "Глубиномер", "Шкала справа с метрами и зоной океана", "Часы", "Автоматически — по языку телевизора", "Пузырь погоды", "Температура и небо рядом с датой", "Пузырь батареи пульта", "Батарея Magic Remote рядом с погодой, когда она садится"],
-    'sr': ["Podešavanja pokretača", "◀ ▶ Kartice · ▲ ▼ Izbor · OK menja · Nazad zatvara", "Dubina", "Prati sat ili ostaje na jednoj dubini", "Morski svet u prolazu", "Sardine, kornjače, lignje i grdobine", "Retki posetioci", "Manta raža, delfini, kit i sifonofora", "Zaron kada se TV uključi", "Počinje na površini i tone do dubine koja odgovara satu", "Morsko dno", "Pojavljuje se oko ponoći", "Vreme iznad", "Oblaci, kiša i munje blizu površine", "Trag pokazivača", "Svetleći plankton iza pokazivača daljinskog Magic Remote", "Dubinomer", "Skala desno sa metrima i okeanskom zonom", "Sat", "Automatski prati jezik televizora", "Mehurić vremena", "Temperatura i nebo pored datuma", "Mehurić baterije daljinskog", "Baterija daljinskog Magic Remote pored vremena kada je slaba"],
-    'sv': ["Startprogrammets inställningar", "◀ ▶ Flikar · ▲ ▼ Välj · OK växlar · Tillbaka stänger", "Djup", "Följ klockan eller stanna på ett djup", "Förbipasserande havsliv", "Sardiner, sköldpaddor, bläckfiskar och marulkar", "Sällsynta besökare", "Manta, delfiner, val och sifonofor", "Dyk när tv:n slås på", "Börjar vid ytan och sjunker till timmens djup", "Havsbotten", "Kommer fram runt midnatt", "Väder ovanför", "Moln, regn och blixtar nära ytan", "Pekarspår", "Lysande plankton bakom Magic Remotes pekare", "Djupmätare", "Skalan till höger med meter och havszon", "Klocka", "Automatiskt följer tv:ns språk", "Väderbubbla", "Temperatur och himmel bredvid datumet", "Fjärrkontrollens batteribubbla", "Magic Remotes batteri bredvid vädret när det börjar ta slut"],
-    'tr': ["Başlatıcı ayarları", "◀ ▶ Sekmeler · ▲ ▼ Seç · OK değiştirir · Geri kapatır", "Derinlik", "Saati izler ya da tek bir derinlikte kalır", "Gelip geçen deniz canlıları", "Sardalyalar, kaplumbağalar, kalamarlar ve fener balıkları", "Nadir ziyaretçiler", "Manta vatozu, yunuslar, balina ve sifonofor", "TV açılınca dalış", "Yüzeyde başlar ve saatin derinliğine iner", "Deniz tabanı", "Gece yarısına doğru görünür", "Yukarıdaki hava durumu", "Yüzeye yakın bulut, yağmur ve şimşek", "İşaretçi izi", "Magic Remote işaretçisinin ardında parlayan plankton", "Derinlik göstergesi", "Sağdaki metre ve okyanus bölgesi ölçeği", "Saat", "Otomatik, TV’nin dilini izler", "Hava durumu baloncuğu", "Tarihin yanında sıcaklık ve gökyüzü", "Kumanda pili baloncuğu", "Pil azaldığında Magic Remote pili hava durumunun yanında"],
-    'vi': ["Cài đặt trình khởi chạy", "◀ ▶ Thẻ · ▲ ▼ Chọn · OK bật/tắt · Quay lại để đóng", "Độ sâu", "Theo đồng hồ hoặc giữ ở một độ sâu", "Sinh vật biển bơi qua", "Cá mòi, rùa, mực và cá lồng đèn", "Vị khách hiếm", "Cá đuối manta, cá heo, cá voi và sứa ống", "Lặn khi bật TV", "Bắt đầu ở mặt nước và chìm xuống độ sâu theo giờ", "Đáy biển", "Hiện ra vào khoảng nửa đêm", "Thời tiết phía trên", "Mây, mưa và sấm chớp gần mặt nước", "Vệt con trỏ", "Sinh vật phù du phát sáng theo sau con trỏ Magic Remote", "Thước đo độ sâu", "Thang đo bên phải với số mét và vùng biển", "Đồng hồ", "Tự động theo ngôn ngữ của TV", "Bong bóng thời tiết", "Nhiệt độ và bầu trời cạnh ngày", "Bong bóng pin điều khiển", "Pin Magic Remote cạnh thời tiết khi sắp hết"]
+    'ar': ["إعدادات المشغّل", "◀ ▶ علامات التبويب · ▲ ▼ اختيار · OK للتبديل · رجوع للإغلاق", "العمق", "اتباع الساعة أو البقاء على عمق واحد", "كائنات بحرية عابرة", "سردين وسلاحف وحبار وأسماك صياد", "زوار نادرون", "راي مانتا ودلافين وحوت وسيفونوفورا", "أثر المؤشر", "عوالق مضيئة تتبع مؤشر Magic Remote", "مقياس العمق", "المقياس على اليمين مع الأمتار والمنطقة البحرية", "الساعة", "الوضع التلقائي يتبع لغة التلفزيون", "فقاعة الطقس", "درجة الحرارة وحالة السماء بجانب التاريخ", "فقاعة بطارية جهاز التحكم", "بطارية Magic Remote بجانب الطقس عندما تنخفض"],
+    'cs': ["Nastavení spouštěče", "◀ ▶ Karty · ▲ ▼ Vybrat · OK přepíná · Zpět zavírá", "Hloubka", "Podle hodin, nebo stále v jedné hloubce", "Proplouvající mořský život", "Sardinky, želvy, olihně a ďásové", "Vzácní návštěvníci", "Manta, delfíni, velryba a trubýš", "Stopa ukazatele", "Zářící plankton za ukazatelem ovladače Magic Remote", "Hloubkoměr", "Stupnice vpravo s metry a mořskou zónou", "Hodiny", "Automaticky podle jazyka televize", "Bublina počasí", "Teplota a obloha vedle data", "Bublina baterie ovladače", "Baterie ovladače Magic Remote vedle počasí, když dochází"],
+    'de': ["Launcher-Einstellungen", "◀ ▶ Reiter · ▲ ▼ Auswählen · OK schaltet um · Zurück schließt", "Tiefe", "Der Uhr folgen oder immer in einer Tiefe bleiben", "Vorbeiziehendes Meeresleben", "Sardinen, Schildkröten, Kalmare und Anglerfische", "Seltene Besucher", "Mantarochen, Delfine, Wal und Staatsqualle", "Zeigerspur", "Leuchtendes Plankton hinter dem Zeiger der Magic Remote", "Tiefenmesser", "Die Skala rechts mit Metern und Meereszone", "Uhr", "Automatisch richtet sich nach der Sprache des Fernsehers", "Wetterblase", "Temperatur und Himmel neben dem Datum", "Batterieblase der Fernbedienung", "Die Batterie der Magic Remote neben dem Wetter, wenn sie schwach wird"],
+    'es': ["Ajustes del lanzador", "◀ ▶ Pestañas · ▲ ▼ Elegir · OK cambia · Atrás cierra", "Profundidad", "Seguir el reloj o quedarse a una profundidad", "Vida marina de paso", "Sardinas, tortugas, calamares y peces abisales", "Visitantes raros", "Mantarraya, delfines, ballena y sifonóforo", "Estela del puntero", "Plancton luminoso tras el puntero del Magic Remote", "Medidor de profundidad", "La escala de la derecha con los metros y la zona oceánica", "Reloj", "Automático sigue el idioma del televisor", "Burbuja del tiempo", "Temperatura y cielo junto a la fecha", "Burbuja de batería del mando", "La batería del Magic Remote junto al tiempo cuando se agota"],
+    'fi': ["Käynnistimen asetukset", "◀ ▶ Välilehdet · ▲ ▼ Valitse · OK vaihtaa · Takaisin sulkee", "Syvyys", "Seuraa kelloa tai pysyy yhdessä syvyydessä", "Ohi uiva meren elämä", "Sardiineja, kilpikonnia, kalmareita ja onkikaloja", "Harvinaiset vierailijat", "Manta, delfiinejä, valas ja sifonofori", "Osoittimen vana", "Hehkuvaa planktonia Magic Remoten osoittimen perässä", "Syvyysmittari", "Oikean reunan asteikko metreineen ja merivyöhykkeineen", "Kello", "Automaattinen seuraa television kieltä", "Sääkupla", "Lämpötila ja taivas päivämäärän vieressä", "Kaukosäätimen akkukupla", "Magic Remoten akku sään vieressä, kun se on vähissä"],
+    'fr': ["Réglages du lanceur", "◀ ▶ Onglets · ▲ ▼ Choisir · OK bascule · Retour ferme", "Profondeur", "Suivre l’horloge ou rester à une profondeur", "Vie marine de passage", "Sardines, tortues, calmars et poissons-pêcheurs", "Visiteurs rares", "Raie manta, dauphins, baleine et siphonophore", "Traînée du pointeur", "Plancton lumineux derrière le pointeur de la Magic Remote", "Jauge de profondeur", "L’échelle à droite avec les mètres et la zone océanique", "Horloge", "Automatique suit la langue du téléviseur", "Bulle météo", "Température et ciel à côté de la date", "Bulle des piles de la télécommande", "Les piles de la Magic Remote à côté de la météo quand elles faiblissent"],
+    'hu': ["Indító beállításai", "◀ ▶ Lapok · ▲ ▼ Választás · OK vált · Vissza bezár", "Mélység", "Az órát követi, vagy egy mélységben marad", "Arra úszó tengeri élet", "Szardíniák, teknősök, tintahalak és horgászhalak", "Ritka látogatók", "Manta, delfinek, bálna és szifonofóra", "Mutató nyoma", "Világító plankton a Magic Remote mutatója mögött", "Mélységmérő", "A jobb oldali skála a méterekkel és a tengeri zónával", "Óra", "Az automatikus a TV nyelvét követi", "Időjárás-buborék", "Hőmérséklet és égbolt a dátum mellett", "Távirányító elem buborék", "A Magic Remote eleme az időjárás mellett, ha gyengül"],
+    'it': ["Impostazioni del launcher", "◀ ▶ Schede · ▲ ▼ Scegli · OK cambia · Indietro chiude", "Profondità", "Segue l’orologio o resta a una profondità", "Vita marina di passaggio", "Sardine, tartarughe, calamari e pesci abissali", "Visitatori rari", "Manta, delfini, balena e sifonoforo", "Scia del puntatore", "Plancton luminoso dietro il puntatore del Magic Remote", "Indicatore di profondità", "La scala a destra con i metri e la zona oceanica", "Orologio", "Automatico segue la lingua del televisore", "Bolla meteo", "Temperatura e cielo accanto alla data", "Bolla batteria del telecomando", "La batteria del Magic Remote accanto al meteo quando si scarica"],
+    'lt': ["Paleidiklio nustatymai", "◀ ▶ Skirtukai · ▲ ▼ Pasirinkti · OK perjungia · Atgal uždaro", "Gylis", "Pagal laikrodį arba visada viename gylyje", "Praplaukiantys jūros gyvūnai", "Sardinės, vėžliai, kalmarai ir žibintuvai", "Reti svečiai", "Manta, delfinai, banginis ir sifonoforas", "Žymeklio pėdsakas", "Švytintis planktonas paskui Magic Remote žymeklį", "Gylio matuoklis", "Skalė dešinėje su metrais ir vandenyno zona", "Laikrodis", "Automatinis – pagal televizoriaus kalbą", "Orų burbulas", "Temperatūra ir dangus šalia datos", "Pulto baterijos burbulas", "Magic Remote baterija šalia orų, kai ji senka"],
+    'pl': ["Ustawienia launchera", "◀ ▶ Karty · ▲ ▼ Wybierz · OK przełącza · Wstecz zamyka", "Głębokość", "Według zegara albo stale na jednej głębokości", "Przepływające życie morskie", "Sardynki, żółwie, kałamarnice i matronice", "Rzadcy goście", "Manta, delfiny, wieloryb i rurkopław", "Ślad wskaźnika", "Świecący plankton za wskaźnikiem pilota Magic Remote", "Głębokościomierz", "Skala po prawej z metrami i strefą oceanu", "Zegar", "Automatycznie według języka telewizora", "Bańka pogody", "Temperatura i niebo obok daty", "Bańka baterii pilota", "Bateria pilota Magic Remote obok pogody, gdy się wyczerpuje"],
+    'pt-br': ["Configurações do iniciador", "◀ ▶ Abas · ▲ ▼ Escolher · OK alterna · Voltar fecha", "Profundidade", "Seguir o relógio ou ficar em uma profundidade", "Vida marinha de passagem", "Sardinhas, tartarugas, lulas e peixes-diabo", "Visitantes raros", "Arraia-manta, golfinhos, baleia e sifonóforo", "Rastro do ponteiro", "Plâncton brilhante atrás do ponteiro do Magic Remote", "Medidor de profundidade", "A escala à direita com os metros e a zona oceânica", "Relógio", "Automático segue o idioma da TV", "Bolha do clima", "Temperatura e céu ao lado da data", "Bolha de bateria do controle", "A bateria do Magic Remote ao lado do clima quando estiver fraca"],
+    'pt': ["Definições do iniciador", "◀ ▶ Separadores · ▲ ▼ Escolher · OK alterna · Voltar fecha", "Profundidade", "Seguir o relógio ou ficar numa profundidade", "Vida marinha de passagem", "Sardinhas, tartarugas, lulas e peixes-diabo", "Visitantes raros", "Raia-manta, golfinhos, baleia e sifonóforo", "Rasto do ponteiro", "Plâncton luminoso atrás do ponteiro do Magic Remote", "Medidor de profundidade", "A escala à direita com os metros e a zona oceânica", "Relógio", "Automático segue o idioma do televisor", "Bolha do tempo", "Temperatura e céu ao lado da data", "Bolha de bateria do comando", "A bateria do Magic Remote junto ao tempo quando estiver fraca"],
+    'ru': ["Настройки лаунчера", "◀ ▶ Вкладки · ▲ ▼ Выбор · OK переключает · Назад закрывает", "Глубина", "По часам или всегда на одной глубине", "Проплывающие обитатели моря", "Сардины, черепахи, кальмары и удильщики", "Редкие гости", "Скат манта, дельфины, кит и сифонофора", "След указателя", "Светящийся планктон за указателем пульта Magic Remote", "Глубиномер", "Шкала справа с метрами и зоной океана", "Часы", "Автоматически — по языку телевизора", "Пузырь погоды", "Температура и небо рядом с датой", "Пузырь батареи пульта", "Батарея Magic Remote рядом с погодой, когда она садится"],
+    'sr': ["Podešavanja pokretača", "◀ ▶ Kartice · ▲ ▼ Izbor · OK menja · Nazad zatvara", "Dubina", "Prati sat ili ostaje na jednoj dubini", "Morski svet u prolazu", "Sardine, kornjače, lignje i grdobine", "Retki posetioci", "Manta raža, delfini, kit i sifonofora", "Trag pokazivača", "Svetleći plankton iza pokazivača daljinskog Magic Remote", "Dubinomer", "Skala desno sa metrima i okeanskom zonom", "Sat", "Automatski prati jezik televizora", "Mehurić vremena", "Temperatura i nebo pored datuma", "Mehurić baterije daljinskog", "Baterija daljinskog Magic Remote pored vremena kada je slaba"],
+    'sv': ["Startprogrammets inställningar", "◀ ▶ Flikar · ▲ ▼ Välj · OK växlar · Tillbaka stänger", "Djup", "Följ klockan eller stanna på ett djup", "Förbipasserande havsliv", "Sardiner, sköldpaddor, bläckfiskar och marulkar", "Sällsynta besökare", "Manta, delfiner, val och sifonofor", "Pekarspår", "Lysande plankton bakom Magic Remotes pekare", "Djupmätare", "Skalan till höger med meter och havszon", "Klocka", "Automatiskt följer tv:ns språk", "Väderbubbla", "Temperatur och himmel bredvid datumet", "Fjärrkontrollens batteribubbla", "Magic Remotes batteri bredvid vädret när det börjar ta slut"],
+    'tr': ["Başlatıcı ayarları", "◀ ▶ Sekmeler · ▲ ▼ Seç · OK değiştirir · Geri kapatır", "Derinlik", "Saati izler ya da tek bir derinlikte kalır", "Gelip geçen deniz canlıları", "Sardalyalar, kaplumbağalar, kalamarlar ve fener balıkları", "Nadir ziyaretçiler", "Manta vatozu, yunuslar, balina ve sifonofor", "İşaretçi izi", "Magic Remote işaretçisinin ardında parlayan plankton", "Derinlik göstergesi", "Sağdaki metre ve okyanus bölgesi ölçeği", "Saat", "Otomatik, TV’nin dilini izler", "Hava durumu baloncuğu", "Tarihin yanında sıcaklık ve gökyüzü", "Kumanda pili baloncuğu", "Pil azaldığında Magic Remote pili hava durumunun yanında"],
+    'vi': ["Cài đặt trình khởi chạy", "◀ ▶ Thẻ · ▲ ▼ Chọn · OK bật/tắt · Quay lại để đóng", "Độ sâu", "Theo đồng hồ hoặc giữ ở một độ sâu", "Sinh vật biển bơi qua", "Cá mòi, rùa, mực và cá lồng đèn", "Vị khách hiếm", "Cá đuối manta, cá heo, cá voi và sứa ống", "Vệt con trỏ", "Sinh vật phù du phát sáng theo sau con trỏ Magic Remote", "Thước đo độ sâu", "Thang đo bên phải với số mét và vùng biển", "Đồng hồ", "Tự động theo ngôn ngữ của TV", "Bong bóng thời tiết", "Nhiệt độ và bầu trời cạnh ngày", "Bong bóng pin điều khiển", "Pin Magic Remote cạnh thời tiết khi sắp hết"]
   };
   // <WORDS
   var PANEL_EN = [el('settings').getElementsByTagName('h2')[0].lastChild.textContent, el('settings').getElementsByTagName('p')[0].textContent];
   var heading = el('settings').getElementsByTagName('h2')[0];
   heading.insertBefore(glyph(GLYPHS.settings), heading.firstChild);
-  var prefs = { depth: 'clock', clock: 'auto', life: true, rare: true, dive: true, floor: true, weather: true, sky: true, trail: true, battery: true, gauge: true };
+  var prefs = { depth: 'clock', clock: 'auto', life: true, rare: true, sky: true, trail: true, battery: true, gauge: true };
   var panelOpen = false, panelRow = 0, panelTab = 0, rows = [], tabButtons = [];
   function readPrefs(saved) {
     if (!saved || typeof saved !== 'object') return;
@@ -2923,13 +2338,10 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
         if (KINDS[i][0] === visitor.kind && !(KINDS[i][3] ? prefs.life : prefs.rare)) { visitor = null; nextVisitor = 0; break; }
       }
     }
-    setWeather(weatherNow);
     if (!prefs.trail) plankton.length = 0;
-    if (!prefs.dive) { endDive(true); wakeAt = 0; }
     showRemote(lastRemote, true);
     // The gauge keeps its reading while hidden, so it comes back up to date.
     el('gauge').style.display = prefs.gauge ? '' : 'none';
-    // The weather bubble only: the weather in the water stays with its own switch.
     document.body.classList.toggle('nosky', !prefs.sky);
     showTime(new Date());
     // A new depth: the water, the light and the reading move there at once.
@@ -2976,7 +2388,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     for (var t = 0; t < tabButtons.length; t++) tabButtons[t].className = t === panelTab ? 'on' : '';
     if (panelOpen) fitRows();
   }
-  // The list is seven rows tall (#rows in the styles); past that it scrolls,
+  // The list is five rows tall (#rows in the styles); past that it scrolls,
   // keeping the chosen row in view.
   function fitRows() {
     var box = el('rows');
@@ -3059,10 +2471,10 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     inFront();
     // Back is 461 on the remote.
     var k = e.keyCode, back = k === 461;
-    // The arrows, OK or Back during the dive: arrive at once. No other code: webOS
-    // also sends the pointer showing and hiding (1536, 1537) as keys, as it does
-    // when the remote is handed back to the page after a wake.
-    if (back || k === 13 || k >= 37 && k <= 40) endDive(true);
+    // The remote is in use: the wake is over. No other code: webOS also sends the
+    // pointer showing and hiding (1536, 1537) as keys, as it does when the remote
+    // is handed back to the page after a wake.
+    if (back || k === 13 || k >= 37 && k <= 40) wakeAt = 0;
     if (panelOpen) {
       e.preventDefault();
       woke();
@@ -3129,6 +2541,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     else step(delta, 'vertical');
   }
   kit.onWheel(function (delta) { wheel('kit', delta); });
+  // Not passive, or the browser refuses preventDefault() and logs an error at every notch.
   window.addEventListener('onwheel' in document ? 'wheel' : 'mousewheel', function (e) {
     e.preventDefault();
     // A Magic Remote notch is about 53; a mouse notch 100 or more: one step each.
@@ -3137,7 +2550,7 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     var delta = wheelSum > 0 ? 1 : -1;
     wheelSum = 0;
     wheel('page', delta);
-  }, true);
+  }, { capture: true, passive: false });
   window.addEventListener('resize', function () { resize(); layout(true); });
   kit.onChanged(load);
   // Home brings back the page as it was left, on the app last used.
@@ -3152,16 +2565,12 @@ body.setting #tabs,body.setting #bubbles,body.setting #name{opacity:.15;pointer-
     if (!document.hidden) hidden = kit.isCovered();
     visibility();
   });
-  // The browser stopping the page with nothing over it, as a TV going to standby can.
-  document.addEventListener('freeze', function () { if (prefs.dive && !hidden && !document.hidden) diveReady(); });
   // The sprites painted once, for good.
   keep(speck, function (b) { speck = b; });
   keep(GLARE, function (b) { GLARE = b; });
   keep(MOON, function (b) { MOON = b; });
   keep(SHAFT, function (b) { SHAFT = b; });
   keep(GLOW, function (b) { GLOW = b; });
-  keep(WARM, function (b) { WARM = b; });
-  keep(HAZE, function (b) { HAZE = b; });
   resize();
   visibility();
 })(window.Glasshouse);
